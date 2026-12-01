@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/robots.txt",
+      "destination": "/website/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/website/sitemap.xml"
+    },
+    {
       "source": "/.well-known/assetlinks.json",
       "destination": "/website/.well-known/assetlinks.json"
     },
