@@ -3,6 +3,13 @@ workflows:
     name: Android Build
     max_build_duration: 60
     instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
     environment:
       android_signing:
         - carrodasdelicias_keystore
@@ -28,6 +35,14 @@ workflows:
           touch "$CM_BUILD_DIR/.env"
           mkdir -p "$CM_BUILD_DIR/assets/sounds"
           [ -f "$CM_BUILD_DIR/assets/sounds/.gitkeep" ] || touch "$CM_BUILD_DIR/assets/sounds/.gitkeep"
+      - name: Prepare release notes
+        script: |
+          NOTES=$(git log -1 --pretty=%s | cut -c1-500)
+          if [ -z "$NOTES" ]; then
+            NOTES="Melhorias e correções."
+          fi
+          printf '%s' "$NOTES" > "$CM_BUILD_DIR/release_notes.txt"
+          cat "$CM_BUILD_DIR/release_notes.txt"
       - name: Get Flutter packages
         script: |
           flutter packages pub get
@@ -39,20 +54,26 @@ workflows:
           flutter test
       - name: Build Android Release
         script: |
-          python3 tool/build_android_release.py --flutter "$(command -v flutter)" --with-apk
+          BUILD_NUMBER=$((2026112202 + PROJECT_BUILD_NUMBER))
+          echo "versionCode: $BUILD_NUMBER"
+          python3 tool/build_android_release.py --flutter "$(command -v flutter)" --with-apk --build-number "$BUILD_NUMBER"
     artifacts:
       - android/app/build/outputs/**/*.aab
       - android/app/build/outputs/**/*.apk
       - build/**/outputs/**/*.aab
       - build/**/outputs/**/*.apk
     publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: production
+        changes_not_sent_for_review: false
+        submit_as_draft: false
       email:
         recipients:
           - rdg547@example.com
         notify:
           success: true
           failure: true
-
   ios-workflow:
     name: iOS Build
     max_build_duration: 60
