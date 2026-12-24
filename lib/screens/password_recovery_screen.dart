@@ -171,7 +171,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
     backgroundColor: AppCores.fundo,
     appBar: PreferredSize(
       preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
-      child: CabecalhoAmarelo(
+      child: CabecalhoTela(
         titulo: widget.changePassword ? 'Alterar senha' : 'Recuperar senha',
         aoVoltar: Navigator.of(context).canPop()
             ? () => Navigator.of(context).maybePop()
@@ -201,7 +201,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                         ? 'Escolha sua nova senha'
                         : 'Informe o email da sua conta',
                     textAlign: TextAlign.center,
-                    style: AppTexto.titulo(24),
+                    style: AppTexto.titulo(22),
                   ),
                   const SizedBox(height: 20),
                   if (!_verified) ...[

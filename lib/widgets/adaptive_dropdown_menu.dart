@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
 class AdaptiveDropdownMenu<T> extends StatefulWidget {
   final List<T> items;
@@ -150,7 +149,7 @@ class _AdaptiveDropdownMenuState<T> extends State<AdaptiveDropdownMenu<T>> {
               child: Material(
                 color: Colors.white,
                 elevation: 10,
-                shadowColor: Paleta.cafe.withValues(alpha: 0.20),
+                shadowColor: Colors.black.withValues(alpha: 0.20),
                 borderRadius: widget.borderRadius,
                 clipBehavior: Clip.antiAlias,
                 child: Scrollbar(

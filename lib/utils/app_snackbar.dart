@@ -9,7 +9,7 @@ class AppSnackBar {
   static void showTop(
     BuildContext context, {
     required Widget content,
-    Color backgroundColor = AppCores.cafe,
+    Color backgroundColor = AppCores.preto,
     Duration duration = const Duration(seconds: 2),
     SnackBarAction? action,
     double toolbarHeight = kToolbarHeight,
@@ -55,7 +55,7 @@ class AppSnackBar {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
           duration: duration,
           margin: EdgeInsets.fromLTRB(
@@ -116,7 +116,7 @@ class AppSnackBar {
   static void showBottom(
     BuildContext context, {
     required Widget content,
-    Color backgroundColor = AppCores.cafe,
+    Color backgroundColor = AppCores.preto,
     Duration duration = const Duration(seconds: 2),
     bool avoidAdminFab = false,
     double bottomSpacing = 92,
@@ -208,11 +208,11 @@ class _CartAddedOverlayCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Paleta.folha,
+            color: Colors.green,
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: Paleta.cafe.withValues(alpha: 0.22),
+                color: Colors.black.withValues(alpha: 0.22),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),

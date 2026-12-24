@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import 'kombi.dart';
 
-/// Topo amarelo das telas de entrar e de criar conta. Com o teclado aberto,
+/// Topo preto das telas de entrar e de criar conta. Com o teclado aberto,
 /// encolhe para sobrar espaço para os campos.
 class TopoEntrada extends StatelessWidget {
   const TopoEntrada({
@@ -26,14 +26,14 @@ class TopoEntrada extends StatelessWidget {
     final topo = MediaQuery.paddingOf(context).top;
     // Em tela alta sobra lugar embaixo do formulário: a Kombi cresce.
     final alta = tela.height >= 800 && aoVoltar == null;
-    final kombi = (tela.width * (alta ? .66 : .44)).clamp(140.0, 300.0);
+    final kombi = (tela.width * (alta ? .56 : .42)).clamp(130.0, 250.0);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTema.barrasDoSistema,
       child: ClipPath(
         clipper: const FormaKombi(queda: 20),
         child: ColoredBox(
-          color: AppCores.amarelo,
+          color: AppCores.preto,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               24,
@@ -51,11 +51,10 @@ class TopoEntrada extends StatelessWidget {
                         tooltip: 'Voltar',
                         onPressed: aoVoltar,
                         style: IconButton.styleFrom(
-                          backgroundColor: AppCores.cafe,
                           foregroundColor: Colors.white,
-                          fixedSize: const Size(42, 42),
+                          padding: EdgeInsets.zero,
                         ),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                        icon: const Icon(Icons.arrow_back),
                       ),
                       const SizedBox(width: 12),
                     ],
@@ -63,7 +62,8 @@ class TopoEntrada extends StatelessWidget {
                       child: Text(
                         titulo,
                         style: AppTexto.titulo(
-                          compacto || aoVoltar != null ? 27 : (alta ? 46 : 36),
+                          compacto || aoVoltar != null ? 24 : 32,
+                          cor: Colors.white,
                         ),
                       ),
                     ),
@@ -71,10 +71,10 @@ class TopoEntrada extends StatelessWidget {
                 ),
                 if (!compacto) ...[
                   const SizedBox(height: 4),
-                  Text(apoio, style: AppTexto.corpo(17)),
-                  const SizedBox(height: 6),
+                  Text(apoio, style: AppTexto.corpo(16, cor: Colors.white70)),
+                  const SizedBox(height: 14),
                   SizedBox(
-                    height: kombi * .62 + 8,
+                    height: kombi * Kombi.proporcao + 8,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -82,12 +82,12 @@ class TopoEntrada extends StatelessWidget {
                           left: -24,
                           right: -24,
                           bottom: 5,
-                          child: Container(height: 3, color: AppCores.cafe),
+                          child: Container(height: 2, color: Colors.white),
                         ),
                         Positioned(
                           right: 0,
-                          bottom: 3,
-                          child: Kombi(largura: kombi, som: true),
+                          bottom: 5,
+                          child: Kombi(largura: kombi),
                         ),
                       ],
                     ),

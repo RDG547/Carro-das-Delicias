@@ -1,4 +1,5 @@
 import 'package:carrodasdelicias/theme/app_theme.dart';
+import 'package:carrodasdelicias/widgets/cabecalho_inicio.dart';
 import 'package:carrodasdelicias/widgets/cartao_produto.dart';
 import 'package:carrodasdelicias/widgets/etapas_pedido.dart';
 import 'package:carrodasdelicias/widgets/topo_entrada.dart';
@@ -83,6 +84,46 @@ void main() {
       await tester.tap(find.byType(BotaoFavorito));
       await tester.tap(find.textContaining('Bolo de Chocolate'));
       expect((abriu, comprou, favoritou), (1, 1, 1));
+    });
+  }
+
+  for (final texto in [1.0, 1.3, 2.0]) {
+    testWidgets('topo da vitrine cabe em 320px com texto em $texto', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var rastreou = 0;
+      await tester.pumpWidget(
+        _app(
+          CustomScrollView(
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: CabecalhoInicio(
+                  topo: 24,
+                  escala: texto,
+                  saudacao: 'Boa tarde, Maria Guilhermina!',
+                  menu: const SizedBox(width: 48),
+                  busca: const TextField(),
+                  aoRastrear: () => rastreou++,
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 1200)),
+            ],
+          ),
+          texto: texto,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Rastrear Kombi'));
+      expect(rastreou, 1);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 

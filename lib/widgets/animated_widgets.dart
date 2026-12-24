@@ -14,7 +14,6 @@ import 'cartao_produto.dart';
 import 'favorite_heart_animation.dart';
 import '../providers/admin_status_provider.dart';
 import 'edit_product_dialog.dart';
-import '../theme/app_theme.dart';
 
 /// Botão animado com efeito de escala ao pressionar
 class AnimatedButton extends StatefulWidget {
@@ -92,7 +91,7 @@ class _AnimatedButtonState extends State<AnimatedButton>
               child: ElevatedButton(
                 onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.backgroundColor ?? Paleta.cafe,
+                  backgroundColor: widget.backgroundColor ?? Colors.black,
                   foregroundColor: widget.textColor ?? Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
@@ -216,7 +215,7 @@ class _AnimatedTextFieldState extends State<AnimatedTextField>
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Paleta.cafe.withValues(
+                color: Colors.black.withValues(
                   alpha: 0.1 * _focusAnimation.value,
                 ),
                 blurRadius: 8 * _focusAnimation.value,
@@ -238,7 +237,7 @@ class _AnimatedTextFieldState extends State<AnimatedTextField>
               prefixIcon: widget.prefixIcon != null
                   ? Icon(
                       widget.prefixIcon,
-                      color: _isFocused ? Paleta.cafe : Paleta.po[600],
+                      color: _isFocused ? Colors.black : Colors.grey[600],
                     )
                   : null,
               suffixIcon: widget.suffixIcon,
@@ -283,7 +282,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Paleta.caramelo,
+        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -326,7 +325,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao processar compra: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -373,7 +372,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao abrir detalhes do produto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -398,7 +397,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Paleta.po[300],
+                  color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -412,7 +411,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Paleta.anil),
+                leading: const Icon(Icons.edit, color: Colors.blue),
                 title: const Text('Editar Produto'),
                 onTap: () {
                   Navigator.pop(context, 'edit');
@@ -424,7 +423,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Paleta.goiaba,
+                  color: Colors.red,
                 ),
                 title: const Text('Excluir Produto'),
                 onTap: () {
@@ -474,7 +473,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Produto atualizado com sucesso!'),
-                  backgroundColor: Paleta.folha,
+                  backgroundColor: Colors.green,
                 ),
               );
             }
@@ -486,7 +485,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
         ScaffoldMessenger.of(dialogContext).showSnackBar(
           const SnackBar(
             content: Text('Não foi possível abrir o produto. Tente novamente.'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -522,7 +521,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -532,7 +531,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -578,7 +577,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
               ),
             ],
           ),
-          backgroundColor: Paleta.caramelo,
+          backgroundColor: Colors.orange,
           duration: Duration(seconds: 3),
         ),
       );
@@ -596,7 +595,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
 
@@ -611,7 +610,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir produto: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -634,7 +633,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard> {
     AppSnackBar.showBottom(
       context,
       duration: const Duration(seconds: 2),
-      backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
+      backgroundColor: wasFavorite ? Colors.grey.shade700 : Colors.red,
       avoidAdminFab: widget.isAdmin == true,
       content: Row(
         children: [

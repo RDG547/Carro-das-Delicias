@@ -132,11 +132,11 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTexto.titulo(23)),
+                Text(title, style: AppTexto.titulo(18)),
                 const SizedBox(height: 2),
                 Text(
                   widget.produto['nome'] ?? '',
-                  style: AppTexto.corpo(15, cor: AppCores.apoio),
+                  style: AppTexto.corpo(14, cor: AppCores.apoio),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -173,9 +173,9 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
             cacheHeight: 360,
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, error, stackTrace) => Container(
-              color: Paleta.caramelo[50],
+              color: Colors.orange[50],
               child: const Center(
-                child: Icon(Icons.fastfood, color: Paleta.caramelo, size: 42),
+                child: Icon(Icons.fastfood, color: Colors.orange, size: 42),
               ),
             ),
           ),
@@ -207,7 +207,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
               height: 56,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                border: Border.all(color: AppCores.cafe, width: 1.4),
+                border: Border.all(color: AppCores.preto, width: 1.4),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -237,7 +237,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
             final name = ProductVariantUtils.optionName(flavor) ?? 'Sabor';
             final icon = ProductVariantUtils.optionIcon(flavor);
             return Container(
-              color: isSelected ? Paleta.caramelo[50] : Colors.white,
+              color: isSelected ? Colors.orange[50] : Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
@@ -249,7 +249,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                   if (isSelected)
                     Icon(
                       Icons.check_rounded,
-                      color: Paleta.caramelo[700],
+                      color: Colors.orange[700],
                       size: 20,
                     ),
                 ],
@@ -306,7 +306,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                 : '$name - ${CurrencyFormatter.format(price)}';
 
             return Container(
-              color: isSelected ? Paleta.caramelo[50] : Colors.white,
+              color: isSelected ? Colors.orange[50] : Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
@@ -316,7 +316,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                   if (isSelected)
                     Icon(
                       Icons.check_rounded,
-                      color: Paleta.caramelo[700],
+                      color: Colors.orange[700],
                       size: 20,
                     ),
                 ],
@@ -352,8 +352,8 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                 }
               : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppCores.amarelo,
-            foregroundColor: AppCores.cafe,
+            backgroundColor: AppCores.preto,
+            foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),

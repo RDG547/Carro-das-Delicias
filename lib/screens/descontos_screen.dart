@@ -208,7 +208,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar produtos com desconto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -251,7 +251,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Paleta.caramelo,
+        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -440,7 +440,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: Paleta.po[300],
+                    color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -454,7 +454,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                 ),
                 const SizedBox(height: 20),
                 ListTile(
-                  leading: const Icon(Icons.edit, color: Paleta.anil),
+                  leading: const Icon(Icons.edit, color: Colors.blue),
                   title: const Text('Editar Produto'),
                   onTap: () {
                     Navigator.pop(context);
@@ -467,7 +467,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                     'assets/icons/menu/delete_button.png',
                     width: 24,
                     height: 24,
-                    color: Paleta.goiaba,
+                    color: Colors.red,
                   ),
                   title: const Text('Excluir Produto'),
                   onTap: () {
@@ -507,7 +507,7 @@ class _DescontosScreenState extends State<DescontosScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Produto atualizado com sucesso!'),
-                  backgroundColor: Paleta.folha,
+                  backgroundColor: Colors.green,
                 ),
               );
             }
@@ -519,7 +519,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar categorias: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -553,7 +553,7 @@ class _DescontosScreenState extends State<DescontosScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -563,7 +563,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -592,7 +592,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
         await _loadProdutosComDesconto();
@@ -602,7 +602,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao excluir produto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -740,14 +740,14 @@ class _DescontosScreenState extends State<DescontosScreen>
                             _buildDiscountProductImage(
                               produto: produto,
                               categoria: categoria,
-                              size: 122,
+                              size: 108,
                             ),
                             Positioned(
                               left: 7,
                               top: 7,
                               child: Etiqueta(
                                 discountLabel,
-                                fundo: AppCores.goiaba,
+                                fundo: AppCores.vermelho,
                                 cor: Colors.white,
                               ),
                             ),
@@ -763,7 +763,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                                 produto['nome'] ?? 'Produto',
                                 style:
                                     AppTexto.corpo(
-                                      17,
+                                      16,
                                       peso: FontWeight.w800,
                                       altura: 1.2,
                                     ).copyWith(
@@ -781,7 +781,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                                 Text(
                                   descricao,
                                   style: AppTexto.corpo(
-                                    14.5,
+                                    12,
                                     cor: AppCores.apoio,
                                     altura: 1.3,
                                   ),
@@ -807,14 +807,18 @@ class _DescontosScreenState extends State<DescontosScreen>
                         ),
                         const SizedBox(width: 8),
                         SizedBox(
-                          height: 46,
+                          height: 38,
                           child: ElevatedButton(
                             onPressed: () => _buyNow(produto),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppCores.amarelo,
-                              foregroundColor: AppCores.cafe,
+                              backgroundColor: AppCores.preto,
+                              foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
+                                horizontal: 18,
+                              ),
+                              textStyle: AppTexto.corpo(
+                                12,
+                                peso: FontWeight.w700,
                               ),
                               shape: forma,
                             ),
@@ -823,19 +827,20 @@ class _DescontosScreenState extends State<DescontosScreen>
                         ),
                         const SizedBox(width: 8),
                         SizedBox(
-                          height: 46,
-                          width: 48,
+                          height: 38,
+                          width: 44,
                           child: IconButton(
                             tooltip: 'Adicionar ao carrinho',
                             onPressed: () => _addToCart(produto),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppCores.cafe,
-                              foregroundColor: AppCores.amarelo,
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppCores.preto,
+                              side: const BorderSide(color: AppCores.preto),
                               shape: forma,
                             ),
                             icon: const Icon(
                               Icons.add_shopping_cart_rounded,
-                              size: 20,
+                              size: 18,
                             ),
                           ),
                         ),
@@ -876,7 +881,7 @@ class _DescontosScreenState extends State<DescontosScreen>
             texto,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTexto.corpo(14, peso: FontWeight.w700),
+            style: AppTexto.corpo(12, peso: FontWeight.w700),
           ),
         ),
       ],
@@ -893,7 +898,7 @@ class _DescontosScreenState extends State<DescontosScreen>
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Paleta.po[100],
+        color: Colors.grey[100],
         borderRadius: BorderRadius.circular(18),
       ),
       child: Center(
@@ -920,7 +925,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         child: Container(
           width: size,
           height: size,
-          color: Paleta.po[50],
+          color: Colors.grey[50],
           child: Image.network(
             images.first,
             fit: BoxFit.cover,
@@ -956,7 +961,7 @@ class _DescontosScreenState extends State<DescontosScreen>
     required bool hasMultiplePrices,
   }) {
     if (precoAtual == null) {
-      return Text('Sem preço', style: AppTexto.titulo(18));
+      return Text('Sem preço', style: AppTexto.titulo(14));
     }
 
     return Column(
@@ -966,7 +971,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         if (hasMultiplePrices)
           Text(
             'A partir de',
-            style: AppTexto.corpo(13.5, cor: AppCores.apoio, altura: 1.1),
+            style: AppTexto.corpo(11, cor: AppCores.apoio, altura: 1.1),
           ),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -975,19 +980,13 @@ class _DescontosScreenState extends State<DescontosScreen>
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                _formatPrice(precoAtual),
-                style: AppTexto.titulo(
-                  24,
-                  cor: hasDiscount ? AppCores.goiaba : AppCores.cafe,
-                ),
-              ),
+              Text(_formatPrice(precoAtual), style: AppTexto.titulo(19)),
               if (hasDiscount && precoAnterior != null) ...[
                 const SizedBox(width: 7),
                 Text(
                   _formatPrice(precoAnterior),
                   style: AppTexto.corpo(
-                    14,
+                    12,
                     cor: AppCores.apoio,
                   ).copyWith(decoration: TextDecoration.lineThrough),
                 ),
@@ -1001,8 +1000,8 @@ class _DescontosScreenState extends State<DescontosScreen>
             child: Text(
               'Economize ${_formatPrice(precoAnterior - precoAtual)}',
               style: AppTexto.corpo(
-                13.5,
-                cor: AppCores.folha,
+                11,
+                cor: AppCores.verde,
                 peso: FontWeight.w700,
               ),
             ),
@@ -1065,9 +1064,14 @@ class _DescontosScreenState extends State<DescontosScreen>
                                         DiscountSortOption.biggestDiscount,
                                     showCheckmark: false,
                                     label: const Text('Maiores descontos'),
-                                    avatar: const Icon(
+                                    avatar: Icon(
                                       Icons.local_fire_department,
                                       size: 18,
+                                      color:
+                                          _sortOption ==
+                                              DiscountSortOption.biggestDiscount
+                                          ? Colors.white
+                                          : AppCores.preto,
                                     ),
                                     onSelected: (_) {
                                       setState(() {
@@ -1085,9 +1089,14 @@ class _DescontosScreenState extends State<DescontosScreen>
                                         DiscountSortOption.latest,
                                     showCheckmark: false,
                                     label: const Text('Últimos lançamentos'),
-                                    avatar: const Icon(
+                                    avatar: Icon(
                                       Icons.schedule,
                                       size: 18,
+                                      color:
+                                          _sortOption ==
+                                              DiscountSortOption.latest
+                                          ? Colors.white
+                                          : AppCores.preto,
                                     ),
                                     onSelected: (_) {
                                       setState(() {
@@ -1102,9 +1111,14 @@ class _DescontosScreenState extends State<DescontosScreen>
                                       DiscountSortOption.alphabetical,
                                   showCheckmark: false,
                                   label: const Text('Ordem alfabética'),
-                                  avatar: const Icon(
+                                  avatar: Icon(
                                     Icons.sort_by_alpha,
                                     size: 18,
+                                    color:
+                                        _sortOption ==
+                                            DiscountSortOption.alphabetical
+                                        ? Colors.white
+                                        : AppCores.preto,
                                   ),
                                   onSelected: (_) {
                                     setState(() {

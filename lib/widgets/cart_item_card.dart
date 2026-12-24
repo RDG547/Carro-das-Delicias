@@ -59,7 +59,7 @@ class CartItemCard extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: Text(
                     CurrencyFormatter.format(item.subtotal),
-                    style: AppTexto.titulo(23),
+                    style: AppTexto.titulo(16),
                   ),
                 ),
               ),
@@ -76,8 +76,8 @@ class CartItemCard extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: SizedBox(
-        width: 92,
-        height: 92,
+        width: 80,
+        height: 80,
         child: item.imagemUrl != null && item.imagemUrl!.isNotEmpty
             ? Image.network(
                 item.imagemUrl!,
@@ -105,7 +105,7 @@ class CartItemCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           item.nome,
-          style: AppTexto.corpo(17, peso: FontWeight.w800, altura: 1.2),
+          style: AppTexto.corpo(16, peso: FontWeight.w800, altura: 1.2),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -113,24 +113,24 @@ class CartItemCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             item.categoriaNome!,
-            style: AppTexto.corpo(14, cor: AppCores.apoio),
+            style: AppTexto.corpo(12, cor: AppCores.apoio),
           ),
         ],
         for (final opcao in opcoes) ...[
           const SizedBox(height: 5),
-          Etiqueta(opcao, fundo: AppCores.amareloClaro),
+          Etiqueta(opcao, fundo: AppCores.cinza, cor: AppCores.preto),
         ],
         const SizedBox(height: 5),
         Text(
           '${CurrencyFormatter.format(item.preco)} cada',
-          style: AppTexto.corpo(14, cor: AppCores.apoio),
+          style: AppTexto.corpo(12, cor: AppCores.apoio),
         ),
       ],
     );
   }
 
   Widget _buildProductPlaceholder() => ColoredBox(
-    color: AppCores.amareloClaro,
+    color: AppCores.cinza,
     child: Center(
       child: CategoryIconWidget(
         icone: '🍰',
@@ -160,7 +160,7 @@ class CartItemCard extends StatelessWidget {
           child: Text(
             item.quantidade.toString(),
             textAlign: TextAlign.center,
-            style: AppTexto.titulo(20),
+            style: AppTexto.titulo(14),
           ),
         ),
         _buildQuantityButton(
@@ -182,11 +182,14 @@ class CartItemCard extends StatelessWidget {
     onPressed: onPressed,
     style: IconButton.styleFrom(
       backgroundColor: AppCores.fundo,
-      foregroundColor: AppCores.cafe,
+      foregroundColor: AppCores.preto,
       side: const BorderSide(color: AppCores.linha, width: 1.2),
-      fixedSize: const Size(42, 42),
+      fixedSize: const Size(34, 34),
+      minimumSize: const Size(34, 34),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.padded,
     ),
-    icon: Icon(icon, size: 21),
+    icon: Icon(icon, size: 18),
   );
 
   Widget _buildObservationsField() => TextField(
@@ -194,11 +197,11 @@ class CartItemCard extends StatelessWidget {
     decoration: InputDecoration(
       isDense: true,
       hintText: 'Alguma observação? (opcional)',
-      hintStyle: AppTexto.corpo(15, cor: AppCores.apoio),
+      hintStyle: AppTexto.corpo(12, cor: AppCores.apoio),
       prefixIcon: const Icon(Icons.edit_note_rounded, size: 22),
       fillColor: AppCores.fundo,
     ),
-    style: AppTexto.corpo(15),
+    style: AppTexto.corpo(14),
     minLines: 1,
     maxLines: 3,
     onChanged: (value) {

@@ -33,14 +33,14 @@ class AvisoVazio extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Kombi(largura: 190),
-          Container(height: 3, width: 230, color: AppCores.cafe),
+          Container(height: 3, width: 230, color: AppCores.preto),
           const SizedBox(height: 26),
-          Text(titulo, textAlign: TextAlign.center, style: AppTexto.titulo(25)),
+          Text(titulo, textAlign: TextAlign.center, style: AppTexto.titulo(20)),
           const SizedBox(height: 8),
           Text(
             texto,
             textAlign: TextAlign.center,
-            style: AppTexto.corpo(16, cor: AppCores.apoio, altura: 1.4),
+            style: AppTexto.corpo(14, cor: AppCores.apoio, altura: 1.4),
           ),
           if (botao != null) ...[
             const SizedBox(height: 24),
@@ -49,9 +49,9 @@ class AvisoVazio extends StatelessWidget {
               icon: Icon(icone ?? Icons.arrow_forward_rounded, size: 22),
               label: Text(botao!),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppCores.amarelo,
-                foregroundColor: AppCores.cafe,
-                minimumSize: const Size(0, 54),
+                backgroundColor: AppCores.preto,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 46),
                 padding: const EdgeInsets.symmetric(horizontal: 26),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),

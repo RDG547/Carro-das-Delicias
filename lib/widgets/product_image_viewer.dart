@@ -12,7 +12,7 @@ class ProductPhotoTap extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => showDialog<void>(
             context: context,
-            barrierColor: AppCores.cafe.withValues(alpha: 0.92),
+            barrierColor: AppCores.preto.withValues(alpha: 0.92),
             builder: (_) => ProductImageViewerDialog(imageUrls: images),
           ),
           child: Semantics(
@@ -152,7 +152,7 @@ class ProductImageViewerDialogState extends State<ProductImageViewerDialog> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: IconButton(
-                icon: const Icon(Icons.close, color: AppCores.cafe),
+                icon: const Icon(Icons.close, color: AppCores.preto),
                 onPressed: () => Navigator.pop(context),
               ),
             ),

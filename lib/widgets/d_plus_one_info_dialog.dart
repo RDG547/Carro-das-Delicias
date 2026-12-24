@@ -54,7 +54,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       actionsAlignment: MainAxisAlignment.center,
       title: Row(
         children: [
-          Icon(Icons.info_outline, color: AppCores.cafe),
+          Icon(Icons.info_outline, color: AppCores.preto),
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
@@ -76,8 +76,8 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       actions: [
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppCores.amarelo,
-            foregroundColor: AppCores.cafe,
+            backgroundColor: AppCores.preto,
+            foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -106,7 +106,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
     children: [
       Text.rich(
         const TextSpan(
-          style: TextStyle(color: AppCores.cafe, fontSize: 16),
+          style: TextStyle(color: AppCores.preto, fontSize: 16),
           children: [TextSpan(text: 'Trabalhamos com prazo D+1')],
         ),
       ),
@@ -126,7 +126,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       const SizedBox(height: 8),
       Text(
         'Exemplos de envio:',
-        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.cafe),
+        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.preto),
       ),
       _buildExampleRow('Segunda até 20:59', 'Terça-feira'),
       _buildExampleRow('Segunda 21:00-23:59', 'Quarta-feira'),
@@ -137,8 +137,8 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Paleta.caramelo[50],
-          border: Border.all(color: Paleta.caramelo),
+          color: Colors.orange[50],
+          border: Border.all(color: Colors.orange),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -146,14 +146,14 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
           children: [
             Text.rich(
               const TextSpan(
-                style: TextStyle(color: AppCores.cafe, fontSize: 14.5),
+                style: TextStyle(color: AppCores.preto, fontSize: 13),
                 children: [
                   TextSpan(text: '⚠️ '),
                   TextSpan(
                     text: 'Entregas nos finais de semana:',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      color: Paleta.cafe,
+                      color: Colors.black,
                     ),
                   ),
                 ],
@@ -165,7 +165,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
               '• Pedidos feitos na quinta: entrega sexta ou sábado (você escolhe).\n'
               '• Pedidos feitos sexta, sábado ou domingo serão entregues na segunda-feira.\n'
               '• O corte das 21h também vale antes do fim de semana.',
-              style: TextStyle(fontSize: 14),
+              style: TextStyle(fontSize: 12),
             ),
           ],
         ),
@@ -174,15 +174,15 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Paleta.caramelo[50],
-          border: Border.all(color: Paleta.caramelo),
+          color: Colors.orange[50],
+          border: Border.all(color: Colors.orange),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text.rich(
           const TextSpan(
             style: TextStyle(
-              color: AppCores.cafe,
-              fontSize: 14,
+              color: AppCores.preto,
+              fontSize: 12,
               fontStyle: FontStyle.italic,
             ),
             children: [
@@ -190,7 +190,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
                 text: 'Importante: ',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
               ),
               TextSpan(
@@ -208,7 +208,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
     children: [
       Checkbox(
         value: _doNotShowAgain,
-        activeColor: AppCores.cafe,
+        activeColor: AppCores.preto,
         onChanged: (value) {
           setState(() {
             _doNotShowAgain = value ?? false;
@@ -236,7 +236,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         title,
-        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.cafe),
+        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.preto),
       ),
     );
   }
@@ -246,14 +246,14 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text.rich(
         TextSpan(
-          style: const TextStyle(color: AppCores.cafe, fontSize: 14.5),
+          style: const TextStyle(color: AppCores.preto, fontSize: 13),
           children: [
             const TextSpan(text: '• '),
             TextSpan(
               text: '$boldText: ',
               style: const TextStyle(
                 fontWeight: FontWeight.w800,
-                color: Paleta.cafe,
+                color: Colors.black,
               ),
             ),
             TextSpan(text: text),
@@ -272,11 +272,11 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Icon(Icons.arrow_right, size: 16, color: Paleta.po),
-            Text(diaD, style: const TextStyle(fontSize: 14.5)),
+            const Icon(Icons.arrow_right, size: 16, color: Colors.grey),
+            Text(diaD, style: const TextStyle(fontSize: 13)),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.arrow_forward, size: 12, color: Paleta.po),
+              child: Icon(Icons.arrow_forward, size: 12, color: Colors.grey),
             ),
             Text(
               diaEnvio,

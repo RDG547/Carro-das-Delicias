@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:async';
 import '../services/notification_service.dart';
 import '../utils/realtime_auth_utils.dart';
-import '../theme/app_theme.dart';
 
 class NotificationBellNavbar extends StatefulWidget {
   const NotificationBellNavbar({super.key});
@@ -205,15 +204,15 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'order':
-        return Paleta.anil;
+        return Colors.blue;
       case 'success':
-        return Paleta.folha;
+        return Colors.green;
       case 'warning':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'info':
-        return Paleta.anil;
+        return Colors.blue;
       default:
-        return Paleta.po;
+        return Colors.grey;
     }
   }
 
@@ -361,7 +360,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -381,7 +380,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                       icon: const Icon(Icons.check_circle_outline, size: 14),
                       label: const Text(
                         'Marcar lidas',
-                        style: TextStyle(fontSize: 13),
+                        style: TextStyle(fontSize: 11),
                       ),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
@@ -429,7 +428,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                               ElevatedButton(
                                 onPressed: () => Navigator.pop(context, true),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Paleta.goiaba,
+                                  backgroundColor: Colors.red,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
@@ -471,14 +470,14 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                         'assets/icons/menu/delete_button.png',
                         width: 14,
                         height: 14,
-                        color: Paleta.goiaba,
+                        color: Colors.red,
                       ),
                       label: const Text(
                         'Limpar tudo',
-                        style: TextStyle(fontSize: 13),
+                        style: TextStyle(fontSize: 11),
                       ),
                       style: TextButton.styleFrom(
-                        foregroundColor: Paleta.goiaba,
+                        foregroundColor: Colors.red,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
@@ -506,12 +505,12 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                       Icon(
                         Icons.notifications_off_outlined,
                         size: 40,
-                        color: Paleta.po,
+                        color: Colors.grey,
                       ),
                       SizedBox(height: 6),
                       Text(
                         'Nenhuma notificação',
-                        style: TextStyle(color: Paleta.po, fontSize: 14),
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
                       ),
                     ],
                   ),
@@ -596,7 +595,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                                               '${value.ceil()}',
                                               style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 12,
+                                                fontSize: 10,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -659,7 +658,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                         background: Container(
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: 20),
-                          color: Paleta.goiaba,
+                          color: Colors.red,
                           child: Image.asset(
                             'assets/icons/menu/delete_button.png',
                             width: 28,
@@ -686,9 +685,9 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                             decoration: BoxDecoration(
                               color: isRead
                                   ? null
-                                  : Paleta.anil.withValues(alpha: 0.05),
+                                  : Colors.blue.withValues(alpha: 0.05),
                               border: Border(
-                                bottom: BorderSide(color: Paleta.po.shade200),
+                                bottom: BorderSide(color: Colors.grey.shade200),
                               ),
                             ),
                             child: Row(
@@ -724,8 +723,8 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                                                 fontWeight: isRead
                                                     ? FontWeight.normal
                                                     : FontWeight.bold,
-                                                fontSize: 14,
-                                                color: Paleta.cafe,
+                                                fontSize: 13,
+                                                color: Colors.black,
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -739,7 +738,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                                                 left: 4,
                                               ),
                                               decoration: const BoxDecoration(
-                                                color: Paleta.anil,
+                                                color: Colors.blue,
                                                 shape: BoxShape.circle,
                                               ),
                                             ),
@@ -749,8 +748,8 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                                       Text(
                                         notification['message'] ?? '',
                                         style: TextStyle(
-                                          fontSize: 13,
-                                          color: Paleta.po[700],
+                                          fontSize: 11,
+                                          color: Colors.grey[700],
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -760,8 +759,8 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
                                         Text(
                                           timeAgo,
                                           style: TextStyle(
-                                            fontSize: 12,
-                                            color: Paleta.po[500],
+                                            fontSize: 10,
+                                            color: Colors.grey[500],
                                           ),
                                         ),
                                       ],
@@ -795,7 +794,7 @@ class NotificationBellNavbarState extends State<NotificationBellNavbar>
               padding: const EdgeInsets.all(4),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               decoration: BoxDecoration(
-                color: Paleta.goiaba,
+                color: Colors.red,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: Colors.white, width: 1.5),
               ),

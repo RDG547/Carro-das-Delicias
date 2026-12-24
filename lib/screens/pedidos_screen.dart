@@ -459,7 +459,7 @@ class _PedidosScreenState extends State<PedidosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar pedidos: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
 
@@ -559,27 +559,27 @@ class _PedidosScreenState extends State<PedidosScreen>
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pagamento_pendente':
-        return Paleta.caramelo[800]!;
+        return Colors.orange[800]!;
       case 'pagamento_expirado':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'pendente':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'pago':
-        return Paleta.folha;
+        return Colors.green;
       case 'confirmado':
-        return Paleta.anil;
+        return Colors.blue;
       case 'entregue':
-        return Paleta.folha;
+        return Colors.green;
       case 'cancelado':
-        return Paleta.goiaba;
+        return Colors.red;
       case 'em preparo':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'saiu para entrega':
-        return Paleta.uva;
+        return Colors.purple;
       case 'teste':
-        return Paleta.uva;
+        return Colors.purple;
       default:
-        return Paleta.po;
+        return Colors.grey;
     }
   }
 
@@ -649,7 +649,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('O pagamento deste pedido ja foi confirmado.'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
       _loadPedidos();
@@ -706,7 +706,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Pagamento confirmado com sucesso!'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
     }
@@ -749,7 +749,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Paleta.goiaba),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 icon: const Icon(Icons.cancel, color: Colors.white),
                 label: const Text('Sim, Cancelar'),
               ),
@@ -807,7 +807,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Pedido #${pedido['id'].toString().padLeft(4, '0')} cancelado com sucesso!',
               ),
-              backgroundColor: Paleta.caramelo,
+              backgroundColor: Colors.orange,
             ),
           );
         }
@@ -822,7 +822,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao cancelar pedido: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -858,7 +858,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Paleta.goiaba),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 icon: const Icon(Icons.delete_forever, color: Colors.white),
                 label: const Text('Sim, Excluir'),
               ),
@@ -899,7 +899,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Pedido #${pedido['id'].toString().padLeft(4, '0')} excluído com sucesso!',
               ),
-              backgroundColor: Paleta.folha,
+              backgroundColor: Colors.green,
             ),
           );
         }
@@ -914,7 +914,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir pedido: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -956,7 +956,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       builder: (dialogContext) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.info_outline, color: Paleta.caramelo),
+            Icon(Icons.info_outline, color: Colors.orange),
             SizedBox(width: 8),
             Expanded(child: Text('Preço atualizado')),
           ],
@@ -981,7 +981,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                       const Icon(
                         Icons.local_offer_outlined,
                         size: 18,
-                        color: Paleta.caramelo,
+                        color: Colors.orange,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1020,7 +1020,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Este pedido não possui itens'),
-              backgroundColor: Paleta.caramelo,
+              backgroundColor: Colors.orange,
             ),
           );
         }
@@ -1177,7 +1177,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                     content: Text(
                       '$itensAdicionados ${itensAdicionados == 1 ? 'item adicionado' : 'itens adicionados'} ao carrinho!',
                     ),
-                    backgroundColor: Paleta.folha,
+                    backgroundColor: Colors.green,
                   ),
                 );
               }
@@ -1199,7 +1199,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                     content: Text(
                       '$itensAdicionados ${itensAdicionados == 1 ? 'item adicionado' : 'itens adicionados'} ao carrinho!',
                     ),
-                    backgroundColor: Paleta.folha,
+                    backgroundColor: Colors.green,
                     behavior: SnackBarBehavior.floating,
                     duration: const Duration(seconds: 2),
                   ),
@@ -1214,7 +1214,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                           content: Text(
                             'Produtos não disponíveis: ${produtosIndisponiveis.join(', ')}',
                           ),
-                          backgroundColor: Paleta.caramelo,
+                          backgroundColor: Colors.orange,
                         ),
                       );
                     }
@@ -1229,7 +1229,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Nenhum produto deste pedido está disponível no momento',
               ),
-              backgroundColor: Paleta.caramelo,
+              backgroundColor: Colors.orange,
             ),
           );
         }
@@ -1240,7 +1240,7 @@ class _PedidosScreenState extends State<PedidosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao refazer pedido: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -1318,14 +1318,14 @@ class _PedidosScreenState extends State<PedidosScreen>
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'Pedido #${pedido['id']}',
-                        style: AppTexto.titulo(20),
+                        style: AppTexto.titulo(16),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     _formatPrice(pedido['total']),
-                    style: AppTexto.titulo(20),
+                    style: AppTexto.titulo(16),
                   ),
                 ],
               ),
@@ -1337,7 +1337,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               if (pedido['data_entrega'] != null)
                 Text(
                   'Entrega: ${_formatDateShort(pedido['data_entrega'])}',
-                  style: AppTexto.corpo(14, peso: FontWeight.w700),
+                  style: AppTexto.corpo(12, peso: FontWeight.w700),
                 ),
               const SizedBox(height: 10),
               Row(
@@ -1352,7 +1352,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                     child: Text(
                       _getStatusLabel(displayStatus),
                       style: AppTexto.corpo(
-                        15.5,
+                        13,
                         cor: statusColor,
                         peso: FontWeight.w800,
                       ),
@@ -1375,7 +1375,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               children: [
                 Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
                 const Spacer(),
-                Text(_formatPrice(pedido['total']), style: AppTexto.titulo(22)),
+                Text(_formatPrice(pedido['total']), style: AppTexto.titulo(16)),
               ],
             ),
             const SizedBox(height: 14),
@@ -1403,8 +1403,8 @@ class _PedidosScreenState extends State<PedidosScreen>
       ?_formatSelectedOption(item['sabor']),
     ].join(', ');
     const semFoto = ColoredBox(
-      color: AppCores.amareloClaro,
-      child: Icon(Icons.cake_rounded, size: 24, color: AppCores.cafe),
+      color: AppCores.cinza,
+      child: Icon(Icons.cake_rounded, size: 24, color: AppCores.preto),
     );
 
     return Padding(
@@ -1433,17 +1433,17 @@ class _PedidosScreenState extends State<PedidosScreen>
               children: [
                 Text(
                   '${item['quantidade']}x ${item['nome']}',
-                  style: AppTexto.corpo(15, peso: FontWeight.w700),
+                  style: AppTexto.corpo(14, peso: FontWeight.w700),
                 ),
                 if (opcoes.isNotEmpty)
-                  Text(opcoes, style: AppTexto.corpo(14, cor: AppCores.apoio)),
+                  Text(opcoes, style: AppTexto.corpo(12, cor: AppCores.apoio)),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Text(
             _formatPrice(item['preco']),
-            style: AppTexto.corpo(15, peso: FontWeight.w700),
+            style: AppTexto.corpo(14, peso: FontWeight.w700),
           ),
         ],
       ),
@@ -1454,13 +1454,15 @@ class _PedidosScreenState extends State<PedidosScreen>
     ButtonStyle contorno(Color cor) => OutlinedButton.styleFrom(
       foregroundColor: cor,
       side: BorderSide(color: cor, width: 1.4),
-      minimumSize: const Size.fromHeight(50),
+      minimumSize: const Size.fromHeight(44),
+      textStyle: AppTexto.corpo(14, peso: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 10),
     );
     ButtonStyle cheio(Color fundo, Color cor) => ElevatedButton.styleFrom(
       backgroundColor: fundo,
       foregroundColor: cor,
-      minimumSize: const Size.fromHeight(50),
+      minimumSize: const Size.fromHeight(44),
+      textStyle: AppTexto.corpo(14, peso: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 10),
     );
     const espaco = SizedBox(height: 10);
@@ -1477,7 +1479,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                 ? 'Gerar novo pagamento'
                 : 'Retomar pagamento',
           ),
-          style: cheio(AppCores.amarelo, AppCores.cafe),
+          style: cheio(AppCores.preto, Colors.white),
         ),
         espaco,
       ],
@@ -1488,7 +1490,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               onPressed: () => _mostrarDetalhes(pedido),
               icon: const Icon(Icons.receipt_long_rounded, size: 20),
               label: const FittedBox(child: Text('Ver detalhes')),
-              style: contorno(AppCores.cafe),
+              style: contorno(AppCores.preto),
             ),
           ),
           const SizedBox(width: 10),
@@ -1497,9 +1499,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               onPressed: () => _refazerPedido(pedido),
               icon: const Icon(Icons.refresh_rounded, size: 20),
               label: const FittedBox(child: Text('Refazer')),
-              style: faltaPagar
-                  ? cheio(AppCores.cafe, Colors.white)
-                  : cheio(AppCores.amarelo, AppCores.cafe),
+              style: cheio(AppCores.preto, Colors.white),
             ),
           ),
         ],
@@ -1514,7 +1514,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           onPressed: () => _cancelarPedido(pedido),
           icon: const Icon(Icons.close_rounded, size: 20),
           label: const Text('Cancelar pedido'),
-          style: contorno(AppCores.goiaba),
+          style: contorno(AppCores.vermelho),
         ),
       ],
       // Botão de excluir (apenas para admin)
@@ -1524,7 +1524,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           onPressed: () => _excluirPedido(pedido),
           icon: const Icon(Icons.delete_forever_rounded, size: 20),
           label: const Text('Excluir pedido'),
-          style: TextButton.styleFrom(foregroundColor: AppCores.goiaba),
+          style: TextButton.styleFrom(foregroundColor: AppCores.vermelho),
         ),
       ],
     ];
@@ -1705,25 +1705,25 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pagamento_pendente':
-        return Paleta.caramelo[800]!;
+        return Colors.orange[800]!;
       case 'pagamento_expirado':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'pendente':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'pago':
-        return Paleta.folha;
+        return Colors.green;
       case 'confirmado':
-        return Paleta.anil;
+        return Colors.blue;
       case 'em preparo':
-        return Paleta.uva;
+        return Colors.purple;
       case 'saiu para entrega':
-        return Paleta.anil;
+        return Colors.blue;
       case 'entregue':
-        return Paleta.folha;
+        return Colors.green;
       case 'cancelado':
-        return Paleta.goiaba;
+        return Colors.red;
       default:
-        return Paleta.po;
+        return Colors.grey;
     }
   }
 
@@ -1790,7 +1790,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppCores.amareloClaro,
+            color: AppCores.cinza,
             borderRadius: BorderRadius.circular(14),
           ),
           child:
@@ -1801,18 +1801,18 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                       width: 20,
                       height: 20,
                       errorBuilder: (context, error, stackTrace) =>
-                          Icon(icon, color: AppCores.cafe, size: 20),
+                          Icon(icon, color: AppCores.preto, size: 20),
                     )
-                  : Icon(icon, color: AppCores.cafe, size: 20)),
+                  : Icon(icon, color: AppCores.preto, size: 20)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTexto.corpo(13.5, cor: AppCores.apoio)),
+              Text(label, style: AppTexto.corpo(12, cor: AppCores.apoio)),
               const SizedBox(height: 2),
-              Text(value, style: AppTexto.corpo(15, peso: FontWeight.w700)),
+              Text(value, style: AppTexto.corpo(14, peso: FontWeight.w700)),
             ],
           ),
         ),
@@ -1878,7 +1878,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Observação do pedido atualizada.'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
     } catch (error) {
@@ -1886,7 +1886,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Não foi possível salvar a observação: $error'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     } finally {
@@ -1936,7 +1936,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
           color: color,
         ),
@@ -2129,9 +2129,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                           : const Icon(Icons.send_outlined, size: 18),
                       label: const Text('Enviar'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppCores.cafe,
+                        backgroundColor: AppCores.preto,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: Paleta.po[300],
+                        disabledBackgroundColor: Colors.grey[300],
                         disabledForegroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         minimumSize: const Size(104, 56),
@@ -2154,11 +2154,11 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 children: [
                   Text(
                     'Total',
-                    style: AppTexto.corpo(17, peso: FontWeight.w800),
+                    style: AppTexto.corpo(18, peso: FontWeight.w800),
                   ),
                   Text(
                     _formatPrice(widget.pedido['total']),
-                    style: AppTexto.titulo(27),
+                    style: AppTexto.titulo(20),
                   ),
                 ],
               ),
@@ -2167,7 +2167,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
               const Divider(height: 24),
 
               // Itens do Pedido
-              Text('Itens do pedido', style: AppTexto.titulo(18)),
+              Text('Itens do pedido', style: AppTexto.titulo(16)),
               const SizedBox(height: 12),
 
               ...(widget.pedido['itens'] as List<dynamic>? ?? []).map((item) {
@@ -2177,9 +2177,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Paleta.po[50],
+                    color: Colors.grey[50],
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Paleta.po[200]!),
+                    border: Border.all(color: Colors.grey[200]!),
                   ),
                   child: Row(
                     children: [
@@ -2193,20 +2193,20 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                   item['imagem_url'],
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => Container(
-                                    color: Paleta.caramelo[50],
+                                    color: Colors.orange[50],
                                     child: const Icon(
                                       Icons.fastfood,
                                       size: 22,
-                                      color: Paleta.caramelo,
+                                      color: Colors.orange,
                                     ),
                                   ),
                                 )
                               : Container(
-                                  color: Paleta.caramelo[50],
+                                  color: Colors.orange[50],
                                   child: const Icon(
                                     Icons.fastfood,
                                     size: 22,
-                                    color: Paleta.caramelo,
+                                    color: Colors.orange,
                                   ),
                                 ),
                         ),
@@ -2231,14 +2231,14 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                     tamanho.toString().isNotEmpty)
                                   _buildItemOptionChip(
                                     tamanho.toString(),
-                                    Paleta.uva,
+                                    Colors.purple,
                                   ),
                                 if (sabor != null &&
                                     sabor.toString().isNotEmpty) ...[
                                   const SizedBox(width: 4),
                                   _buildItemOptionChip(
                                     sabor.toString(),
-                                    Paleta.caramelo,
+                                    Colors.orange,
                                   ),
                                 ],
                               ],
@@ -2247,8 +2247,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                             Text(
                               'Quantidade: ${item['quantidade']} × ${_formatPrice(item['preco'])}',
                               style: TextStyle(
-                                fontSize: 13.5,
-                                color: Paleta.po[600],
+                                fontSize: 12,
+                                color: Colors.grey[600],
                               ),
                             ),
                             if (item['observacoes'] != null &&
@@ -2260,9 +2260,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                               Text(
                                 'Obs: ${item['observacoes']}',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 11,
                                   fontStyle: FontStyle.italic,
-                                  color: Paleta.po[600],
+                                  color: Colors.grey[600],
                                 ),
                               ),
                             ],
@@ -2287,7 +2287,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
 
               const Divider(height: 24),
 
-              Text('Histórico do pedido', style: AppTexto.titulo(18)),
+              Text('Histórico do pedido', style: AppTexto.titulo(16)),
               const SizedBox(height: 12),
 
               _isLoadingHistorico
@@ -2301,12 +2301,12 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   ? Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Paleta.po[100],
+                        color: Colors.grey[100],
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Text(
                         'Nenhum histórico disponível',
-                        style: TextStyle(color: Paleta.po),
+                        style: TextStyle(color: Colors.grey),
                       ),
                     )
                   : Column(
@@ -2355,8 +2355,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                     Text(
                                       _formatDate(dataHora),
                                       style: TextStyle(
-                                        fontSize: 13.5,
-                                        color: Paleta.po[600],
+                                        fontSize: 12,
+                                        color: Colors.grey[600],
                                       ),
                                     ),
                                     if (statusAnterior != null)
@@ -2365,8 +2365,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                         child: Text(
                                           'De: ${_getStatusLabel(statusAnterior)}',
                                           style: TextStyle(
-                                            fontSize: 13,
-                                            color: Paleta.po[500],
+                                            fontSize: 11,
+                                            color: Colors.grey[500],
                                           ),
                                         ),
                                       ),
@@ -2378,9 +2378,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                         child: Text(
                                           observacao,
                                           style: TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 11,
                                             fontStyle: FontStyle.italic,
-                                            color: Paleta.po[600],
+                                            color: Colors.grey[600],
                                           ),
                                         ),
                                       ),
@@ -2404,8 +2404,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
             icon: const Icon(Icons.close, size: 18),
             label: const Text('Fechar'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppCores.amarelo,
-              foregroundColor: AppCores.cafe,
+              backgroundColor: AppCores.preto,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
           ),

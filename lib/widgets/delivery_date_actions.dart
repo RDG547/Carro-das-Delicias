@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
 class DeliveryDateActions extends StatelessWidget {
   const DeliveryDateActions({
@@ -40,7 +39,7 @@ class DeliveryDateActions extends StatelessWidget {
         child: ElevatedButton(
           onPressed: onConfirm,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Paleta.caramelo[700],
+            backgroundColor: Colors.orange[700],
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
           ),

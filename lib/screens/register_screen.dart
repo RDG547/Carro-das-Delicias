@@ -13,7 +13,6 @@ import '../widgets/dynamic_password_field.dart';
 import '../widgets/google_auth_button.dart';
 import '../utils/auth_error_messages.dart';
 import '../utils/loading_manager.dart';
-import '../theme/app_theme.dart';
 
 /// Formatador para números de celular brasileiro
 class PhoneInputFormatter extends TextInputFormatter {
@@ -120,12 +119,12 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: Paleta.folha.withValues(alpha: 0.12),
+                color: Colors.green.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.mark_email_read_outlined,
-                color: Paleta.folha[700],
+                color: Colors.green[700],
                 size: 34,
               ),
             ),
@@ -144,15 +143,15 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
             Text(
               'Enviamos um link de confirmação para:',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Paleta.po[700], height: 1.25),
+              style: TextStyle(color: Colors.grey[700], height: 1.25),
             ),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: Paleta.po[100],
+                color: Colors.grey[100],
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Paleta.po[300]!),
+                border: Border.all(color: Colors.grey[300]!),
               ),
               child: Text(
                 widget.email,
@@ -166,16 +165,16 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Paleta.caramelo.withValues(alpha: 0.16),
+                color: Colors.orange.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Paleta.caramelo.shade600),
+                border: Border.all(color: Colors.orange.shade600),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.report_gmailerrorred_outlined,
-                    color: Paleta.caramelo[900],
+                    color: Colors.orange[900],
                     size: 22,
                   ),
                   const SizedBox(width: 10),
@@ -183,7 +182,7 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
                     child: Text(
                       'Atenção: se não encontrar o e-mail na caixa de entrada, verifique também a pasta Spam ou Lixo eletrônico.',
                       style: TextStyle(
-                        color: Paleta.caramelo[900],
+                        color: Colors.orange[900],
                         fontWeight: FontWeight.w800,
                         height: 1.25,
                       ),
@@ -196,7 +195,7 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
             Text(
               'Após confirmar, volte ao app e faça login normalmente.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Paleta.po[700], height: 1.25),
+              style: TextStyle(color: Colors.grey[700], height: 1.25),
             ),
           ],
         ),
@@ -208,10 +207,10 @@ class _ConfirmEmailDialogState extends State<_ConfirmEmailDialog> {
               icon: Icon(_canClose ? Icons.check_circle : Icons.timer_outlined),
               label: Text(_canClose ? 'OK' : 'OK ($_remainingSeconds s)'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Paleta.cafe,
+                backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: Paleta.po[300],
-                disabledForegroundColor: Paleta.po[700],
+                disabledBackgroundColor: Colors.grey[300],
+                disabledForegroundColor: Colors.grey[700],
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
@@ -379,7 +378,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               content: Text(
                 'Este email já está cadastrado. Tente fazer login ou use outro email.',
               ),
-              backgroundColor: Paleta.caramelo,
+              backgroundColor: Colors.orange,
               duration: Duration(seconds: 4),
             ),
           );
@@ -396,7 +395,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               content: Text(
                 'Este telefone já está cadastrado. Tente fazer login ou use outro número.',
               ),
-              backgroundColor: Paleta.caramelo,
+              backgroundColor: Colors.orange,
               duration: Duration(seconds: 4),
             ),
           );
@@ -446,7 +445,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   ? 'Cadastro criado. Enviamos um link de confirmação para seu e-mail.'
                   : 'Cadastro realizado com sucesso!',
             ),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -466,7 +465,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromAuthException(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -476,7 +475,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromObject(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -526,7 +525,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   ? 'Conclua o cadastro na janela segura do Google.'
                   : 'Cadastro com Google realizado.',
             ),
-            backgroundColor: Paleta.cafe,
+            backgroundColor: Colors.black,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -536,7 +535,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromAuthException(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -545,7 +544,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromObject(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -734,7 +733,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                   children: [
                                     Text(
                                       'Já tem uma conta?',
-                                      style: TextStyle(color: Paleta.po[600]),
+                                      style: TextStyle(color: Colors.grey[600]),
                                     ),
                                     TextButton(
                                       onPressed: () {
@@ -743,7 +742,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                       child: const Text(
                                         'Entre aqui',
                                         style: TextStyle(
-                                          color: Paleta.cafe,
+                                          color: Colors.black,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

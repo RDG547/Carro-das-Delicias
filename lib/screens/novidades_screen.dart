@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../widgets/base_screen.dart';
 import '../providers/admin_status_provider.dart';
 import '../widgets/app_menu.dart';
-import '../theme/app_theme.dart';
 
 class NovidadesScreen extends StatefulWidget {
   const NovidadesScreen({super.key});
@@ -59,7 +58,7 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
       showBackButton: true,
       onBackPressed: _goToHome,
       actions: [AppMenu(isGuestMode: isGuestMode, isAdmin: isAdmin)],
-      backgroundColor: Paleta.po[50],
+      backgroundColor: Colors.grey[50],
       padding: EdgeInsets.zero,
       child: ListView.builder(
         addRepaintBoundaries: true,
@@ -75,7 +74,7 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: Paleta.cafe.withValues(alpha: 0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 15,
                   offset: const Offset(0, 4),
                 ),
@@ -93,7 +92,7 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Paleta.caramelo[600],
+                      color: Colors.orange[600],
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
@@ -122,7 +121,7 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Paleta.cafe,
+                          color: Colors.black,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -130,7 +129,7 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
                         novidade['descricao'],
                         style: TextStyle(
                           fontSize: 16,
-                          color: Paleta.po[700],
+                          color: Colors.grey[700],
                           height: 1.4,
                         ),
                       ),
@@ -140,14 +139,14 @@ class _NovidadesScreenState extends State<NovidadesScreen> {
                           Icon(
                             Icons.calendar_today_outlined,
                             size: 16,
-                            color: Paleta.po[600],
+                            color: Colors.grey[600],
                           ),
                           const SizedBox(width: 6),
                           Text(
                             novidade['data'],
                             style: TextStyle(
                               fontSize: 14,
-                              color: Paleta.po[600],
+                              color: Colors.grey[600],
                             ),
                           ),
                         ],

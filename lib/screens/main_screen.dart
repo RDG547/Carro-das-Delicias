@@ -242,11 +242,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 padding: EdgeInsets.fromLTRB(16, 0, 16, navbarBottomOffset),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppCores.cafe,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x40301A0A),
+                        color: Color(0x40000000),
                         blurRadius: 24,
                         offset: Offset(0, 10),
                       ),
@@ -311,7 +311,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     Widget? customIcon,
   }) {
     final selected = _currentIndex == index;
-    final color = selected ? AppCores.amarelo : const Color(0xFFD9CFC3);
+    final color = selected ? AppCores.preto : AppCores.apoio;
     final iconWidget =
         customIcon ?? Icon(selected ? activeIcon ?? icon : icon, size: 24);
 
@@ -347,7 +347,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         maxLines: 1,
                         textAlign: TextAlign.center,
                         style: AppTexto.corpo(
-                          11.5,
+                          10.5,
                           cor: color,
                           peso: selected ? FontWeight.w800 : FontWeight.w600,
                           altura: 1.1,

@@ -46,7 +46,7 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Não foi possível abrir o app de e-mail.'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -143,7 +143,7 @@ class _LegalSegmentedControl extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Paleta.po[200],
+        color: Colors.grey[200],
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -194,7 +194,7 @@ class _LegalTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Paleta.cafe : Colors.transparent,
+      color: selected ? Colors.black : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -207,7 +207,7 @@ class _LegalTabButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color: selected ? Colors.white : Paleta.cafe,
+                color: selected ? Colors.white : Colors.black,
               ),
               const SizedBox(height: 4),
               Text(
@@ -215,9 +215,9 @@ class _LegalTabButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : Paleta.cafe,
+                  color: selected ? Colors.white : Colors.black,
                 ),
               ),
             ],
@@ -260,13 +260,13 @@ class _InfoSection extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: AppCores.amareloClaro,
+                  color: AppCores.cinza,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: AppCores.cafe),
+                child: Icon(icon, color: AppCores.preto),
               ),
               const SizedBox(width: 12),
-              Expanded(child: Text(title, style: AppTexto.titulo(21))),
+              Expanded(child: Text(title, style: AppTexto.titulo(18))),
             ],
           ),
           const SizedBox(height: 12),
@@ -276,8 +276,8 @@ class _InfoSection extends StatelessWidget {
               child: Text(
                 paragraph,
                 style: TextStyle(
-                  color: Paleta.po[800],
-                  fontSize: 15.5,
+                  color: Colors.grey[800],
+                  fontSize: 14,
                   height: 1.45,
                 ),
               ),

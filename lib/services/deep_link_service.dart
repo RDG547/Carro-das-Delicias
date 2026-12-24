@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:app_links/app_links.dart';
 import '../screens/product_detail_screen.dart';
 import '../utils/product_links.dart';
-import '../theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DeepLinkService {
@@ -144,7 +143,7 @@ class DeepLinkService {
         ScaffoldMessenger.of(_context!).showSnackBar(
           const SnackBar(
             content: Text('Produto não encontrado'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }

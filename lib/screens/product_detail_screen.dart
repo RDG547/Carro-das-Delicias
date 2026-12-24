@@ -245,7 +245,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Paleta.caramelo,
+        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -334,7 +334,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       AppSnackBar.showBottom(
         context,
         duration: const Duration(seconds: 2),
-        backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
+        backgroundColor: wasFavorite ? Colors.grey.shade700 : Colors.red,
         bottomSpacing: 8,
         content: Row(
           children: [
@@ -361,7 +361,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     required IconData icone,
     required String dica,
     required VoidCallback aoTocar,
-    Color cor = AppCores.cafe,
+    Color cor = AppCores.preto,
   }) => Center(
     child: IconButton(
       tooltip: dica,
@@ -388,14 +388,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             slivers: [
               // App Bar com imagem do produto
               SliverAppBar(
-                expandedHeight: (MediaQuery.sizeOf(context).height * .44).clamp(
-                  260.0,
-                  420.0,
+                expandedHeight: (MediaQuery.sizeOf(context).height * .38).clamp(
+                  240.0,
+                  360.0,
                 ),
                 pinned: true,
                 leadingWidth: 62,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: _buildProductImage(),
+                flexibleSpace: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    FlexibleSpaceBar(background: _buildProductImage()),
+                    // cobre o fio que sobrava entre a foto e o conteúdo
+                    const Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 3,
+                      child: ColoredBox(color: AppCores.fundo),
+                    ),
+                  ],
                 ),
                 bottom: PreferredSize(
                   preferredSize: const Size.fromHeight(26),
@@ -420,7 +431,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
                     dica: favorito ? 'Tirar dos favoritos' : 'Favoritar',
-                    cor: favorito ? AppCores.goiaba : AppCores.cafe,
+                    cor: favorito ? AppCores.vermelho : AppCores.preto,
                     aoTocar: () => _toggleFavorite(_produto),
                   ),
                   const SizedBox(width: 8),
@@ -492,7 +503,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          color: Paleta.po[100],
+          color: Colors.grey[100],
           child: Image.network(
             imagens[0],
             fit: BoxFit.cover,
@@ -524,7 +535,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               child: Container(
                 width: double.infinity,
                 height: double.infinity,
-                color: Paleta.po[100],
+                color: Colors.grey[100],
                 child: Image.network(
                   imagens[imageIndex],
                   fit: BoxFit.cover,
@@ -558,7 +569,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       : Colors.white.withValues(alpha: 0.5),
                   boxShadow: [
                     BoxShadow(
-                      color: Paleta.cafe.withValues(alpha: 0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 4,
                     ),
                   ],
@@ -596,7 +607,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   Text(
                     categoria,
                     style: AppTexto.corpo(
-                      15,
+                      14,
                       cor: AppCores.apoio,
                       peso: FontWeight.w600,
                     ),
@@ -611,7 +622,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         const SizedBox(height: 10),
         Text(
           _produto['nome'] ?? 'Produto sem nome',
-          style: AppTexto.titulo(30),
+          style: AppTexto.titulo(28),
         ),
       ],
     );
@@ -630,11 +641,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     button: true,
     selected: selecionada,
     child: Material(
-      color: selecionada ? AppCores.amarelo : Colors.white,
+      color: selecionada ? AppCores.cinza : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: selecionada ? AppCores.cafe : AppCores.linha,
+          color: selecionada ? AppCores.preto : AppCores.linha,
           width: selecionada ? 2 : 1.2,
         ),
       ),
@@ -674,13 +685,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     children: [
                       Text(
                         tamanho['nome'] ?? '',
-                        style: AppTexto.corpo(15, peso: FontWeight.w700),
+                        style: AppTexto.corpo(14, peso: FontWeight.w700),
                       ),
                       Text(
                         CurrencyFormatter.format(
                           ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0,
                         ),
-                        style: AppTexto.corpo(14),
+                        style: AppTexto.corpo(13),
                       ),
                     ],
                   ),
@@ -739,7 +750,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         Flexible(
                           child: Text(
                             ProductVariantUtils.optionName(sabor) ?? 'Sabor',
-                            style: AppTexto.corpo(15, peso: FontWeight.w700),
+                            style: AppTexto.corpo(14, peso: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -773,7 +784,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 final nome = ProductVariantUtils.optionName(sabor) ?? 'Sabor';
                 final icon = ProductVariantUtils.optionIcon(sabor);
                 return Container(
-                  color: isSelected ? Paleta.caramelo[50] : Colors.white,
+                  color: isSelected ? Colors.orange[50] : Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
                     children: [
@@ -787,7 +798,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       if (isSelected)
                         Icon(
                           Icons.check_rounded,
-                          color: Paleta.caramelo[700],
+                          color: Colors.orange[700],
                           size: 20,
                         ),
                     ],
@@ -803,7 +814,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             '${sabores.length} sabores disponíveis',
             style: TextStyle(
               fontSize: 13,
-              color: Paleta.caramelo[700],
+              color: Colors.orange[700],
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -826,7 +837,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppCores.cafe, width: 1.5),
+        border: Border.all(color: AppCores.preto, width: 1.5),
       ),
       child: Row(
         children: [
@@ -838,7 +849,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Text(
               selectedName,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, color: AppCores.cafe),
+              style: const TextStyle(fontSize: 15, color: AppCores.preto),
             ),
           ),
           Icon(
@@ -886,7 +897,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               if (preco.varios && preco.atual != null)
                 Text(
                   'A partir de',
-                  style: AppTexto.corpo(14, cor: AppCores.apoio),
+                  style: AppTexto.corpo(12, cor: AppCores.apoio),
                 ),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -895,12 +906,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   preco.atual == null
                       ? 'Sem preço'
                       : CurrencyFormatter.format(preco.atual),
-                  style: AppTexto.titulo(
-                    36,
-                    cor: preco.desconto == null
-                        ? AppCores.cafe
-                        : AppCores.goiaba,
-                  ),
+                  style: AppTexto.titulo(22),
                 ),
               ),
               if (preco.anterior != null)
@@ -909,14 +915,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     Text(
                       CurrencyFormatter.format(preco.anterior),
                       style: AppTexto.corpo(
-                        15,
+                        13,
                         cor: AppCores.apoio,
                       ).copyWith(decoration: TextDecoration.lineThrough),
                     ),
                     const SizedBox(width: 8),
                     Etiqueta(
                       '${preco.desconto}% OFF',
-                      fundo: AppCores.goiaba,
+                      fundo: AppCores.vermelho,
                       cor: Colors.white,
                     ),
                   ],
@@ -971,7 +977,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Text(
               '$_quantidade',
               textAlign: TextAlign.center,
-              style: AppTexto.titulo(21),
+              style: AppTexto.titulo(18),
             ),
           ),
           _buildQuantityButton(
@@ -992,13 +998,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     tooltip: tooltip,
     onPressed: onPressed,
     style: IconButton.styleFrom(
-      backgroundColor: AppCores.cafe,
+      backgroundColor: AppCores.preto,
       foregroundColor: Colors.white,
-      disabledBackgroundColor: Paleta.po[200],
-      disabledForegroundColor: Paleta.po[500],
-      fixedSize: const Size(42, 42),
+      disabledBackgroundColor: Colors.grey[200],
+      disabledForegroundColor: Colors.grey[500],
+      fixedSize: const Size(36, 36),
+      minimumSize: const Size(36, 36),
     ),
-    icon: Icon(icon, size: 22),
+    icon: Icon(icon, size: 20),
   );
 
   Widget _buildItemObservationsField() => Column(
@@ -1163,7 +1170,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao adicionar: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -1211,13 +1218,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           children: [
             SizedBox(
               width: 62,
-              height: 58,
+              height: 52,
               child: IconButton(
                 tooltip: 'Adicionar ao carrinho',
                 onPressed: _addToCart,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppCores.cafe,
-                  foregroundColor: AppCores.amarelo,
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppCores.preto,
+                  side: const BorderSide(color: AppCores.preto, width: 1.4),
                   shape: forma,
                 ),
                 icon: const Icon(Icons.add_shopping_cart_rounded, size: 24),
@@ -1226,12 +1234,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             const SizedBox(width: 10),
             Expanded(
               child: SizedBox(
-                height: 58,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: _buyNow,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppCores.amarelo,
-                    foregroundColor: AppCores.cafe,
+                    backgroundColor: AppCores.preto,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     shape: forma,
                   ),
@@ -1239,7 +1247,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     children: [
                       Text(
                         'Comprar',
-                        style: AppTexto.corpo(17, peso: FontWeight.w800),
+                        style: AppTexto.corpo(
+                          16,
+                          cor: Colors.white,
+                          peso: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1250,7 +1262,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             CurrencyFormatter.format(
                               precoUnitario * _quantidade,
                             ),
-                            style: AppTexto.titulo(22),
+                            style: AppTexto.titulo(18, cor: Colors.white),
                           ),
                         ),
                       ),
@@ -1268,7 +1280,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   void _showImageFullScreen(List<String> imageUrls, {int initialIndex = 0}) {
     showDialog(
       context: context,
-      barrierColor: AppCores.cafe.withValues(alpha: 0.92),
+      barrierColor: AppCores.preto.withValues(alpha: 0.92),
       builder: (context) => ProductImageViewerDialog(
         imageUrls: imageUrls,
         initialIndex: initialIndex,
@@ -1294,7 +1306,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             content: Text(
               'Produto sem preço não pode ser adicionado ao carrinho',
             ),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
         return;
@@ -1320,7 +1332,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao adicionar ao carrinho: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
             shape: RoundedRectangleBorder(
@@ -1348,7 +1360,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto sem preço não pode ser comprado'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
         return;
@@ -1378,7 +1390,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao processar compra: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1433,7 +1445,7 @@ Entre em contato conosco para fazer seu pedido!
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao compartilhar: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }

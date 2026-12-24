@@ -455,7 +455,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
-        child: CabecalhoAmarelo(
+        child: CabecalhoTela(
           titulo: 'Onde está a Kombi',
           aoVoltar: () =>
               MainNavigationProvider.of(context)?.navigateToPage?.call(0),
@@ -502,7 +502,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: Paleta.cafe.withValues(alpha: 0.2),
+                          color: Colors.black.withValues(alpha: 0.2),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
@@ -519,7 +519,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.add,
-                            color: Paleta.po[800],
+                            color: Colors.grey[800],
                             size: 28,
                           ),
                         ),
@@ -534,7 +534,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: Paleta.cafe.withValues(alpha: 0.2),
+                          color: Colors.black.withValues(alpha: 0.2),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
@@ -551,7 +551,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.remove,
-                            color: Paleta.po[800],
+                            color: Colors.grey[800],
                             size: 28,
                           ),
                         ),
@@ -571,7 +571,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                 mini: true,
                 backgroundColor: Colors.white,
                 onPressed: () => _animateToLocation(recenter: true),
-                child: Icon(Icons.my_location, color: Paleta.po[800]),
+                child: Icon(Icons.my_location, color: Colors.grey[800]),
               ),
             ),
 
@@ -600,7 +600,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Paleta.po[700],
+                              color: Colors.grey[700],
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -624,7 +624,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                           width: 8,
                                           height: 8,
                                           decoration: const BoxDecoration(
-                                            color: Paleta.folha,
+                                            color: Colors.green,
                                             shape: BoxShape.circle,
                                           ),
                                         ),
@@ -633,23 +633,23 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                       ],
                                     ),
                                     selected: isSelected,
-                                    selectedColor: Paleta.caramelo[100],
-                                    backgroundColor: Paleta.po[100],
+                                    selectedColor: Colors.orange[100],
+                                    backgroundColor: Colors.grey[100],
                                     labelStyle: TextStyle(
                                       fontSize: 13,
                                       fontWeight: isSelected
                                           ? FontWeight.bold
                                           : FontWeight.normal,
                                       color: isSelected
-                                          ? Paleta.caramelo[900]
-                                          : Paleta.po[800],
+                                          ? Colors.orange[900]
+                                          : Colors.grey[800],
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(20),
                                       side: BorderSide(
                                         color: isSelected
-                                            ? Paleta.caramelo
-                                            : Paleta.po[300]!,
+                                            ? Colors.orange
+                                            : Colors.grey[300]!,
                                       ),
                                     ),
                                     onSelected: (_) => _selectKombi(adminId),
@@ -676,12 +676,12 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: _isOnline ? Paleta.folha[50] : Paleta.po[100],
+                        color: _isOnline ? Colors.green[50] : Colors.grey[100],
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: _isOnline
-                              ? Paleta.folha[300]!
-                              : Paleta.po[300]!,
+                              ? Colors.green[300]!
+                              : Colors.grey[300]!,
                           width: 1.5,
                         ),
                       ),
@@ -692,7 +692,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: _isOnline ? Paleta.folha : Paleta.po,
+                              color: _isOnline ? Colors.green : Colors.grey,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -705,8 +705,8 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: _isOnline
-                                  ? Paleta.folha[800]
-                                  : Paleta.po[800],
+                                  ? Colors.green[800]
+                                  : Colors.grey[800],
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -730,9 +730,9 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Paleta.anil[50],
+                                color: Colors.blue[50],
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Paleta.anil[200]!),
+                                border: Border.all(color: Colors.blue[200]!),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -742,7 +742,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                       Icon(
                                         Icons.location_on,
                                         size: 20,
-                                        color: Paleta.anil[700],
+                                        color: Colors.blue[700],
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
@@ -750,7 +750,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: Paleta.anil[900],
+                                          color: Colors.blue[900],
                                         ),
                                       ),
                                     ],
@@ -764,7 +764,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                           height: 16,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: Paleta.anil[700],
+                                            color: Colors.blue[700],
                                           ),
                                         ),
                                         const SizedBox(width: 8),
@@ -772,7 +772,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                           'Obtendo endereço...',
                                           style: TextStyle(
                                             fontSize: 13,
-                                            color: Paleta.po[600],
+                                            color: Colors.grey[600],
                                             fontStyle: FontStyle.italic,
                                           ),
                                         ),
@@ -783,7 +783,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                                       _currentAddress!,
                                       style: TextStyle(
                                         fontSize: 13,
-                                        color: Paleta.po[800],
+                                        color: Colors.grey[800],
                                         height: 1.4,
                                       ),
                                     ),
@@ -797,23 +797,23 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Paleta.po[50],
+                                color: Colors.grey[50],
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Paleta.po[200]!),
+                                border: Border.all(color: Colors.grey[200]!),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
                                     Icons.access_time,
                                     size: 20,
-                                    color: Paleta.po[600],
+                                    color: Colors.grey[600],
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     'Última atualização: ${_formatLastUpdate()}',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Paleta.po[700],
+                                      color: Colors.grey[700],
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),

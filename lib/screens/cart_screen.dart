@@ -143,7 +143,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
       resizeToAvoidBottomInset: false,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
-        child: CabecalhoAmarelo(
+        child: CabecalhoTela(
           titulo: 'Meu carrinho',
           // Navega de volta para Home usando MainNavigationProvider
           aoVoltar: () =>
@@ -238,11 +238,11 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
                 children: [
                   Text(
                     'Total do pedido',
-                    style: AppTexto.corpo(15, peso: FontWeight.w700),
+                    style: AppTexto.corpo(14, peso: FontWeight.w700),
                   ),
                   Text(
                     _cartItemCountLabel,
-                    style: AppTexto.corpo(14, cor: AppCores.apoio),
+                    style: AppTexto.corpo(12, cor: AppCores.apoio),
                   ),
                 ],
               ),
@@ -253,7 +253,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
                   alignment: Alignment.centerRight,
                   child: Text(
                     CurrencyFormatter.format(_cartService.total),
-                    style: AppTexto.titulo(31),
+                    style: AppTexto.titulo(20),
                   ),
                 ),
               ),
@@ -264,12 +264,12 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
           // Botão de finalizar pedido
           SizedBox(
             width: double.infinity,
-            height: 58,
+            height: 56,
             child: ElevatedButton.icon(
               onPressed: _goToCheckout,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppCores.amarelo,
-                foregroundColor: AppCores.cafe,
+                backgroundColor: AppCores.preto,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -277,7 +277,11 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
               icon: const Icon(Icons.payment_rounded, size: 24),
               label: Text(
                 'Finalizar pedido',
-                style: AppTexto.corpo(17, peso: FontWeight.w800),
+                style: AppTexto.corpo(
+                  16,
+                  cor: Colors.white,
+                  peso: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -317,7 +321,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(

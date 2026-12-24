@@ -29,7 +29,7 @@ class EtapasPedido extends StatelessWidget {
                     duration: const Duration(milliseconds: 350),
                     height: 7,
                     decoration: BoxDecoration(
-                      color: i < etapa ? AppCores.amarelo : Paleta.po[200],
+                      color: i < etapa ? AppCores.preto : Colors.grey[200],
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -39,8 +39,8 @@ class EtapasPedido extends StatelessWidget {
                     child: Text(
                       nome,
                       style: AppTexto.corpo(
-                        12.5,
-                        cor: i < etapa ? AppCores.cafe : AppCores.apoio,
+                        11,
+                        cor: i < etapa ? AppCores.preto : AppCores.apoio,
                         peso: i == etapa - 1
                             ? FontWeight.w800
                             : FontWeight.w600,

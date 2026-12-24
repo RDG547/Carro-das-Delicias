@@ -1,4 +1,3 @@
-import 'package:carrodasdelicias/theme/app_theme.dart';
 import 'package:carrodasdelicias/widgets/edit_product_dialog.dart';
 import 'package:carrodasdelicias/widgets/form_dialogs.dart';
 import 'package:carrodasdelicias/widgets/product_form_dialog_shell.dart';
@@ -62,7 +61,7 @@ void main() {
                   find.byType(ProductFormDialogHeader),
                 )
                 .color,
-            editing ? Paleta.anil : Paleta.folha,
+            editing ? Colors.blue : Colors.green,
           );
           final actions = find.byType(ProductFormDialogActions);
           final cancel = find.descendant(
@@ -83,7 +82,7 @@ void main() {
           );
           expect(
             tester.widget<ProductFormDialogActions>(actions).color,
-            editing ? Paleta.anil : Paleta.folha,
+            editing ? Colors.blue : Colors.green,
           );
           expect(tester.takeException(), isNull);
           tester.view.viewInsets = const FakeViewPadding(bottom: 260);

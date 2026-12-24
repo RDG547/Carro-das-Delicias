@@ -52,7 +52,7 @@ class _MandatoryUpdateGateState extends State<MandatoryUpdateGate> {
         ),
       ),
       if (_blocked) ...[
-        const ModalBarrier(dismissible: false, color: Color(0xB31E1511)),
+        const ModalBarrier(dismissible: false, color: Color(0x8A000000)),
         SafeArea(
           child: Dialog(
             insetPadding: const EdgeInsets.all(20),

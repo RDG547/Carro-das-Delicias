@@ -30,8 +30,8 @@ class GoogleAuthButton extends StatelessWidget {
             onPressed: isLoading ? null : onPressed,
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: AppCores.cafe,
-              side: BorderSide(color: Paleta.po.shade300),
+              foregroundColor: AppCores.preto,
+              side: BorderSide(color: Colors.grey.shade300),
               minimumSize: const Size.fromHeight(54),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               shape: RoundedRectangleBorder(
@@ -44,7 +44,7 @@ class GoogleAuthButton extends StatelessWidget {
                     width: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Paleta.cafe,
+                      color: Colors.black,
                     ),
                   )
                 : Row(

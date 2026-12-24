@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/admin_report_service.dart';
-import '../theme/app_theme.dart';
 
 class AdminReportDialog extends StatefulWidget {
   const AdminReportDialog({super.key});
@@ -129,7 +128,7 @@ class _AdminReportDialogState extends State<AdminReportDialog> {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
-              color: Paleta.cafe,
+              color: Colors.black,
               child: Row(
                 children: [
                   const Icon(Icons.assessment_outlined, color: Colors.white),
@@ -201,7 +200,7 @@ class _AdminReportDialogState extends State<AdminReportDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   '$count registros • ${report?.generatedLabel ?? ''}',
-                  style: const TextStyle(color: Paleta.po),
+                  style: const TextStyle(color: Colors.grey),
                 ),
               ),
               const SizedBox(height: 8),

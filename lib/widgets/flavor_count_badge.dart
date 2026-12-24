@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../utils/product_variant_utils.dart';
-import '../theme/app_theme.dart';
 
 class FlavorCountBadge extends StatelessWidget {
   final int flavorCount;
@@ -26,10 +25,10 @@ class FlavorCountBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Paleta.caramelo.withValues(alpha: 0.35)),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: Paleta.cafe.withValues(alpha: 0.10),
+            color: Colors.black.withValues(alpha: 0.10),
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),
@@ -41,7 +40,7 @@ class FlavorCountBadge extends StatelessWidget {
           Text(
             ProductVariantUtils.flavorCountLabel(flavorCount),
             style: TextStyle(
-              color: Paleta.caramelo[800],
+              color: Colors.orange[800],
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
               height: 1,

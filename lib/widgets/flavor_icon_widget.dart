@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/product_variant_utils.dart';
 import 'category_icon_widget.dart';
-import '../theme/app_theme.dart';
 
 class FlavorIconWidget extends StatelessWidget {
   final String icon;
@@ -34,7 +33,7 @@ class FlavorIconWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Paleta.cafe.withValues(alpha: 0.08)),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
       ),
       child: child,
     );
