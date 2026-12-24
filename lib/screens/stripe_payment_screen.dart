@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../services/order_payment_service.dart';
 import '../services/stripe_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/kombi.dart';
+import '../widgets/base_screen.dart';
 
 class StripePaymentScreen extends StatefulWidget {
   final String pedidoId;
@@ -248,18 +251,11 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Pagamento com Cartão',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          centerTitle: true,
-          iconTheme: const IconThemeData(color: Colors.white),
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: _handlePaymentCancel,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
+          child: CabecalhoAmarelo(
+            titulo: 'Pagamento com cartão',
+            aoVoltar: _handlePaymentCancel,
           ),
         ),
         body: _buildBody(),
@@ -269,19 +265,7 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text(
-              'Carregando checkout...',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-          ],
-        ),
-      );
+      return const KombiCarregando(texto: 'Abrindo o pagamento...');
     }
 
     if (_error != null) {
@@ -291,7 +275,7 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const Icon(Icons.error_outline, size: 64, color: Paleta.goiaba),
               const SizedBox(height: 16),
               Text(
                 _error!,
@@ -302,10 +286,10 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
               ElevatedButton.icon(
                 onPressed: _createCheckoutSession,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Tentar Novamente'),
+                label: const Text('Tentar novamente'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppCores.amarelo,
+                  foregroundColor: AppCores.cafe,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 16,
@@ -327,24 +311,17 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
               width: 100,
               height: 100,
               decoration: const BoxDecoration(
-                color: Colors.green,
+                color: Paleta.folha,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.check, size: 64, color: Colors.white),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Pagamento confirmado!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.green,
-              ),
-            ),
+            Text('Pagamento confirmado!', style: AppTexto.titulo(26)),
             const SizedBox(height: 8),
             const Text(
               'Redirecionando...',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+              style: TextStyle(fontSize: 16, color: AppCores.apoio),
             ),
           ],
         ),

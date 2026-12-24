@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0 — 23/12/2026
+
+### Visual novo
+
+- Aplicativo inteiro com as cores da Kombi: amarelo, preto-café e goiaba nas ofertas, com letras novas e textos maiores.
+- Início com saudação, Kombi animada que mostra quando ela está na rua, categorias em círculos, destaques grandes e cardápio em duas colunas.
+- Página do produto com foto grande, sabores e tamanhos em botões e total sempre à vista na hora de comprar.
+- Pedidos com barra de etapas: confirmado, em preparo, a caminho e entregue.
+- Carrinho, finalização, pagamento Pix, descontos, perfil, entrada e cadastro redesenhados, com telas vazias e de espera próprias.
+- Mais vendidos e Novidades aparecem no início só quando trazem produtos que ainda não estão nos destaques.
+
+### Ajustes
+
+- Telas conferidas em celulares pequenos e com a letra do sistema ampliada.
+- Aviso sobre o prazo de entrega com a opção de não mostrar de novo sempre visível.
+
+Preços, carrinho, pagamentos, pedidos, rastreamento e permissões seguem as mesmas regras da versão anterior.
+
 ## 1.0.16 (2026112202) — 22/11/2026
 
 - Contato de suporte corrigido, com espaços no assunto e no texto e preenchimento de nome e email da conta.

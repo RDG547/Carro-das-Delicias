@@ -11,6 +11,8 @@ import 'services/deep_link_service.dart';
 import 'services/order_payment_service.dart';
 import 'services/remote_push_service.dart';
 import 'services/user_presence_service.dart';
+import 'theme/app_theme.dart';
+import 'widgets/kombi.dart';
 
 class AuthWrapper extends StatefulWidget {
   const AuthWrapper({super.key});
@@ -186,20 +188,8 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: Colors.black),
-              SizedBox(height: 16),
-              Text(
-                'Carregando...',
-                style: TextStyle(color: Colors.black, fontSize: 16),
-              ),
-            ],
-          ),
-        ),
+        backgroundColor: AppCores.amarelo,
+        body: KombiCarregando(),
       );
     }
 

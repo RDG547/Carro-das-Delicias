@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class TrackingInfoSheet extends StatefulWidget {
   const TrackingInfoSheet({
@@ -28,7 +29,7 @@ class _TrackingInfoSheetState extends State<TrackingInfoSheet> {
       borderRadius: BorderRadius.circular(24),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: .15),
+          color: Paleta.cafe.withValues(alpha: .15),
           blurRadius: 20,
           offset: const Offset(0, 5),
         ),
@@ -70,7 +71,7 @@ class _TrackingInfoSheetState extends State<TrackingInfoSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Paleta.po[300],
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -79,7 +80,7 @@ class _TrackingInfoSheetState extends State<TrackingInfoSheet> {
                     widget.expanded
                         ? 'Arraste para cima'
                         : 'Arraste para baixo',
-                    style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                    style: TextStyle(fontSize: 13, color: Paleta.po[600]),
                   ),
                 ],
               ),

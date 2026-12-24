@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/play_update_service.dart';
+import 'kombi.dart';
 
 class MandatoryUpdateGate extends StatefulWidget {
   const MandatoryUpdateGate({super.key, required this.child, this.service});
@@ -51,7 +52,7 @@ class _MandatoryUpdateGateState extends State<MandatoryUpdateGate> {
         ),
       ),
       if (_blocked) ...[
-        const ModalBarrier(dismissible: false, color: Colors.black54),
+        const ModalBarrier(dismissible: false, color: Color(0xB31E1511)),
         SafeArea(
           child: Dialog(
             insetPadding: const EdgeInsets.all(20),
@@ -62,7 +63,7 @@ class _MandatoryUpdateGateState extends State<MandatoryUpdateGate> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.system_update, size: 48),
+                    const Kombi(largura: 150, rodando: false),
                     const SizedBox(height: 16),
                     const Text(
                       'Nova versão disponível',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class ScrollDownIndicator extends StatelessWidget {
   final Animation<double> animation;
@@ -17,21 +18,18 @@ class ScrollDownIndicator extends StatelessWidget {
       },
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(20),
+          width: 36,
+          height: 36,
+          decoration: const BoxDecoration(
+            color: AppCores.amarelo,
+            shape: BoxShape.circle,
+            boxShadow: AppCores.sombra,
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 18),
-              SizedBox(width: 4),
-              Text(
-                'Role para baixo',
-                style: TextStyle(color: Colors.white, fontSize: 12),
-              ),
-            ],
+          child: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            semanticLabel: 'Role para baixo',
+            color: AppCores.cafe,
+            size: 26,
           ),
         ),
       ),

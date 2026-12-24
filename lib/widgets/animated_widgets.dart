@@ -1,8 +1,6 @@
-import 'product_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../utils/constants.dart';
 import '../services/cart_service.dart';
 import '../services/catalog_sync_service.dart';
 import '../services/favorites_service.dart';
@@ -11,13 +9,12 @@ import '../screens/cart_screen.dart';
 import '../screens/product_detail_screen.dart';
 import '../utils/app_snackbar.dart';
 import '../utils/product_action_helper.dart';
-import '../utils/product_variant_utils.dart';
 import 'main_navigation_provider.dart';
-import 'category_icon_widget.dart';
+import 'cartao_produto.dart';
 import 'favorite_heart_animation.dart';
-import 'flavor_count_badge.dart';
 import '../providers/admin_status_provider.dart';
 import 'edit_product_dialog.dart';
+import '../theme/app_theme.dart';
 
 /// Botão animado com efeito de escala ao pressionar
 class AnimatedButton extends StatefulWidget {
@@ -95,14 +92,14 @@ class _AnimatedButtonState extends State<AnimatedButton>
               child: ElevatedButton(
                 onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.backgroundColor ?? Colors.black,
+                  backgroundColor: widget.backgroundColor ?? Paleta.cafe,
                   foregroundColor: widget.textColor ?? Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 16,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   elevation: 2,
                 ),
@@ -216,10 +213,10 @@ class _AnimatedTextFieldState extends State<AnimatedTextField>
       builder: (context, child) {
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(
+                color: Paleta.cafe.withValues(
                   alpha: 0.1 * _focusAnimation.value,
                 ),
                 blurRadius: 8 * _focusAnimation.value,
@@ -241,40 +238,10 @@ class _AnimatedTextFieldState extends State<AnimatedTextField>
               prefixIcon: widget.prefixIcon != null
                   ? Icon(
                       widget.prefixIcon,
-                      color: _isFocused ? Colors.black : Colors.grey[600],
+                      color: _isFocused ? Paleta.cafe : Paleta.po[600],
                     )
                   : null,
               suffixIcon: widget.suffixIcon,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.black),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey[400]!),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: Colors.black,
-                  width: 2 + _focusAnimation.value,
-                ),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.red),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.red, width: 2),
-              ),
-              labelStyle: TextStyle(
-                color: _isFocused ? Colors.black : Colors.grey[700],
-                fontWeight: _isFocused ? FontWeight.w600 : FontWeight.normal,
-              ),
-              hintStyle: TextStyle(color: Colors.grey[500]),
-              filled: true,
-              fillColor: _isFocused ? Colors.grey[50] : Colors.transparent,
             ),
           ),
         );
@@ -304,55 +271,10 @@ class AnimatedProductCard extends StatefulWidget {
   State<AnimatedProductCard> createState() => _AnimatedProductCardState();
 }
 
-class _AnimatedProductCardState extends State<AnimatedProductCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+class _AnimatedProductCardState extends State<AnimatedProductCard> {
   final _cartService = CartService();
   final _favoritesService = FavoritesService();
   bool _isOpeningProductEditor = false;
-  static const List<double> _grayscaleMatrix = [
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 1.02,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   bool get _isProductAvailable => widget.produto['ativo'] != false;
 
   void _showUnavailableProductMessage() {
@@ -361,7 +283,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
       ),
     );
   }
@@ -386,331 +308,6 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
     });
   }
 
-  Widget _buildPriceWidget() {
-    final tamanhos = ProductVariantUtils.extractSizes(
-      widget.produto['tamanhos'],
-    );
-    final preco = widget.produto['preco'];
-    final precoAnterior = widget.produto['preco_anterior'];
-    final isPromocao = widget.produto['promocao'] ?? false;
-
-    // Se tem múltiplos tamanhos, mostrar o menor preço
-    if (tamanhos.isNotEmpty) {
-      // Encontrar o menor preço
-      double menorPreco = double.infinity;
-      for (var tamanho in tamanhos) {
-        final precoTamanho =
-            ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0;
-        if (precoTamanho < menorPreco && precoTamanho > 0) {
-          menorPreco = precoTamanho;
-        }
-      }
-
-      if (menorPreco == double.infinity) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            'Sem preço',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: Colors.black54,
-            ),
-          ),
-        );
-      }
-
-      final previousPrice = ProductVariantUtils.toDouble(precoAnterior);
-      final hasDesconto = previousPrice != null && previousPrice > menorPreco;
-      final temMultiplosPrecos = tamanhos.length > 1;
-
-      if (hasDesconto) {
-        final percentualDesconto =
-            ((previousPrice - menorPreco) / previousPrice * 100).toInt();
-
-        return _buildDiscountPriceColumn(
-          discountPercent: percentualDesconto,
-          previousPrice: previousPrice,
-          currentPrice: menorPreco,
-          label: temMultiplosPrecos ? 'A partir de' : 'Preço',
-        );
-      }
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            tamanhos.length > 1 ? 'A partir de' : 'Preço',
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.grey,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Colors.green, Colors.teal],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.green.withValues(alpha: 0.3),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(
-              CurrencyFormatter.format(menorPreco),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: Colors.white,
-                shadows: [
-                  Shadow(
-                    color: Colors.black26,
-                    offset: Offset(0, 1),
-                    blurRadius: 2,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    // Se não há preço, retorna sem preço
-    if (preco == null) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: const Text(
-          'Sem preço',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: Colors.black54,
-          ),
-        ),
-      );
-    }
-
-    final precoAtual = ProductVariantUtils.toDouble(preco) ?? 0.0;
-    final previousPrice = ProductVariantUtils.toDouble(precoAnterior);
-    final hasDesconto = previousPrice != null && previousPrice > precoAtual;
-
-    // Se tem desconto, mostra preço anterior riscado
-    if (hasDesconto) {
-      final percentualDesconto =
-          ((previousPrice - precoAtual) / previousPrice * 100).toInt();
-
-      return _buildDiscountPriceColumn(
-        discountPercent: percentualDesconto,
-        previousPrice: previousPrice,
-        currentPrice: precoAtual,
-      );
-    }
-
-    // Se está em promoção (sem desconto específico), mostra badge de promoção
-    if (isPromocao) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // Badge de promoção
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.red,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Text(
-              'PROMOÇÃO',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          // Preço em promoção
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Colors.red, Colors.redAccent],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.red.withValues(alpha: 0.3),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(
-              CurrencyFormatter.format(precoAtual),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: Colors.white,
-                shadows: [
-                  Shadow(
-                    color: Colors.black26,
-                    offset: Offset(0, 1),
-                    blurRadius: 2,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    // Preço normal sem promoção ou desconto
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.green, Colors.teal],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.green.withValues(alpha: 0.3),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Text(
-        CurrencyFormatter.format(precoAtual),
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-          color: Colors.white,
-          shadows: [
-            Shadow(color: Colors.black26, offset: Offset(0, 1), blurRadius: 2),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDiscountPriceColumn({
-    required int discountPercent,
-    required double previousPrice,
-    required double currentPrice,
-    String? label,
-  }) {
-    return SizedBox(
-      width: 88,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '$discountPercent% OFF',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            CurrencyFormatter.format(previousPrice),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-              decoration: TextDecoration.lineThrough,
-            ),
-          ),
-          if (label != null) ...[
-            const SizedBox(height: 1),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 10,
-                color: Colors.grey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-          const SizedBox(height: 3),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Colors.orange, Colors.deepOrange],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.orange.withValues(alpha: 0.3),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                CurrencyFormatter.format(currentPrice),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _buyNow() async {
     try {
       if (!_isProductAvailable) {
@@ -729,7 +326,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao processar compra: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -776,7 +373,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao abrir detalhes do produto: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -801,7 +398,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Paleta.po[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -815,7 +412,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Colors.blue),
+                leading: const Icon(Icons.edit, color: Paleta.anil),
                 title: const Text('Editar Produto'),
                 onTap: () {
                   Navigator.pop(context, 'edit');
@@ -827,7 +424,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Colors.red,
+                  color: Paleta.goiaba,
                 ),
                 title: const Text('Excluir Produto'),
                 onTap: () {
@@ -877,7 +474,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Produto atualizado com sucesso!'),
-                  backgroundColor: Colors.green,
+                  backgroundColor: Paleta.folha,
                 ),
               );
             }
@@ -889,7 +486,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
         ScaffoldMessenger.of(dialogContext).showSnackBar(
           const SnackBar(
             content: Text('Não foi possível abrir o produto. Tente novamente.'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -925,7 +522,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -935,7 +532,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -981,7 +578,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
               ),
             ],
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: Paleta.caramelo,
           duration: Duration(seconds: 3),
         ),
       );
@@ -999,7 +596,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Colors.green,
+            backgroundColor: Paleta.folha,
           ),
         );
 
@@ -1014,7 +611,7 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir produto: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
             ),
           );
         }
@@ -1022,426 +619,75 @@ class _AnimatedProductCardState extends State<AnimatedProductCard>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final flavorCount = ProductVariantUtils.extractFlavors(
-      widget.produto['sabores'],
-    ).length;
-    final cardImages = ProductVariantUtils.productImages(widget.produto);
-    final cardPrice = ProductVariantUtils.toDouble(widget.produto['preco']);
-    final cardPreviousPrice = ProductVariantUtils.toDouble(
-      widget.produto['preco_anterior'],
+  Future<void> _toggleFavorite() async {
+    final productId = widget.produto['id'].toString();
+    final wasFavorite = _favoritesService.isFavorite(productId);
+    final productName = widget.produto['nome'];
+    FavoriteHeartAnimation.showWithOverlay(
+      Overlay.of(context, rootOverlay: true),
+      isFavoriting: !wasFavorite,
     );
-    final cardDiscountPercent =
-        cardPrice != null &&
-            cardPreviousPrice != null &&
-            cardPreviousPrice > cardPrice
-        ? ((cardPreviousPrice - cardPrice) / cardPreviousPrice * 100).toInt()
-        : null;
+    await _favoritesService.toggleFavorite(productId);
+    if (!mounted) return;
+    setState(() {});
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                colors: [Colors.white, Colors.grey[100]!],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-              border: Border.all(color: Colors.grey[300]!, width: 1.5),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTapDown: (_) {
-                debugPrint('🔽 TapDown no produto');
-                _controller.forward();
-              },
-              onTapCancel: () {
-                debugPrint('❌ TapCancel no produto');
-                _controller.reverse();
-              },
-              onTap: () {
-                debugPrint('👆 Tap no card do produto - chamando navegação');
-                _controller.reverse();
-                if (!_isProductAvailable) {
-                  _showUnavailableProductMessage();
-                } else if (widget.onTap != null) {
-                  widget.onTap!();
-                } else {
-                  _goToProductDetail();
-                }
-              },
-              onLongPress: () {
-                debugPrint('👆 Long press no card do produto');
-                _controller.reverse();
-                // Verifica se é admin (do parâmetro ou do provider)
-                bool adminStatus = false;
-                if (widget.isAdmin != null) {
-                  adminStatus = widget.isAdmin!;
-                } else {
-                  final adminProvider = AdminStatusProvider.of(context);
-                  adminStatus = adminProvider != null && adminProvider.isAdmin;
-                }
-                debugPrint('👤 IsAdmin para long press: $adminStatus');
-                if (adminStatus) {
-                  _showAdminOptions();
-                }
-              },
-              child: ColorFiltered(
-                colorFilter: _isProductAvailable
-                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-                    : const ColorFilter.matrix(_grayscaleMatrix),
-                child: Opacity(
-                  opacity: _isProductAvailable ? 1 : 0.82,
-                  child: Column(
-                    children: [
-                      // Tag de Promoção/Desconto no topo (se houver)
-                      if (cardDiscountPercent != null)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Colors.orange, Colors.deepOrange],
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                            ),
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(16),
-                              topRight: Radius.circular(16),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.local_offer,
-                                color: Colors.white,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'PROMOÇÃO - $cardDiscountPercent% OFF',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                      // Conteúdo principal do card
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            // Imagem ou Ícone da categoria
-                            ProductPhotoTap(
-                              images: cardImages,
-                              child: Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: Colors.orange[100],
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.orange[200]!,
-                                  ),
-                                ),
-                                child: cardImages.isNotEmpty
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: Image.network(
-                                          cardImages.first,
-                                          fit: BoxFit.cover,
-                                          cacheWidth: 240,
-                                          cacheHeight: 240,
-                                          filterQuality: FilterQuality.medium,
-                                          errorBuilder:
-                                              (
-                                                context,
-                                                error,
-                                                stackTrace,
-                                              ) => Center(
-                                                child: CategoryIconWidget(
-                                                  icone: widget
-                                                      .produto['categoria_icone'],
-                                                  size: 40,
-                                                ),
-                                              ),
-                                        ),
-                                      )
-                                    : Center(
-                                        child: CategoryIconWidget(
-                                          icone:
-                                              widget
-                                                  .produto['categoria_icone'] ??
-                                              '🍰',
-                                          size: 40,
-                                        ),
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-
-                            // Informações do produto
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Nome do produto
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text:
-                                              widget.produto['nome'] ??
-                                              'Produto sem nome',
-                                        ),
-                                        if (flavorCount > 1)
-                                          flavorCountBadgeSpan(
-                                            flavorCount,
-                                            leftPadding: 3,
-                                            fontSize: 10,
-                                            iconSize: 10,
-                                            horizontalPadding: 4,
-                                            iconSpacing: 2,
-                                          ),
-                                      ],
-                                    ),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                      color: Colors.black87,
-                                      decoration: _isProductAvailable
-                                          ? TextDecoration.none
-                                          : TextDecoration.lineThrough,
-                                    ),
-                                    maxLines: 4,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 4),
-
-                                  // Apenas descrição se disponível
-                                  if (widget.produto['descricao'] != null &&
-                                      widget.produto['descricao']
-                                          .toString()
-                                          .isNotEmpty)
-                                    Text(
-                                      widget.produto['descricao'],
-                                      style: TextStyle(
-                                        color: Colors.grey[600],
-                                        fontSize: 14,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                ],
-                              ),
-                            ),
-
-                            // Preço com desconto ou normal
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Botão de favorito
-                                GestureDetector(
-                                  onTap: () async {
-                                    final productId = widget.produto['id']
-                                        .toString();
-                                    final wasFavorite = _favoritesService
-                                        .isFavorite(productId);
-                                    final productName = widget.produto['nome'];
-                                    final overlay = Overlay.of(
-                                      context,
-                                      rootOverlay: true,
-                                    );
-                                    FavoriteHeartAnimation.showWithOverlay(
-                                      overlay,
-                                      isFavoriting: !wasFavorite,
-                                    );
-                                    await _favoritesService.toggleFavorite(
-                                      productId,
-                                    );
-                                    if (!mounted) return;
-                                    setState(() {});
-
-                                    // Mostrar feedback visual
-                                    AppSnackBar.showBottom(
-                                      context,
-                                      duration: const Duration(seconds: 2),
-                                      backgroundColor: wasFavorite
-                                          ? Colors.grey.shade700
-                                          : Colors.red,
-                                      avoidAdminFab: widget.isAdmin == true,
-                                      content: Row(
-                                        children: [
-                                          Icon(
-                                            wasFavorite
-                                                ? Icons.heart_broken
-                                                : Icons.favorite,
-                                            color: Colors.white,
-                                            size: 20,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              wasFavorite
-                                                  ? 'Removido dos favoritos'
-                                                  : '$productName adicionado aos favoritos!',
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(4),
-                                    child: Icon(
-                                      _favoritesService.isFavorite(
-                                            widget.produto['id'].toString(),
-                                          )
-                                          ? Icons.favorite
-                                          : Icons.favorite_border,
-                                      color:
-                                          _favoritesService.isFavorite(
-                                            widget.produto['id'].toString(),
-                                          )
-                                          ? Colors.red
-                                          : Colors.grey,
-                                      size: 24,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                // Preço
-                                _buildPriceWidget(),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Botões de ação (se showAddToCart for true)
-                      // Envolvido com GestureDetector para não propagar tap para o InkWell
-                      if (widget.showAddToCart &&
-                          widget.produto['preco'] != null)
-                        GestureDetector(
-                          onTap: () {
-                            // Absorver tap para não propagar para o InkWell
-                            debugPrint('🛑 Tap nos botões - não navega');
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            child: Row(
-                              children: [
-                                // Botão Comprar
-                                Expanded(
-                                  child: ElevatedButton(
-                                    onPressed: _isProductAvailable
-                                        ? _buyNow
-                                        : _showUnavailableProductMessage,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.black,
-                                      foregroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                        vertical: 8,
-                                      ),
-                                      minimumSize: const Size(0, 36),
-                                    ),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: const [
-                                          Icon(Icons.shopping_bag, size: 14),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            'Comprar',
-                                            style: TextStyle(fontSize: 11),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-
-                                // Botão Adicionar ao Carrinho
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: _isProductAvailable
-                                        ? _addToCart
-                                        : _showUnavailableProductMessage,
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.black,
-                                      side: const BorderSide(
-                                        color: Colors.black,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                        vertical: 8,
-                                      ),
-                                      minimumSize: const Size(0, 36),
-                                    ),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: const [
-                                          Icon(
-                                            Icons.add_shopping_cart,
-                                            size: 14,
-                                          ),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            'Carrinho',
-                                            style: TextStyle(fontSize: 11),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+    AppSnackBar.showBottom(
+      context,
+      duration: const Duration(seconds: 2),
+      backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
+      avoidAdminFab: widget.isAdmin == true,
+      content: Row(
+        children: [
+          Icon(
+            wasFavorite ? Icons.heart_broken : Icons.favorite,
+            color: Colors.white,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              wasFavorite
+                  ? 'Removido dos favoritos'
+                  : '$productName adicionado aos favoritos!',
             ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  void _handleTap() {
+    if (!_isProductAvailable) {
+      _showUnavailableProductMessage();
+    } else if (widget.onTap != null) {
+      widget.onTap!();
+    } else {
+      _goToProductDetail();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdmin =
+        widget.isAdmin ?? AdminStatusProvider.of(context)?.isAdmin ?? false;
+    final canBuy = widget.showAddToCart && widget.produto['preco'] != null;
+
+    return CartaoProduto(
+      produto: widget.produto,
+      aoAbrir: _handleTap,
+      aoSegurar: isAdmin ? _showAdminOptions : null,
+      aoComprar: !canBuy
+          ? null
+          : _isProductAvailable
+          ? _buyNow
+          : _showUnavailableProductMessage,
+      aoCarrinho: !canBuy
+          ? null
+          : _isProductAvailable
+          ? _addToCart
+          : _showUnavailableProductMessage,
+      favorito: _favoritesService.isFavorite(widget.produto['id'].toString()),
+      aoFavoritar: _toggleFavorite,
     );
   }
 }

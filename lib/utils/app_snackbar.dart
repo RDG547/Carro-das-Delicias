@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class AppSnackBar {
   static OverlayEntry? _cartOverlayEntry;
@@ -8,7 +9,7 @@ class AppSnackBar {
   static void showTop(
     BuildContext context, {
     required Widget content,
-    Color backgroundColor = Colors.black87,
+    Color backgroundColor = AppCores.cafe,
     Duration duration = const Duration(seconds: 2),
     SnackBarAction? action,
     double toolbarHeight = kToolbarHeight,
@@ -33,7 +34,7 @@ class AppSnackBar {
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.fromLTRB(16, topOffset, 16, bottomOffset),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       );
@@ -54,7 +55,7 @@ class AppSnackBar {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: Colors.green,
+          backgroundColor: Paleta.folha,
           behavior: SnackBarBehavior.floating,
           duration: duration,
           margin: EdgeInsets.fromLTRB(
@@ -64,7 +65,7 @@ class AppSnackBar {
             mediaQuery.padding.bottom + bottomSpacing,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(18),
           ),
           content: Row(
             children: [
@@ -115,7 +116,7 @@ class AppSnackBar {
   static void showBottom(
     BuildContext context, {
     required Widget content,
-    Color backgroundColor = Colors.black87,
+    Color backgroundColor = AppCores.cafe,
     Duration duration = const Duration(seconds: 2),
     bool avoidAdminFab = false,
     double bottomSpacing = 92,
@@ -138,7 +139,7 @@ class AppSnackBar {
             mediaQuery.padding.bottom + bottomSpacing,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       );
@@ -207,11 +208,11 @@ class _CartAddedOverlayCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.green,
-            borderRadius: BorderRadius.circular(12),
+            color: Paleta.folha,
+            borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.22),
+                color: Paleta.cafe.withValues(alpha: 0.22),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),

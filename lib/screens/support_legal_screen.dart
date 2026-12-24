@@ -5,6 +5,7 @@ import '../utils/support_email.dart';
 
 import '../widgets/base_screen.dart';
 import '../widgets/main_navigation_provider.dart';
+import '../theme/app_theme.dart';
 
 enum _SupportLegalTab { support, privacy, terms }
 
@@ -45,7 +46,7 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Não foi possível abrir o app de e-mail.'),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
         ),
       );
     }
@@ -57,7 +58,7 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
     final bottomPadding = 132.0 + MediaQuery.viewPaddingOf(context).bottom;
 
     return BaseScreen(
-      title: 'Ajuda e Políticas',
+      title: 'Ajuda e políticas',
       showBackButton: true,
       onBackPressed: navigation?.navigateToHome,
       padding: EdgeInsets.zero,
@@ -85,7 +86,6 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
           key: const ValueKey('support'),
           icon: Icons.support_agent,
           title: 'Ajuda e Suporte',
-          color: Colors.green,
           paragraphs: const [
             'Se precisar de ajuda com login, cadastro, pedidos, pagamentos, entrega ou rastreamento da Kombi, entre em contato com o suporte.',
             'Para agilizar o atendimento, informe o nome cadastrado no app, e-mail da conta e o número do pedido quando existir.',
@@ -104,7 +104,6 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
           key: ValueKey('privacy'),
           icon: Icons.privacy_tip_outlined,
           title: 'Política de Privacidade',
-          color: Colors.purple,
           paragraphs: [
             'Coletamos dados de cadastro como nome, e-mail, telefone, endereço e foto de perfil para login, identificação, atendimento e entrega dos pedidos.',
             'Dados de pedidos, pagamento e entrega são usados para processar compras, confirmar informações e prestar suporte. Não armazenamos dados completos de cartão de crédito.',
@@ -118,7 +117,6 @@ class _SupportLegalScreenState extends State<SupportLegalScreen> {
           key: ValueKey('terms'),
           icon: Icons.description_outlined,
           title: 'Termos de Uso',
-          color: Colors.blue,
           paragraphs: [
             'Ao usar o Carro das Delícias, você concorda em informar dados verdadeiros e atualizados para cadastro, contato, entrega e pagamento.',
             'Produtos, preços, promoções, categorias, disponibilidade e prazos podem mudar conforme estoque, operação da Kombi e região atendida.',
@@ -145,8 +143,8 @@ class _LegalSegmentedControl extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(8),
+        color: Paleta.po[200],
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
@@ -196,11 +194,11 @@ class _LegalTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Colors.black : Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
+      color: selected ? Paleta.cafe : Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           child: Column(
@@ -209,7 +207,7 @@ class _LegalTabButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color: selected ? Colors.white : Colors.black,
+                color: selected ? Colors.white : Paleta.cafe,
               ),
               const SizedBox(height: 4),
               Text(
@@ -217,9 +215,9 @@ class _LegalTabButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : Colors.black,
+                  color: selected ? Colors.white : Paleta.cafe,
                 ),
               ),
             ],
@@ -233,7 +231,6 @@ class _LegalTabButton extends StatelessWidget {
 class _InfoSection extends StatelessWidget {
   final IconData icon;
   final String title;
-  final Color color;
   final List<String> paragraphs;
   final Widget? action;
 
@@ -241,7 +238,6 @@ class _InfoSection extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.color,
     required this.paragraphs,
     this.action,
   });
@@ -252,15 +248,8 @@ class _InfoSection extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[200]!),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppCores.sombra,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,21 +260,13 @@ class _InfoSection extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppCores.amareloClaro,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: color),
+                child: Icon(icon, color: AppCores.cafe),
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              Expanded(child: Text(title, style: AppTexto.titulo(21))),
             ],
           ),
           const SizedBox(height: 12),
@@ -295,9 +276,9 @@ class _InfoSection extends StatelessWidget {
               child: Text(
                 paragraph,
                 style: TextStyle(
-                  color: Colors.grey[800],
-                  fontSize: 14,
-                  height: 1.35,
+                  color: Paleta.po[800],
+                  fontSize: 15.5,
+                  height: 1.45,
                 ),
               ),
             ),

@@ -260,9 +260,8 @@ class LocationTrackingService {
     }
 
     try {
-      await for (final data in _supabase
-          .from('kombi_location')
-          .stream(primaryKey: ['id'])) {
+      await for (final data
+          in _supabase.from('kombi_location').stream(primaryKey: ['id'])) {
         yield data.map((row) => Map<String, dynamic>.from(row)).toList();
       }
     } catch (error) {

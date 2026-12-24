@@ -188,8 +188,10 @@ class ImageService {
               title: const Text('Câmera'),
               onTap: () async {
                 // A câmera é a única opção que requer permissão
-                final hasPermission = await PermissionService
-                    .requestCameraPermissionWithDialog(dialogContext);
+                final hasPermission =
+                    await PermissionService.requestCameraPermissionWithDialog(
+                      dialogContext,
+                    );
                 if (!hasPermission) {
                   return;
                 }

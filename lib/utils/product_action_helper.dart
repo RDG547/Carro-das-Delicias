@@ -5,6 +5,7 @@ import '../services/cart_service.dart';
 import '../utils/app_snackbar.dart';
 import '../utils/product_variant_utils.dart';
 import '../widgets/size_selector_dialog.dart';
+import '../theme/app_theme.dart';
 
 class ProductActionHelper {
   static Future<void> addToCart({
@@ -44,7 +45,7 @@ class ProductActionHelper {
                   content: Text(
                     'Produto sem preço não pode ser adicionado ao carrinho',
                   ),
-                  backgroundColor: Colors.red,
+                  backgroundColor: Paleta.goiaba,
                 ),
               );
               return;
@@ -96,7 +97,7 @@ class ProductActionHelper {
           content: Text(
             'Produto sem preço não pode ser adicionado ao carrinho',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
         ),
       );
       return;
@@ -176,7 +177,7 @@ class ProductActionHelper {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Produto sem preço não pode ser comprado'),
-                  backgroundColor: Colors.red,
+                  backgroundColor: Paleta.goiaba,
                 ),
               );
               return;
@@ -199,7 +200,7 @@ class ProductActionHelper {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Produto sem preço não pode ser comprado'),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
         ),
       );
       return;

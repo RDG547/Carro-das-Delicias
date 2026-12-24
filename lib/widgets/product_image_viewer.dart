@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class ProductPhotoTap extends StatelessWidget {
   const ProductPhotoTap({super.key, required this.images, required this.child});
@@ -11,7 +12,7 @@ class ProductPhotoTap extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => showDialog<void>(
             context: context,
-            barrierColor: Colors.black87,
+            barrierColor: AppCores.cafe.withValues(alpha: 0.92),
             builder: (_) => ProductImageViewerDialog(imageUrls: images),
           ),
           child: Semantics(
@@ -151,7 +152,7 @@ class ProductImageViewerDialogState extends State<ProductImageViewerDialog> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.black87),
+                icon: const Icon(Icons.close, color: AppCores.cafe),
                 onPressed: () => Navigator.pop(context),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/admin_report_service.dart';
+import '../theme/app_theme.dart';
 
 class ReportExportActions extends StatelessWidget {
   const ReportExportActions({
@@ -21,7 +22,7 @@ class ReportExportActions extends StatelessWidget {
             child: ElevatedButton(
               onPressed: enabled ? () => onExport(format) : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
+                backgroundColor: Paleta.cafe,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 4,
@@ -29,7 +30,7 @@ class ReportExportActions extends StatelessWidget {
                 ),
                 minimumSize: const Size(0, 76),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
               child: Column(

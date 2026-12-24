@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import '../theme/app_theme.dart';
 
 class FavoriteHeartAnimation {
   static OverlayEntry? _currentOverlay;
@@ -138,7 +139,7 @@ class _HeartAnimationOverlayState extends State<_HeartAnimationOverlay>
                         widget.isFavoriting
                             ? Icons.favorite
                             : Icons.heart_broken,
-                        color: Colors.pink,
+                        color: Paleta.goiaba,
                         size: 120,
                       ),
                 builder: (_, child) {

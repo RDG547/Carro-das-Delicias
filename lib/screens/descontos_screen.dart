@@ -7,7 +7,6 @@ import '../widgets/base_screen.dart';
 import '../widgets/category_icon_widget.dart';
 import '../providers/admin_status_provider.dart';
 import '../widgets/app_menu.dart';
-import '../widgets/flavor_count_badge.dart';
 import '../widgets/main_navigation_provider.dart';
 import '../services/cart_service.dart';
 import '../services/catalog_sync_service.dart';
@@ -20,6 +19,10 @@ import '../widgets/edit_product_dialog.dart';
 import '../widgets/scroll_down_indicator.dart';
 import 'cart_screen.dart';
 import 'product_detail_screen.dart';
+import '../theme/app_theme.dart';
+import '../widgets/aviso_vazio.dart';
+import '../widgets/cartao_produto.dart';
+import '../widgets/kombi.dart';
 
 enum DiscountSortOption { biggestDiscount, latest, alphabetical }
 
@@ -205,7 +208,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar produtos com desconto: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -248,7 +251,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
       ),
     );
   }
@@ -437,7 +440,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: Paleta.po[300],
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -451,7 +454,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                 ),
                 const SizedBox(height: 20),
                 ListTile(
-                  leading: const Icon(Icons.edit, color: Colors.blue),
+                  leading: const Icon(Icons.edit, color: Paleta.anil),
                   title: const Text('Editar Produto'),
                   onTap: () {
                     Navigator.pop(context);
@@ -464,7 +467,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                     'assets/icons/menu/delete_button.png',
                     width: 24,
                     height: 24,
-                    color: Colors.red,
+                    color: Paleta.goiaba,
                   ),
                   title: const Text('Excluir Produto'),
                   onTap: () {
@@ -504,7 +507,7 @@ class _DescontosScreenState extends State<DescontosScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Produto atualizado com sucesso!'),
-                  backgroundColor: Colors.green,
+                  backgroundColor: Paleta.folha,
                 ),
               );
             }
@@ -516,7 +519,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar categorias: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -550,7 +553,7 @@ class _DescontosScreenState extends State<DescontosScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -560,7 +563,7 @@ class _DescontosScreenState extends State<DescontosScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -589,7 +592,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Colors.green,
+            backgroundColor: Paleta.folha,
           ),
         );
         await _loadProdutosComDesconto();
@@ -599,7 +602,7 @@ class _DescontosScreenState extends State<DescontosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao excluir produto: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -701,190 +704,146 @@ class _DescontosScreenState extends State<DescontosScreen>
 
     final isAdmin = AdminStatusProvider.of(context)?.isAdmin ?? false;
 
-    return GestureDetector(
-      onTap: () => _navigateToProductDetail(produto),
-      onLongPress: isAdmin ? () => _showAdminOptions(produto) : null,
-      child: ColorFiltered(
-        colorFilter: isAvailable
-            ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-            : const ColorFilter.matrix(_grayscaleMatrix),
-        child: Opacity(
-          opacity: isAvailable ? 1 : 0.82,
-          child: Card(
-            margin: const EdgeInsets.only(bottom: 14),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final imageSize = constraints.maxWidth < 360 ? 92.0 : 108.0;
+    final descricao = produto['descricao']?.toString().trim() ?? '';
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+    );
 
-                return Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          _buildDiscountProductImage(
-                            produto: produto,
-                            categoria: categoria,
-                            size: imageSize,
-                          ),
-                          Positioned(
-                            left: 6,
-                            top: 6,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.red[700],
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                discountLabel,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+    return ColorFiltered(
+      colorFilter: isAvailable
+          ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
+          : const ColorFilter.matrix(_grayscaleMatrix),
+      child: Opacity(
+        opacity: isAvailable ? 1 : 0.82,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: AppCores.sombra,
+          ),
+          child: Material(
+            color: AppCores.cartao,
+            borderRadius: BorderRadius.circular(26),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _navigateToProductDetail(produto),
+              onLongPress: isAdmin ? () => _showAdminOptions(produto) : null,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Stack(
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: produto['nome'] ?? 'Produto',
-                                        ),
-                                        if (flavorCount > 1)
-                                          flavorCountBadgeSpan(
-                                            flavorCount,
-                                            fontSize: 10,
-                                            iconSize: 11,
-                                          ),
-                                      ],
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      height: 1.15,
-                                      decoration: isAvailable
-                                          ? TextDecoration.none
-                                          : TextDecoration.lineThrough,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                if (categoria != null) ...[
-                                  const SizedBox(width: 8),
-                                  _buildDiscountCategoryChip(categoria),
-                                ],
-                              ],
+                            _buildDiscountProductImage(
+                              produto: produto,
+                              categoria: categoria,
+                              size: 122,
                             ),
-                            if (produto['descricao'] != null &&
-                                produto['descricao']
-                                    .toString()
-                                    .trim()
-                                    .isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                produto['descricao'].toString(),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                  height: 1.2,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                            Positioned(
+                              left: 7,
+                              top: 7,
+                              child: Etiqueta(
+                                discountLabel,
+                                fundo: AppCores.goiaba,
+                                cor: Colors.white,
                               ),
-                            ],
-                            const SizedBox(height: 10),
-                            _buildDiscountPriceBlock(
-                              precoAtual: precoAtual,
-                              precoAnterior: precoAnterior,
-                              hasDiscount: hasDiscount,
-                              hasMultiplePrices: hasMultiplePrices,
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: SizedBox(
-                                    height: 38,
-                                    child: ElevatedButton.icon(
-                                      onPressed: () => _buyNow(produto),
-                                      icon: const Icon(
-                                        Icons.shopping_bag,
-                                        size: 15,
-                                      ),
-                                      label: const Text('Comprar'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.black,
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                        ),
-                                        textStyle: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                SizedBox(
-                                  height: 38,
-                                  width: 48,
-                                  child: OutlinedButton(
-                                    onPressed: () => _addToCart(produto),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.black,
-                                      side: const BorderSide(
-                                        color: Colors.black,
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.add_shopping_cart,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 2),
+                              Text(
+                                produto['nome'] ?? 'Produto',
+                                style:
+                                    AppTexto.corpo(
+                                      17,
+                                      peso: FontWeight.w800,
+                                      altura: 1.2,
+                                    ).copyWith(
+                                      decoration: isAvailable
+                                          ? null
+                                          : TextDecoration.lineThrough,
+                                    ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              _buildDiscountCategory(categoria, flavorCount),
+                              if (descricao.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  descricao,
+                                  style: AppTexto.corpo(
+                                    14.5,
+                                    cor: AppCores.apoio,
+                                    altura: 1.3,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildDiscountPriceBlock(
+                            precoAtual: precoAtual,
+                            precoAnterior: precoAnterior,
+                            hasDiscount: hasDiscount,
+                            hasMultiplePrices: hasMultiplePrices,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 46,
+                          child: ElevatedButton(
+                            onPressed: () => _buyNow(produto),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppCores.amarelo,
+                              foregroundColor: AppCores.cafe,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              shape: forma,
+                            ),
+                            child: const Text('Comprar'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 46,
+                          width: 48,
+                          child: IconButton(
+                            tooltip: 'Adicionar ao carrinho',
+                            onPressed: () => _addToCart(produto),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppCores.cafe,
+                              foregroundColor: AppCores.amarelo,
+                              shape: forma,
+                            ),
+                            icon: const Icon(
+                              Icons.add_shopping_cart_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -892,38 +851,35 @@ class _DescontosScreenState extends State<DescontosScreen>
     );
   }
 
-  Widget _buildDiscountCategoryChip(Map<String, dynamic> categoria) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 120),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CategoryIconWidget(
-              icone: categoria['icone'] ?? '📦',
-              categoryName: categoria['nome']?.toString(),
-              size: 13,
-            ),
+  Widget _buildDiscountCategory(
+    Map<String, dynamic>? categoria,
+    int flavorCount,
+  ) {
+    final texto = [
+      if (categoria?['nome'] != null) categoria!['nome'].toString(),
+      if (flavorCount > 1) '$flavorCount sabores',
+    ].join(', ');
+    if (texto.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        if (categoria != null) ...[
+          CategoryIconWidget(
+            icone: categoria['icone'] ?? '📦',
+            categoryName: categoria['nome']?.toString(),
+            size: 17,
           ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              categoria['nome'] ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-            ),
-          ),
+          const SizedBox(width: 5),
         ],
-      ),
+        Expanded(
+          child: Text(
+            texto,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTexto.corpo(14, peso: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 
@@ -937,8 +893,8 @@ class _DescontosScreenState extends State<DescontosScreen>
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(10),
+        color: Paleta.po[100],
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Center(
         child: SizedBox(
@@ -960,16 +916,15 @@ class _DescontosScreenState extends State<DescontosScreen>
     return ProductPhotoTap(
       images: images,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
           width: size,
           height: size,
-          color: Colors.grey[50],
+          color: Paleta.po[50],
           child: Image.network(
             images.first,
-            fit: BoxFit.contain,
-            cacheWidth: (size * 2).round(),
-            cacheHeight: (size * 2).round(),
+            fit: BoxFit.cover,
+            cacheWidth: (size * 3).round(),
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, error, stackTrace) => categoryPlaceholder,
             loadingBuilder: (context, child, loadingProgress) {
@@ -1001,63 +956,54 @@ class _DescontosScreenState extends State<DescontosScreen>
     required bool hasMultiplePrices,
   }) {
     if (precoAtual == null) {
-      return const Text(
-        'Sem preço',
-        style: TextStyle(
-          fontSize: 14,
-          color: Colors.grey,
-          fontWeight: FontWeight.w600,
-        ),
-      );
+      return Text('Sem preço', style: AppTexto.titulo(18));
     }
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.end,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (hasDiscount && precoAnterior != null)
+        if (hasMultiplePrices)
+          Text(
+            'A partir de',
+            style: AppTexto.corpo(13.5, cor: AppCores.apoio, altura: 1.1),
+          ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
               Text(
-                _formatPrice(precoAnterior),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                  decoration: TextDecoration.lineThrough,
+                _formatPrice(precoAtual),
+                style: AppTexto.titulo(
+                  24,
+                  cor: hasDiscount ? AppCores.goiaba : AppCores.cafe,
                 ),
               ),
-            Text(
-              hasMultiplePrices ? 'A partir de' : 'Preço',
-              style: const TextStyle(fontSize: 11, color: Colors.grey),
-            ),
-            Text(
-              _formatPrice(precoAtual),
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: hasDiscount ? Colors.orange[800] : Colors.green[700],
-                height: 1.08,
-              ),
-            ),
-          ],
+              if (hasDiscount && precoAnterior != null) ...[
+                const SizedBox(width: 7),
+                Text(
+                  _formatPrice(precoAnterior),
+                  style: AppTexto.corpo(
+                    14,
+                    cor: AppCores.apoio,
+                  ).copyWith(decoration: TextDecoration.lineThrough),
+                ),
+              ],
+            ],
+          ),
         ),
         if (hasDiscount && precoAnterior != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: Colors.green[50],
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.green[100]!),
-            ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
             child: Text(
               'Economize ${_formatPrice(precoAnterior - precoAtual)}',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.green[800],
-                fontWeight: FontWeight.w700,
+              style: AppTexto.corpo(
+                13.5,
+                cor: AppCores.folha,
+                peso: FontWeight.w700,
               ),
             ),
           ),
@@ -1079,34 +1025,14 @@ class _DescontosScreenState extends State<DescontosScreen>
       onBackPressed: _goToHome,
       actions: [AppMenu(isGuestMode: isGuestMode, isAdmin: isAdmin)],
       child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const KombiCarregando(texto: 'Buscando as ofertas...')
           : _produtosComDesconto.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.local_offer_outlined,
-                    size: 80,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Nenhuma oferta disponível',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Volte em breve para ver nossas promoções!',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+          ? AvisoVazio(
+              titulo: 'Nenhuma oferta disponível',
+              texto: 'Volte em breve para ver nossas promoções!',
+              botao: 'Ver cardápio',
+              icone: Icons.restaurant_menu_rounded,
+              aoTocar: _goToHome,
             )
           : Stack(
               children: [
@@ -1115,7 +1041,12 @@ class _DescontosScreenState extends State<DescontosScreen>
                   child: ListView.builder(
                     controller: _scrollController,
                     addRepaintBoundaries: true,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      14,
+                      16,
+                      92 + MediaQuery.viewPaddingOf(context).bottom,
+                    ),
                     itemCount: _sortedProdutosComDesconto.length + 1,
                     itemBuilder: (context, index) {
                       if (index == 0) {

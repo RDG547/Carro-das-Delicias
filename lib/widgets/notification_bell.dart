@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 
 class NotificationBell extends StatefulWidget {
   const NotificationBell({super.key});
@@ -100,15 +101,15 @@ class _NotificationBellState extends State<NotificationBell> {
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'order':
-        return Colors.blue;
+        return Paleta.anil;
       case 'success':
-        return Colors.green;
+        return Paleta.folha;
       case 'warning':
-        return Colors.orange;
+        return Paleta.caramelo;
       case 'info':
-        return Colors.blue;
+        return Paleta.anil;
       default:
-        return Colors.grey;
+        return Paleta.po;
     }
   }
 
@@ -130,7 +131,7 @@ class _NotificationBellState extends State<NotificationBell> {
         maxWidth: screenWidth * 0.75,
         maxHeight: dynamicHeight,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       elevation: 8,
       tooltip: 'Notificações',
       icon: Stack(
@@ -145,8 +146,8 @@ class _NotificationBellState extends State<NotificationBell> {
                 padding: const EdgeInsets.all(4),
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                 decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(10),
+                  color: Paleta.goiaba,
+                  borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: Colors.white, width: 1.5),
                 ),
                 child: Text(
@@ -173,7 +174,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -191,7 +192,7 @@ class _NotificationBellState extends State<NotificationBell> {
                       icon: const Icon(Icons.check_circle_outline, size: 16),
                       label: const Text(
                         'Marcar lidas',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(fontSize: 13.5),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -230,10 +231,10 @@ class _NotificationBellState extends State<NotificationBell> {
                               ElevatedButton(
                                 onPressed: () => Navigator.pop(context, true),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: Paleta.goiaba,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
@@ -268,13 +269,15 @@ class _NotificationBellState extends State<NotificationBell> {
                         'assets/icons/menu/delete_button.png',
                         width: 16,
                         height: 16,
-                        color: Colors.red,
+                        color: Paleta.goiaba,
                       ),
                       label: const Text(
                         'Limpar tudo',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(fontSize: 13.5),
                       ),
-                      style: TextButton.styleFrom(foregroundColor: Colors.red),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Paleta.goiaba,
+                      ),
                     ),
                 ],
               ),
@@ -295,12 +298,12 @@ class _NotificationBellState extends State<NotificationBell> {
                     Icon(
                       Icons.notifications_off_outlined,
                       size: 48,
-                      color: Colors.grey,
+                      color: Paleta.po,
                     ),
                     SizedBox(height: 8),
                     Text(
                       'Nenhuma notificação',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Paleta.po),
                     ),
                   ],
                 ),
@@ -327,10 +330,8 @@ class _NotificationBellState extends State<NotificationBell> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isRead ? null : Colors.blue.withValues(alpha: 0.05),
-                  border: Border(
-                    bottom: BorderSide(color: Colors.grey.shade200),
-                  ),
+                  color: isRead ? null : Paleta.anil.withValues(alpha: 0.05),
+                  border: Border(bottom: BorderSide(color: Paleta.po.shade200)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,7 +342,7 @@ class _NotificationBellState extends State<NotificationBell> {
                         color: _getTypeColor(
                           notification['type'],
                         ).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
                         _getTypeIcon(notification['type']),
@@ -364,7 +365,7 @@ class _NotificationBellState extends State<NotificationBell> {
                                         ? FontWeight.normal
                                         : FontWeight.bold,
                                     fontSize: 14,
-                                    color: Colors.black,
+                                    color: Paleta.cafe,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -376,7 +377,7 @@ class _NotificationBellState extends State<NotificationBell> {
                                   height: 8,
                                   margin: const EdgeInsets.only(left: 4),
                                   decoration: const BoxDecoration(
-                                    color: Colors.blue,
+                                    color: Paleta.anil,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -386,8 +387,8 @@ class _NotificationBellState extends State<NotificationBell> {
                           Text(
                             notification['message'] ?? '',
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[700],
+                              fontSize: 13.5,
+                              color: Paleta.po[700],
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -397,8 +398,8 @@ class _NotificationBellState extends State<NotificationBell> {
                             Text(
                               timeAgo,
                               style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey[500],
+                                fontSize: 13,
+                                color: Paleta.po[500],
                               ),
                             ),
                           ],
