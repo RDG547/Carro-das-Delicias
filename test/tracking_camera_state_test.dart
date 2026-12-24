@@ -10,6 +10,7 @@ void main() {
     final viewport = state.initialViewport(first);
     state.locationChanged(next);
     expect(identical(viewport, state.initialViewport(next)), isTrue);
+    expect(viewport.pitch, TrackingCameraState.defaultPitch);
   });
   test(
     'acompanhamento automático muda o centro sem redefinir zoom ou rotação',
@@ -32,6 +33,7 @@ void main() {
       expect(state.initialViewport(next).center, first);
       final camera = state.recenter(next);
       expect(camera.zoom, TrackingCameraState.defaultZoom);
+      expect(camera.pitch, TrackingCameraState.defaultPitch);
       expect(state.locationChanged(first)!.center, first);
       expect(state.locationChanged(first)!.zoom, isNull);
     },

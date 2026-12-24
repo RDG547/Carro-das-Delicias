@@ -6,6 +6,7 @@ import '../widgets/base_screen.dart';
 import '../providers/admin_status_provider.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/aviso_vazio.dart';
+import '../widgets/efeitos.dart';
 import '../widgets/etapas_pedido.dart';
 import '../widgets/kombi.dart';
 import '../services/order_payment_service.dart';
@@ -703,6 +704,12 @@ class _PedidosScreenState extends State<PedidosScreen>
     if (!mounted) return;
 
     if (result?['success'] == true) {
+      await PedidoFeito.mostrar(
+        context,
+        numero: pedidoAtualizado['id'].toString(),
+        titulo: 'Pagamento confirmado!',
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Pagamento confirmado com sucesso!'),
@@ -1325,7 +1332,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                   const SizedBox(width: 8),
                   Text(
                     _formatPrice(pedido['total']),
-                    style: AppTexto.titulo(16),
+                    style: AppTexto.titulo(16, cor: AppCores.verde),
                   ),
                 ],
               ),
@@ -1360,7 +1367,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                   ),
                 ],
               ),
-              if (_etapaDoPedido(displayStatus) case final etapa?) ...[
+              if (EtapasPedido.da(displayStatus) case final etapa?) ...[
                 const SizedBox(height: 8),
                 EtapasPedido(etapa: etapa),
               ],
@@ -1375,7 +1382,10 @@ class _PedidosScreenState extends State<PedidosScreen>
               children: [
                 Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
                 const Spacer(),
-                Text(_formatPrice(pedido['total']), style: AppTexto.titulo(16)),
+                Text(
+                  _formatPrice(pedido['total']),
+                  style: AppTexto.titulo(16, cor: AppCores.verde),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -1388,15 +1398,6 @@ class _PedidosScreenState extends State<PedidosScreen>
 
   /// Quantas das quatro etapas já passaram. Nulo quando o pedido não está
   /// andando (falta pagar, foi cancelado ou é um status fora da sequência).
-  int? _etapaDoPedido(String status) => switch (status.toLowerCase()) {
-    'pendente' => 0,
-    'pago' || 'confirmado' => 1,
-    'em preparo' => 2,
-    'saiu para entrega' => 3,
-    'entregue' => 4,
-    _ => null,
-  };
-
   Widget _itemDoPedido(dynamic item) {
     final opcoes = [
       ?_formatSelectedOption(item['tamanho']),
@@ -1443,7 +1444,11 @@ class _PedidosScreenState extends State<PedidosScreen>
           const SizedBox(width: 8),
           Text(
             _formatPrice(item['preco']),
-            style: AppTexto.corpo(14, peso: FontWeight.w700),
+            style: AppTexto.corpo(
+              14,
+              cor: AppCores.verde,
+              peso: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -2158,7 +2163,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   ),
                   Text(
                     _formatPrice(widget.pedido['total']),
-                    style: AppTexto.titulo(20),
+                    style: AppTexto.titulo(20, cor: AppCores.verde),
                   ),
                 ],
               ),
@@ -2275,9 +2280,10 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                           item['subtotal'] ??
                               (item['quantidade'] * item['preco']),
                         ),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                        style: AppTexto.corpo(
+                          14,
+                          cor: AppCores.verde,
+                          peso: FontWeight.bold,
                         ),
                       ),
                     ],

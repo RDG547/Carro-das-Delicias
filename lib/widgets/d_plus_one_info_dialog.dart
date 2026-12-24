@@ -59,7 +59,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
           const Expanded(
             child: Text(
               'Política de Entrega (D+1)',
-              style: TextStyle(fontSize: 19),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
             ),
           ),
         ],
@@ -100,13 +100,26 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
     );
   }
 
+  static const _pergunta = TextStyle(
+    color: AppCores.preto,
+    fontSize: 15,
+    fontWeight: FontWeight.w900,
+    height: 1.3,
+  );
+  static const _resposta = TextStyle(
+    color: Color(0xFF424242),
+    fontSize: 13.5,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+  );
+
   Widget _texto() => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text.rich(
         const TextSpan(
-          style: TextStyle(color: AppCores.preto, fontSize: 16),
+          style: _pergunta,
           children: [TextSpan(text: 'Trabalhamos com prazo D+1')],
         ),
       ),
@@ -114,6 +127,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       _buildSectionTitle('O que isso significa?'),
       const Text(
         'A sigla D+1 define o prazo de execução de uma tarefa após um evento inicial.',
+        style: _resposta,
       ),
       const SizedBox(height: 8),
       _buildBulletPoint('D (Dia)', 'Dia em que o pedido/pagamento ocorreu.'),
@@ -122,12 +136,10 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       _buildSectionTitle('Como funciona na prática?'),
       const Text(
         'Pedidos confirmados até 20:59 seguem D+1. Pedidos confirmados das 21:00 às 23:59 entram no próximo dia operacional e seguem D+2 em relação ao dia do pedido.',
+        style: _resposta,
       ),
       const SizedBox(height: 8),
-      Text(
-        'Exemplos de envio:',
-        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.preto),
-      ),
+      const Text('Exemplos de envio:', style: _pergunta),
       _buildExampleRow('Segunda até 20:59', 'Terça-feira'),
       _buildExampleRow('Segunda 21:00-23:59', 'Quarta-feira'),
       _buildExampleRow('Terça-feira', 'Quarta-feira'),
@@ -146,16 +158,10 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
           children: [
             Text.rich(
               const TextSpan(
-                style: TextStyle(color: AppCores.preto, fontSize: 13),
+                style: _pergunta,
                 children: [
                   TextSpan(text: '⚠️ '),
-                  TextSpan(
-                    text: 'Entregas nos finais de semana:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: Colors.black,
-                    ),
-                  ),
+                  TextSpan(text: 'Entregas nos finais de semana:'),
                 ],
               ),
             ),
@@ -165,7 +171,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
               '• Pedidos feitos na quinta: entrega sexta ou sábado (você escolhe).\n'
               '• Pedidos feitos sexta, sábado ou domingo serão entregues na segunda-feira.\n'
               '• O corte das 21h também vale antes do fim de semana.',
-              style: TextStyle(fontSize: 12),
+              style: _resposta,
             ),
           ],
         ),
@@ -180,19 +186,9 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
         ),
         child: Text.rich(
           const TextSpan(
-            style: TextStyle(
-              color: AppCores.preto,
-              fontSize: 12,
-              fontStyle: FontStyle.italic,
-            ),
+            style: _resposta,
             children: [
-              TextSpan(
-                text: 'Importante: ',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.black,
-                ),
-              ),
+              TextSpan(text: 'Importante: ', style: _pergunta),
               TextSpan(
                 text:
                     'O prazo começa a contar a partir da confirmação do pagamento, sempre pelo horário de Brasília.',
@@ -224,7 +220,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
           },
           child: const Text(
             'Não mostrar esta mensagem novamente',
-            style: TextStyle(fontSize: 14),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -234,10 +230,7 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Text(
-        title,
-        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.preto),
-      ),
+      child: Text(title, style: _pergunta),
     );
   }
 
@@ -246,16 +239,10 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text.rich(
         TextSpan(
-          style: const TextStyle(color: AppCores.preto, fontSize: 13),
+          style: _resposta,
           children: [
             const TextSpan(text: '• '),
-            TextSpan(
-              text: '$boldText: ',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: Colors.black,
-              ),
-            ),
+            TextSpan(text: '$boldText: ', style: _pergunta),
             TextSpan(text: text),
           ],
         ),
@@ -273,18 +260,12 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const Icon(Icons.arrow_right, size: 16, color: Colors.grey),
-            Text(diaD, style: const TextStyle(fontSize: 13)),
+            Text(diaD, style: _resposta),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 4),
               child: Icon(Icons.arrow_forward, size: 12, color: Colors.grey),
             ),
-            Text(
-              diaEnvio,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            Text(diaEnvio, style: _pergunta.copyWith(fontSize: 14)),
           ],
         ),
       ),

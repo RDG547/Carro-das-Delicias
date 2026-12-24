@@ -2,6 +2,8 @@ import 'category_reorder_list.dart';
 import '../utils/category_order.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 import 'category_icon_widget.dart';
 
 class CategoryReorderDialog extends StatefulWidget {
@@ -78,8 +80,8 @@ class _CategoryReorderDialogState extends State<CategoryReorderDialog> {
                           right: 4,
                         ),
                         leading: CircleAvatar(
-                          backgroundColor: Colors.blue.shade100,
-                          foregroundColor: Colors.blue.shade700,
+                          backgroundColor: AppCores.cinza,
+                          foregroundColor: AppCores.preto,
                           child: Text('${index + 1}'),
                         ),
                         title: Row(
@@ -137,7 +139,7 @@ class _CategoryReorderDialogState extends State<CategoryReorderDialog> {
                     child: ElevatedButton(
                       onPressed: _saving || _dragging ? null : _save,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
+                        backgroundColor: AppCores.preto,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,

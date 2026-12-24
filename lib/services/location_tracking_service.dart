@@ -10,7 +10,9 @@ class LocationTrackingService {
   LocationTrackingService._internal();
 
   static const Duration onlineFreshness = Duration(minutes: 2);
-  static const Duration kombiPollingInterval = Duration(seconds: 20);
+
+  /// Consulta reserva, enquanto o tempo real não volta.
+  static const Duration kombiPollingInterval = Duration(seconds: 8);
 
   Timer? _locationTimer;
   StreamSubscription<Position>? _positionStreamSubscription;
@@ -59,10 +61,17 @@ class LocationTrackingService {
     await _updateOnlineStatus(true);
 
     // Configurações de precisão de localização
-    const LocationSettings locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 10, // Atualiza a cada 10 metros
-    );
+    final locationSettings =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 5,
+            intervalDuration: const Duration(seconds: 3),
+          )
+        : const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 5,
+          );
 
     // Stream de posições em tempo real
     _positionStreamSubscription =
@@ -75,8 +84,8 @@ class LocationTrackingService {
           },
         );
 
-    // Fallback: atualiza a cada 30 segundos mesmo sem mudança significativa
-    _locationTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
+    // Parada, a Kombi confirma a posição para continuar online.
+    _locationTimer = Timer.periodic(const Duration(seconds: 20), (_) async {
       try {
         final position = await Geolocator.getCurrentPosition();
         await _updateLocation(position.latitude, position.longitude);
@@ -120,7 +129,7 @@ class LocationTrackingService {
         'latitude': latitude,
         'longitude': longitude,
         'is_online': true,
-        'updated_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'admin_id');
     } catch (e) {
       debugPrint('Erro ao atualizar localização no banco: $e');
@@ -151,7 +160,7 @@ class LocationTrackingService {
           'latitude': position.latitude,
           'longitude': position.longitude,
           'is_online': true,
-          'updated_at': DateTime.now().toIso8601String(),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
         }, onConflict: 'admin_id');
         debugPrint('✅ Status ONLINE atualizado no banco');
       } else {
@@ -250,27 +259,20 @@ class LocationTrackingService {
     });
   }
 
-  /// Stream de todas as Kombis (online e offline)
+  /// Stream de todas as Kombis (online e offline). Se o tempo real cair,
+  /// consulta de tempos em tempos e tenta voltar para ele.
   Stream<List<Map<String, dynamic>>> watchAllKombis() async* {
-    try {
-      final initialRows = await _fetchAllKombiRows();
-      yield initialRows;
-    } catch (error) {
-      debugPrint('Erro ao carregar localização inicial da Kombi: $error');
-    }
-
-    try {
-      await for (final data
-          in _supabase.from('kombi_location').stream(primaryKey: ['id'])) {
-        yield data.map((row) => Map<String, dynamic>.from(row)).toList();
+    while (true) {
+      try {
+        yield await _fetchAllKombiRows();
+        await for (final data
+            in _supabase.from('kombi_location').stream(primaryKey: ['id'])) {
+          yield data.map(Map<String, dynamic>.from).toList();
+        }
+      } catch (error) {
+        debugPrint('Tempo real da Kombi caiu; tentando de novo: $error');
       }
-    } catch (error) {
-      debugPrint(
-        '⚠️ Realtime da kombi_location indisponível; usando polling. '
-        'Habilite public.kombi_location no Supabase Realtime para atualizações instantâneas. '
-        'Detalhe: $error',
-      );
-      yield* _watchAllKombisByPolling();
+      await Future<void>.delayed(kombiPollingInterval);
     }
   }
 
@@ -281,19 +283,6 @@ class LocationTrackingService {
         .order('updated_at', ascending: false);
 
     return List<Map<String, dynamic>>.from(response);
-  }
-
-  Stream<List<Map<String, dynamic>>> _watchAllKombisByPolling() async* {
-    while (true) {
-      try {
-        yield await _fetchAllKombiRows();
-      } catch (error) {
-        debugPrint('Erro no polling da localização da Kombi: $error');
-        yield const <Map<String, dynamic>>[];
-      }
-
-      await Future<void>.delayed(kombiPollingInterval);
-    }
   }
 
   /// Verifica se está rastreando

@@ -1,87 +1,106 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
+/// Cartão sobre o mapa: mostra o resumo e abre os detalhes com um toque ou
+/// arrastando para baixo.
 class TrackingInfoSheet extends StatefulWidget {
   const TrackingInfoSheet({
     super.key,
     required this.expanded,
-    required this.expandedHeight,
+    required this.maxHeight,
     required this.onChanged,
+    required this.resumo,
     required this.child,
   });
+
   final bool expanded;
-  final double expandedHeight;
+
+  /// Altura máxima dos detalhes; o que passar disso rola.
+  final double maxHeight;
   final ValueChanged<bool> onChanged;
+  final Widget resumo;
   final Widget child;
+
   @override
   State<TrackingInfoSheet> createState() => _TrackingInfoSheetState();
 }
 
 class _TrackingInfoSheetState extends State<TrackingInfoSheet> {
+  static const _tempo = Duration(milliseconds: 300);
   double _distance = 0;
+
+  void _soltar(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity > 150 || _distance > 18) widget.onChanged(true);
+    if (velocity < -150 || _distance < -18) widget.onChanged(false);
+  }
+
+  Widget _alca(Widget child) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => widget.onChanged(!widget.expanded),
+    onVerticalDragStart: (_) => _distance = 0,
+    onVerticalDragUpdate: (details) => _distance += details.delta.dy,
+    onVerticalDragEnd: _soltar,
+    child: child,
+  );
+
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 300),
-    curve: Curves.easeInOut,
-    height: widget.expanded ? widget.expandedHeight : 60,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: .15),
-          blurRadius: 20,
-          offset: const Offset(0, 5),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    elevation: 8,
+    shadowColor: Colors.black38,
+    borderRadius: BorderRadius.circular(24),
     clipBehavior: Clip.antiAlias,
     child: Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.expanded)
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(top: 8, bottom: 8),
-              child: widget.child,
-            ),
-          ),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => widget.onChanged(!widget.expanded),
-          onVerticalDragStart: (_) => _distance = 0,
-          onVerticalDragUpdate: (details) => _distance += details.delta.dy,
-          onVerticalDragEnd: (details) {
-            final velocity = details.primaryVelocity ?? 0;
-            if (velocity > 150 || _distance > 18) widget.onChanged(true);
-            if (velocity < -150 || _distance < -18) widget.onChanged(false);
-          },
-          child: Semantics(
-            button: true,
-            label: widget.expanded
-                ? 'Recolher informações'
-                : 'Expandir informações',
-            child: SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+        Semantics(
+          button: true,
+          label: widget.expanded
+              ? 'Recolher informações'
+              : 'Expandir informações',
+          child: _alca(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 13, 12, 5),
+              child: Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.expanded
-                        ? 'Arraste para cima'
-                        : 'Arraste para baixo',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                  Expanded(child: widget.resumo),
+                  const SizedBox(width: 8),
+                  AnimatedRotation(
+                    turns: widget.expanded ? .5 : 0,
+                    duration: _tempo,
+                    curve: Curves.easeOutBack,
+                    child: const Icon(Icons.expand_more_rounded, size: 28),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: _tempo,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: widget.expanded
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: widget.maxHeight),
+                  child: SingleChildScrollView(child: widget.child),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+        _alca(
+          SizedBox(
+            width: double.infinity,
+            height: 18,
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppCores.linha,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
           ),

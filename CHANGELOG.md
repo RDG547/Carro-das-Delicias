@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.2.0 — 24/12/2026
+
+### Animações
+
+- O produto voa até o carrinho, que dá um pulinho quando ele chega. Nas telas sem a barra de baixo, um carrinho aparece para recebê-lo.
+- Pedido feito e pagamento confirmado têm uma comemoração: a Kombi chega, recebe os produtos e sai para a rua. Um toque pula para o fim.
+- Botões, cartões e opções reagem ao dedo; listas, fotos e totais entram e mudam com movimento. Quem desliga as animações no celular continua sem elas.
+
+### Mapa
+
+- Mapa em 3D, com prédios em pé e a luz do horário, no rastreamento e na escolha do endereço de entrega.
+- A Kombi branca aparece no lugar do carrinho. Ela vira para o lado em que anda e vai de um ponto ao outro sem pular.
+- Cartão com a situação, o endereço e a última posição; botão para voltar à Kombi depois de explorar o mapa.
+
+### Na hora, sem recarregar
+
+- O carrinho acompanha o cardápio: preço, nome e foto mudam sozinhos, e o produto que sai de venda sai do carrinho com um aviso.
+- A Kombi envia a posição a cada 3 segundos em movimento. Se o tempo real cair, o aplicativo consulta de tempos em tempos e volta para ele.
+- Kombi que parou de enviar a posição sai do mapa sozinha.
+
+### Painel administrativo
+
+- Visual novo no resumo, pedidos, produtos, categorias, usuários e formulários, com todos os recursos de antes.
+- Faturamento dos últimos sete dias, quantidade em cada filtro de pedidos e produtos por categoria.
+
+### Telas
+
+- Preços em verde em todo o aplicativo.
+- Saudação na barra de cima do início e busca abaixo das categorias; ela sobe para o topo ao ser usada.
+- Trocar e remover a foto do perfil no próprio círculo da foto.
+- Modal de limpar o carrinho centralizado e política de entrega com títulos, perguntas e respostas em negrito.
+- Usar localização em azul e Selecionar no mapa em laranja.
+
 ## 1.1.2 — 24/12/2026
 
 - Cardápio de volta a um produto por linha, com foto, categoria, descrição, preço e os botões Comprar e Carrinho lado a lado.

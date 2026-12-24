@@ -205,7 +205,7 @@ class _KombiCarregandoState extends State<KombiCarregando>
           child: AnimatedBuilder(
             animation: _c,
             builder: (_, _) =>
-                CustomPaint(painter: _Estrada(_c.value, widget.cor)),
+                CustomPaint(painter: EstradaPintura(_c.value, widget.cor)),
           ),
         ),
         const SizedBox(height: 18),
@@ -215,8 +215,136 @@ class _KombiCarregandoState extends State<KombiCarregando>
   );
 }
 
-class _Estrada extends CustomPainter {
-  const _Estrada(this.t, this.cor);
+/// Estrada que corre enquanto a Kombi está na rua e para quando ela para.
+class EstradaAnimada extends StatefulWidget {
+  const EstradaAnimada({
+    super.key,
+    required this.rodando,
+    this.cor = Colors.white,
+  });
+
+  final bool rodando;
+  final Color cor;
+
+  @override
+  State<EstradaAnimada> createState() => _EstradaAnimadaState();
+}
+
+class _EstradaAnimadaState extends State<EstradaAnimada>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  void _ajustar() {
+    final anda = widget.rodando && !MediaQuery.disableAnimationsOf(context);
+    if (anda && !_c.isAnimating) _c.repeat();
+    if (!anda) _c.stop();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ajustar();
+  }
+
+  @override
+  void didUpdateWidget(EstradaAnimada antigo) {
+    super.didUpdateWidget(antigo);
+    _ajustar();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) =>
+          CustomPaint(painter: EstradaPintura(_c.value, widget.cor)),
+    ),
+  );
+}
+
+/// Luz verde que pulsa quando há algo acontecendo ao vivo.
+class LuzAoVivo extends StatefulWidget {
+  const LuzAoVivo({super.key, required this.acesa, this.tamanho = 10});
+
+  final bool acesa;
+  final double tamanho;
+
+  @override
+  State<LuzAoVivo> createState() => _LuzAoVivoState();
+}
+
+class _LuzAoVivoState extends State<LuzAoVivo>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
+  void _ajustar() {
+    final pulsa = widget.acesa && !MediaQuery.disableAnimationsOf(context);
+    if (pulsa && !_c.isAnimating) _c.repeat();
+    if (!pulsa) _c.reset();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ajustar();
+  }
+
+  @override
+  void didUpdateWidget(LuzAoVivo antigo) {
+    super.didUpdateWidget(antigo);
+    _ajustar();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = widget.acesa ? Colors.green : const Color(0xFFBDBDBD);
+    return SizedBox.square(
+      dimension: widget.tamanho,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) => Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            Transform.scale(
+              scale: 1 + _c.value * 1.5,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: cor.withValues(alpha: .45 * (1 - _c.value)),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EstradaPintura extends CustomPainter {
+  const EstradaPintura(this.t, this.cor);
 
   final double t;
   final Color cor;
@@ -234,5 +362,5 @@ class _Estrada extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Estrada o) => o.t != t || o.cor != cor;
+  bool shouldRepaint(EstradaPintura o) => o.t != t || o.cor != cor;
 }

@@ -1,8 +1,9 @@
+import '../widgets/limpar_carrinho_modal.dart';
+import '../widgets/efeitos.dart';
 import '../services/app_sound_service.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/cart_service.dart';
-import '../utils/constants.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/aviso_vazio.dart';
 import '../widgets/base_screen.dart';
@@ -251,9 +252,9 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Text(
-                    CurrencyFormatter.format(_cartService.total),
-                    style: AppTexto.titulo(20),
+                  child: PrecoAnimado(
+                    _cartService.total,
+                    style: AppTexto.titulo(20, cor: AppCores.verde),
                   ),
                 ),
               ),
@@ -293,52 +294,13 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
   void _showClearCartDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Limpar carrinho'),
-        content: const Text(
-          'Tem certeza que deseja remover todos os itens do carrinho?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/icons/menu/cancel_button.png',
-                  width: 18,
-                  height: 18,
-                ),
-                const SizedBox(width: 4),
-                const Text('Cancelar'),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              _cartService.clearCart();
-              AppSoundService.cartCleared();
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/icons/menu/delete_button.png',
-                  width: 18,
-                  height: 18,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 4),
-                const Text('Limpar'),
-              ],
-            ),
-          ),
-        ],
+      builder: (context) => LimparCarrinhoModal(
+        aoCancelar: () => Navigator.pop(context),
+        aoLimpar: () {
+          _cartService.clearCart();
+          AppSoundService.cartCleared();
+          Navigator.pop(context);
+        },
       ),
     );
   }

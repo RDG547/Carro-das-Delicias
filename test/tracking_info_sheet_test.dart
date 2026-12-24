@@ -3,39 +3,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets(
-    'barra curva expande e leva o indicativo para baixo do endereço',
-    (tester) async {
-      var expanded = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) => Align(
-                alignment: Alignment.topCenter,
-                child: TrackingInfoSheet(
-                  expanded: expanded,
-                  expandedHeight: 280,
-                  onChanged: (value) => setState(() => expanded = value),
-                  child: const Text('Localização Atual'),
-                ),
+  testWidgets('cartão do mapa abre e fecha arrastando ou tocando', (
+    tester,
+  ) async {
+    var expanded = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Align(
+              alignment: Alignment.topCenter,
+              child: TrackingInfoSheet(
+                expanded: expanded,
+                maxHeight: 200,
+                onChanged: (value) => setState(() => expanded = value),
+                resumo: const Text('Kombi na rua'),
+                child: const Text('Rua das Flores'),
               ),
             ),
           ),
         ),
-      );
-      await tester.drag(find.text('Arraste para baixo'), const Offset(0, 80));
-      await tester.pumpAndSettle();
-      expect(expanded, isTrue);
-      expect(
-        tester.getCenter(find.text('Arraste para cima')).dy,
-        greaterThan(tester.getCenter(find.text('Localização Atual')).dy),
-      );
-      await tester.drag(find.text('Arraste para cima'), const Offset(0, -80));
-      await tester.pumpAndSettle();
-      expect(expanded, isFalse);
-      expect(find.text('Arraste para baixo'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      ),
+    );
+    expect(find.text('Rua das Flores'), findsNothing);
+
+    await tester.drag(find.text('Kombi na rua'), const Offset(0, 80));
+    await tester.pumpAndSettle();
+    expect(expanded, isTrue);
+    expect(
+      tester.getCenter(find.text('Rua das Flores')).dy,
+      greaterThan(tester.getCenter(find.text('Kombi na rua')).dy),
+    );
+
+    await tester.drag(find.text('Kombi na rua'), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(expanded, isFalse);
+
+    await tester.tap(find.text('Kombi na rua'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rua das Flores'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

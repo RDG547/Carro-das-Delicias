@@ -2,25 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class ProductFormDialogHeader extends StatelessWidget {
   const ProductFormDialogHeader({
     super.key,
     required this.title,
     required this.icon,
-    this.color = Colors.green,
   });
   final String title;
   final IconData icon;
-  final MaterialColor color;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [color, color.shade800],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      color: AppCores.preto,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
@@ -50,12 +46,10 @@ class ProductFormDialogActions extends StatelessWidget {
     required this.onSubmit,
     required this.submitLabel,
     required this.submitIcon,
-    this.color = Colors.green,
   });
   final VoidCallback onSubmit;
   final String submitLabel;
   final IconData submitIcon;
-  final MaterialColor color;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -73,7 +67,7 @@ class ProductFormDialogActions extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               style: TextButton.styleFrom(
-                foregroundColor: Colors.grey,
+                foregroundColor: AppCores.apoio,
                 padding: padding,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
@@ -106,7 +100,7 @@ class ProductFormDialogActions extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onSubmit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: color,
+                backgroundColor: AppCores.preto,
                 foregroundColor: Colors.white,
                 padding: padding,
                 minimumSize: const Size(0, 48),

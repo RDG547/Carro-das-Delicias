@@ -996,7 +996,10 @@ class _DescontosScreenState extends State<DescontosScreen>
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(_formatPrice(precoAtual), style: AppTexto.titulo(19)),
+              Text(
+                _formatPrice(precoAtual),
+                style: AppTexto.titulo(19, cor: AppCores.verde),
+              ),
               if (hasDiscount && precoAnterior != null) ...[
                 const SizedBox(width: 7),
                 Text(

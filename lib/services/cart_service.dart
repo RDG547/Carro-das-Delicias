@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -91,12 +93,65 @@ class CartItem {
   }
 }
 
+/// O que os efeitos de tela precisam saber de um produto do carrinho.
+class ItemAdicionado {
+  const ItemAdicionado({
+    this.foto,
+    this.icone,
+    this.categoria,
+    this.quantidade = 1,
+  });
+
+  ItemAdicionado.de(CartItem item, {int? quantidade})
+    : foto = item.imagemUrl,
+      icone = item.categoriaIcone,
+      categoria = item.categoriaNome,
+      quantidade = quantidade ?? item.quantidade;
+
+  final String? foto;
+  final String? icone;
+  final String? categoria;
+  final int quantidade;
+}
+
+/// O que mudou no carrinho depois de uma mudança no cardápio.
+class MudancaNoCarrinho {
+  const MudancaNoCarrinho({
+    this.retirados = const [],
+    this.comPrecoNovo = const [],
+  });
+
+  final List<String> retirados;
+  final List<String> comPrecoNovo;
+
+  String? get texto {
+    if (retirados.length == 1) {
+      return '${retirados.first} não está mais disponível e saiu do carrinho.';
+    }
+    if (retirados.length > 1) {
+      return '${retirados.length} produtos não estão mais disponíveis e '
+          'saíram do carrinho.';
+    }
+    if (comPrecoNovo.length == 1) {
+      return 'O preço de ${comPrecoNovo.first} mudou no carrinho.';
+    }
+    if (comPrecoNovo.length > 1) {
+      return 'O preço de ${comPrecoNovo.length} produtos mudou no carrinho.';
+    }
+    return null;
+  }
+}
+
 class CartService extends ChangeNotifier {
   static final CartService _instance = CartService._internal();
   factory CartService() => _instance;
   CartService._internal();
 
   List<CartItem> _items = [];
+  final _adicionados = StreamController<ItemAdicionado>.broadcast();
+
+  /// Avisa cada vez que a pessoa coloca um produto no carrinho.
+  Stream<ItemAdicionado> get aoAdicionar => _adicionados.stream;
   String? _orderObservation;
   bool _isLoading = false;
 
@@ -236,9 +291,99 @@ class CartService extends ChangeNotifier {
       );
       _items.add(cartItem);
     }
+    if (!isBuyNow) {
+      _adicionados.add(
+        ItemAdicionado.de(
+          existingIndex >= 0 ? _items[existingIndex] : _items.last,
+          quantidade: quantidade,
+        ),
+      );
+    }
 
     await _saveCart();
     notifyListeners();
+  }
+
+  /// Iguala os itens de [codigos] ao que está no cardápio agora.
+  Future<MudancaNoCarrinho> acompanhar(
+    List<Map<String, dynamic>> produtos,
+    Set<String> codigos,
+  ) async {
+    final porCodigo = {for (final p in produtos) p['id'].toString(): p};
+    final retirados = <String>{}, comPrecoNovo = <String>{};
+    final novos = <CartItem>[];
+    var mudou = false;
+
+    for (final item in _items) {
+      if (!codigos.contains(item.id)) {
+        novos.add(item);
+        continue;
+      }
+      final atual = _igualAoCardapio(item, porCodigo[item.id]);
+      if (atual == null) {
+        retirados.add(item.nome);
+        mudou = true;
+        continue;
+      }
+      if ((atual.preco - item.preco).abs() >= .005) comPrecoNovo.add(item.nome);
+      mudou =
+          mudou ||
+          atual.preco != item.preco ||
+          atual.nome != item.nome ||
+          atual.imagemUrl != item.imagemUrl;
+      novos.add(atual);
+    }
+
+    if (mudou) {
+      _items = novos;
+      if (_items.isEmpty) _orderObservation = null;
+      notifyListeners();
+      await _saveCart();
+    }
+    return MudancaNoCarrinho(
+      retirados: retirados.toList(),
+      comPrecoNovo: comPrecoNovo.toList(),
+    );
+  }
+
+  /// Nulo quando o produto, o tamanho ou o sabor não está mais à venda.
+  CartItem? _igualAoCardapio(CartItem item, Map<String, dynamic>? produto) {
+    if (produto == null || produto['ativo'] == false) return null;
+
+    Map<String, dynamic>? achar(dynamic opcoes, String? nome) =>
+        ProductVariantUtils.extractSizes(opcoes)
+            .where(
+              (o) =>
+                  ProductVariantUtils.optionName(o) ==
+                  ProductVariantUtils.optionName(nome),
+            )
+            .firstOrNull;
+    final tamanho = achar(produto['tamanhos'], item.tamanhoSelecionado);
+    final sabor = achar(produto['sabores'], item.saborSelecionado);
+    if (item.tamanhoSelecionado != null && tamanho == null) return null;
+    if (item.saborSelecionado != null && sabor == null) return null;
+
+    final escolhido = ProductVariantUtils.applySelections(
+      produto,
+      selectedSize: tamanho,
+      selectedFlavor: sabor,
+    );
+    return CartItem(
+      id: item.id,
+      nome: produto['nome']?.toString() ?? item.nome,
+      preco: ProductVariantUtils.toDouble(escolhido['preco']) ?? item.preco,
+      imagemUrl:
+          escolhido['imagem_url']?.toString() ??
+          ProductVariantUtils.productImages(escolhido).firstOrNull,
+      categoriaId: item.categoriaId,
+      categoriaNome: item.categoriaNome,
+      categoriaIcone: item.categoriaIcone,
+      quantidade: item.quantidade,
+      observacoes: item.observacoes,
+      isBuyNow: item.isBuyNow,
+      tamanhoSelecionado: item.tamanhoSelecionado,
+      saborSelecionado: item.saborSelecionado,
+    );
   }
 
   // Remover item do carrinho

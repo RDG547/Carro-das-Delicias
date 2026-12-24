@@ -1,3 +1,4 @@
+import '../widgets/efeitos.dart';
 import '../widgets/delivery_date_actions.dart';
 import '../services/app_sound_service.dart';
 import '../widgets/product_image_viewer.dart';
@@ -25,6 +26,7 @@ import '../widgets/d_plus_one_info_dialog.dart';
 import '../widgets/category_icon_widget.dart';
 import '../widgets/scroll_down_indicator.dart';
 import '../theme/app_theme.dart';
+import '../utils/mapa_3d.dart';
 import '../widgets/aviso_vazio.dart';
 import '../widgets/base_screen.dart';
 
@@ -1124,9 +1126,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Subtotal', style: AppTexto.corpo(14)),
-                Text(
-                  CurrencyFormatter.format(_cartService.total),
-                  style: AppTexto.corpo(14),
+                PrecoAnimado(
+                  _cartService.total,
+                  style: AppTexto.corpo(14, cor: AppCores.verde),
                 ),
               ],
             ),
@@ -1156,7 +1158,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   ),
                   Text(
                     CurrencyFormatter.format(_taxaServico),
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: AppTexto.corpo(12, cor: AppCores.verde),
                   ),
                 ],
               ),
@@ -1166,9 +1168,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
-                Text(
-                  CurrencyFormatter.format(_totalComTaxa),
-                  style: AppTexto.titulo(18),
+                PrecoAnimado(
+                  _totalComTaxa,
+                  style: AppTexto.titulo(18, cor: AppCores.verde),
                 ),
               ],
             ),
@@ -1344,7 +1346,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 const SizedBox(height: 3),
                 Text(
                   CurrencyFormatter.format(item.preco),
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                  style: AppTexto.corpo(12, cor: AppCores.verde),
                 ),
                 if (item.tamanhoSelecionado != null) ...[
                   const SizedBox(height: 3),
@@ -1395,7 +1397,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: AppCores.preto,
+                    color: AppCores.verde,
                   ),
                 ),
               ],
@@ -1462,10 +1464,11 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             ),
           ),
           Expanded(
-            child: Text(
-              item.quantidade.toString(),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            child: Center(
+              child: NumeroAnimado(
+                item.quantidade,
+                style: AppTexto.corpo(13, peso: FontWeight.w800),
+              ),
             ),
           ),
           _buildCheckoutQuantityButton(
@@ -1728,7 +1731,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppCores.preto,
+                        backgroundColor: AppCores.azul,
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: Colors.grey[300],
                         disabledForegroundColor: AppCores.preto,
@@ -1771,7 +1774,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppCores.preto,
+                        backgroundColor: AppCores.laranja,
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: Colors.grey[300],
                         disabledForegroundColor: AppCores.preto,
@@ -2750,9 +2753,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      CurrencyFormatter.format(_totalComTaxa),
-                      style: AppTexto.titulo(20),
+                    child: PrecoAnimado(
+                      _totalComTaxa,
+                      style: AppTexto.titulo(20, cor: AppCores.verde),
                     ),
                   ),
                 ),
@@ -3011,7 +3014,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           final pedidoAtualizado =
               await OrderPaymentService.fetchOrderById(pedido['id']) ?? pedido;
           if (!mounted) return;
-          _showSuccessDialog(pedidoAtualizado, totalPedido);
+          unawaited(_showSuccessDialog(pedidoAtualizado, totalPedido));
         } else {
           final pedidoAtualizado =
               await OrderPaymentService.fetchOrderById(pedido['id']) ?? pedido;
@@ -3037,7 +3040,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       await _cartService.clearCart();
       if (!mounted) return;
 
-      _showSuccessDialog(pedido, totalPedido);
+      unawaited(_showSuccessDialog(pedido, totalPedido));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3107,7 +3110,11 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     };
   }
 
+  /// Guardados antes de o carrinho ser limpo, para a animação do final.
+  List<ItemAdicionado> _itensDoPedido = const [];
+
   List<Map<String, dynamic>> _buildPedidoItensPayload() {
+    _itensDoPedido = _cartService.items.map(ItemAdicionado.de).toList();
     return _cartService.items.map((item) {
       return {
         'produto_id': int.parse(item.id),
@@ -3210,7 +3217,21 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 children: [
                   Icon(Icons.attach_money, color: Colors.green[700], size: 20),
                   const SizedBox(width: 4),
-                  Text('Total: ${CurrencyFormatter.format(totalPedido)}'),
+                  Text.rich(
+                    TextSpan(
+                      text: 'Total: ',
+                      children: [
+                        TextSpan(
+                          text: CurrencyFormatter.format(totalPedido),
+                          style: AppTexto.corpo(
+                            14,
+                            cor: AppCores.verde,
+                            peso: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
@@ -3264,8 +3285,17 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     );
   }
 
-  void _showSuccessDialog(Map<String, dynamic> pedido, double totalPedido) {
+  Future<void> _showSuccessDialog(
+    Map<String, dynamic> pedido,
+    double totalPedido,
+  ) async {
     AppSoundService.purchaseCompleted(pedido['id']);
+    await PedidoFeito.mostrar(
+      context,
+      numero: '#${pedido['id'].toString().padLeft(4, '0')}',
+      itens: _itensDoPedido,
+    );
+    if (!mounted) return;
     final dataEntregaStr = pedido['data_entrega'] != null
         ? _formatDate(DateTime.parse(pedido['data_entrega']))
         : _formatDate(_calcularDataMinimaEntrega());
@@ -3294,7 +3324,21 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 children: [
                   Icon(Icons.attach_money, color: Colors.green[700], size: 20),
                   const SizedBox(width: 4),
-                  Text('Total: ${CurrencyFormatter.format(totalPedido)}'),
+                  Text.rich(
+                    TextSpan(
+                      text: 'Total: ',
+                      children: [
+                        TextSpan(
+                          text: CurrencyFormatter.format(totalPedido),
+                          style: AppTexto.corpo(
+                            14,
+                            cor: AppCores.verde,
+                            peso: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
@@ -3884,7 +3928,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
-                color: hasDiscount ? Colors.orange : Colors.green[700],
+                color: AppCores.verde,
                 height: 1.05,
               ),
             ),
@@ -4094,6 +4138,12 @@ class _DeliveryLocationPickerPageState
   late double _selectedLatitude;
   late double _selectedLongitude;
   String? _mapError;
+  mapbox.MapboxMap? _mapa;
+  bool _mexendo = false;
+
+  void _segurando(bool mexendo) {
+    if (mounted && _mexendo != mexendo) setState(() => _mexendo = mexendo);
+  }
 
   @override
   void initState() {
@@ -4154,10 +4204,19 @@ class _DeliveryLocationPickerPageState
           Positioned.fill(
             child: mapbox.MapWidget(
               key: const ValueKey('delivery-location-picker-map'),
+              styleUri: Mapa3D.estilo,
               viewport: mapbox.CameraViewportState(
                 center: initialCenter,
-                zoom: 16,
+                zoom: 16.5,
+                pitch: 45,
               ),
+              onMapCreated: (mapa) => _mapa = mapa,
+              onStyleLoadedListener: (_) {
+                final mapa = _mapa;
+                if (mapa != null) unawaited(Mapa3D.preparar(mapa));
+              },
+              onScrollListener: (gesto) =>
+                  _segurando(gesto.gestureState != mapbox.GestureState.ended),
               onCameraChangeListener: _onCameraChanged,
               onMapLoadErrorListener: (data) {
                 if (!mounted) return;
@@ -4168,22 +4227,8 @@ class _DeliveryLocationPickerPageState
               },
             ),
           ),
-          Center(
-            child: Transform.translate(
-              offset: const Offset(0, -22),
-              child: Icon(
-                Icons.location_pin,
-                size: 54,
-                color: Colors.red[700],
-                shadows: const [
-                  Shadow(
-                    blurRadius: 8,
-                    color: Colors.black45,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-            ),
+          IgnorePointer(
+            child: Center(child: PinoDeEntrega(alto: _mexendo)),
           ),
           Positioned(
             left: 16,
@@ -4191,24 +4236,22 @@ class _DeliveryLocationPickerPageState
             top: 16,
             child: Material(
               color: Colors.white,
-              elevation: 4,
-              borderRadius: BorderRadius.circular(18),
+              elevation: 8,
+              shadowColor: Colors.black38,
+              borderRadius: BorderRadius.circular(24),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+                  horizontal: 16,
+                  vertical: 14,
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.add_location_alt, color: Colors.orange[700]),
+                    const Icon(Icons.open_with_rounded),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Posicione o pin no endereço de entrega.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        'Mova o mapa até o pino ficar no endereço de entrega.',
+                        style: AppTexto.corpo(14, peso: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -4256,7 +4299,7 @@ class _DeliveryLocationPickerPageState
                 icon: const Icon(Icons.check_circle),
                 label: const Text('Confirmar localização'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: AppCores.verde,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(
@@ -4274,6 +4317,47 @@ class _DeliveryLocationPickerPageState
       ),
     );
   }
+}
+
+/// Pino do endereço: sobe enquanto o mapa se move e cai quando ele para.
+class PinoDeEntrega extends StatelessWidget {
+  const PinoDeEntrega({super.key, required this.alto});
+
+  final bool alto;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 60,
+    height: 120,
+    child: Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        // A sombra marca o ponto exato, no meio da tela.
+        Positioned(
+          bottom: 56,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: alto ? 20 : 12,
+            height: alto ? 9 : 6,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: alto ? .22 : .4),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        AnimatedPositioned(
+          duration: Duration(milliseconds: alto ? 160 : 420),
+          curve: alto ? Curves.easeOut : Curves.bounceOut,
+          bottom: alto ? 72 : 55,
+          child: const Icon(
+            Icons.location_on_rounded,
+            size: 54,
+            color: AppCores.vermelho,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 // Formatadores de entrada

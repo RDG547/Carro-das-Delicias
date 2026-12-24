@@ -296,7 +296,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
           // Valor
           Text(
             'R\$ ${widget.amount.toStringAsFixed(2).replaceAll('.', ',')}',
-            style: AppTexto.titulo(32),
+            style: AppTexto.titulo(32, cor: AppCores.verde),
           ),
           const SizedBox(height: 8),
           Text(

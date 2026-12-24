@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Cores da marca: preto e branco, como a logo. Vermelho e verde só entram
-/// quando dizem alguma coisa (desconto, erro, confirmação).
+/// Cores da marca: preto e branco, como a logo. As outras só entram quando
+/// dizem alguma coisa: verde nos preços e confirmações, vermelho em erro.
 abstract final class AppCores {
   static const preto = Colors.black;
   static const branco = Colors.white;
@@ -13,6 +13,9 @@ abstract final class AppCores {
   static const apoio = Color(0xFF616161);
   static const vermelho = Color(0xFFD32F2F);
   static const verde = Color(0xFF2E7D32);
+
+  /// Preço sobre fundo preto.
+  static const verdeClaro = Color(0xFF7CE38B);
   static const laranja = Color(0xFFD84315);
   static const azul = Color(0xFF1565C0);
 
@@ -53,6 +56,21 @@ abstract final class AppTema {
     systemNavigationBarIconBrightness: Brightness.dark,
   );
 
+  /// O conteúdo do botão encolhe com o dedo e volta com um pulinho.
+  static Widget _apertar(
+    BuildContext context,
+    Set<WidgetState> estados,
+    Widget? filho,
+  ) {
+    final apertado = estados.contains(WidgetState.pressed);
+    return AnimatedScale(
+      scale: apertado ? .92 : 1,
+      duration: Duration(milliseconds: apertado ? 80 : 320),
+      curve: apertado ? Curves.easeOut : Curves.easeOutBack,
+      child: filho,
+    );
+  }
+
   static ThemeData get claro {
     const forma = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -89,6 +107,7 @@ abstract final class AppTema {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          foregroundBuilder: _apertar,
           backgroundColor: AppCores.preto,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppCores.linha,
@@ -101,6 +120,7 @@ abstract final class AppTema {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundBuilder: _apertar,
           foregroundColor: AppCores.preto,
           side: const BorderSide(color: AppCores.preto, width: 1.4),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -110,6 +130,7 @@ abstract final class AppTema {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          foregroundBuilder: _apertar,
           foregroundColor: AppCores.preto,
           textStyle: AppTexto.corpo(14, peso: FontWeight.w600),
         ),
@@ -174,6 +195,15 @@ abstract final class AppTema {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (estados) => estados.contains(WidgetState.selected)
+              ? AppCores.preto
+              : const Color(0xFFBDBDBD),
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: Colors.white,
