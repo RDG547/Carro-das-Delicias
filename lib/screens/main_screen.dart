@@ -13,6 +13,7 @@ import 'admin_screen.dart';
 import 'support_legal_screen.dart';
 import '../widgets/cart_navbar_menu.dart';
 import '../widgets/app_page_view.dart';
+import '../theme/app_theme.dart';
 
 class MainScreen extends StatefulWidget {
   final bool isGuestMode;
@@ -185,7 +186,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         _showNavbar && !(_keyboardVisible && _currentIndex == 4);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppCores.fundo,
       body: Stack(
         children: [
           // PageView ocupa toda a tela, navbar fica por cima
@@ -239,33 +240,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               right: 0,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, navbarBottomOffset),
-                child: Container(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: [
+                    color: AppCores.cafe,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: const [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 30,
-                        offset: const Offset(0, 10),
-                        spreadRadius: 4,
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                        spreadRadius: 1,
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                        spreadRadius: 0,
+                        color: Color(0x40301A0A),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
                       ),
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(30),
                     child: _buildCustomNavbar(),
                   ),
                 ),
@@ -284,14 +272,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           _buildNavbarItem(
             index: 0,
             label: 'Início',
-            icon: Icons.home_outlined,
-            activeIcon: Icons.home,
+            icon: Icons.storefront_outlined,
+            activeIcon: Icons.storefront_rounded,
           ),
           _buildNavbarItem(
             index: 1,
             label: 'Descontos',
-            icon: Icons.local_offer_outlined,
-            activeIcon: Icons.local_offer,
+            icon: Icons.sell_outlined,
+            activeIcon: Icons.sell_rounded,
           ),
           _buildNavbarItem(
             index: 2,
@@ -301,14 +289,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           _buildNavbarItem(
             index: 3,
             label: 'Pedidos',
-            icon: Icons.shopping_bag_outlined,
-            activeIcon: Icons.shopping_bag,
+            icon: Icons.receipt_long_outlined,
+            activeIcon: Icons.receipt_long_rounded,
           ),
           _buildNavbarItem(
             index: 4,
             label: 'Perfil',
-            icon: Icons.person_outline,
-            activeIcon: Icons.person,
+            icon: Icons.person_outline_rounded,
+            activeIcon: Icons.person_rounded,
           ),
         ],
       ),
@@ -323,45 +311,47 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     Widget? customIcon,
   }) {
     final selected = _currentIndex == index;
-    final color = selected ? Colors.black : Colors.grey[600]!;
-
-    final IconData? resolvedIcon;
-    if (selected) {
-      resolvedIcon = activeIcon ?? icon;
-    } else {
-      resolvedIcon = icon;
-    }
-    final iconWidget = customIcon ?? Icon(resolvedIcon, size: 25);
+    final color = selected ? AppCores.amarelo : const Color(0xFFD9CFC3);
+    final iconWidget =
+        customIcon ?? Icon(selected ? activeIcon ?? icon : icon, size: 24);
 
     return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _onTabTapped(index),
-          child: IconTheme(
-            data: IconThemeData(color: color, size: 25),
-            child: SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: Center(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _onTabTapped(index),
+            child: IconTheme(
+              data: IconThemeData(color: color, size: 24),
+              child: SizedBox(
+                height: 60,
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(height: 25, child: Center(child: iconWidget)),
+                    AnimatedScale(
+                      scale: selected ? 1.12 : 1,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutBack,
+                      child: SizedBox(
+                        height: 25,
+                        child: Center(child: iconWidget),
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: selected ? 11 : 10,
-                        height: 1,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w400,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: AppTexto.corpo(
+                          11.5,
+                          cor: color,
+                          peso: selected ? FontWeight.w800 : FontWeight.w600,
+                          altura: 1.1,
+                        ),
                       ),
                     ),
                   ],

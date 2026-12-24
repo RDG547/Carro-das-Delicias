@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import '../theme/app_theme.dart';
 
 /// Serviço para gerenciar permissões do aplicativo
 class PermissionService {
@@ -108,7 +109,7 @@ class PermissionService {
         return AlertDialog(
           title: Row(
             children: [
-              Icon(Icons.security, color: Colors.blue[700]),
+              Icon(Icons.security, color: Paleta.anil[700]),
               const SizedBox(width: 12),
               const Text('Permissão Necessária'),
             ],
@@ -124,7 +125,7 @@ class PermissionService {
               SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(Icons.camera_alt, color: Colors.blue, size: 20),
+                  Icon(Icons.camera_alt, color: Paleta.anil, size: 20),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text('Câmera - Para tirar fotos dos produtos'),
@@ -137,7 +138,7 @@ class PermissionService {
                 'sistema e não requer nenhuma permissão.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: Paleta.po,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -165,7 +166,7 @@ class PermissionService {
                 await openAppSettings();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
+                backgroundColor: Paleta.anil,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Configurações'),
@@ -208,7 +209,7 @@ class PermissionService {
           'Permissão de câmera não foi concedida. '
           'Você pode ativá-la nas configurações do aplicativo.',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
         action: SnackBarAction(
           label: 'Configurações',
           textColor: Colors.white,

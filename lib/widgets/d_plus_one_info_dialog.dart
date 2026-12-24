@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
 
 class DPlusOneInfoDialog extends StatefulWidget {
   const DPlusOneInfoDialog({super.key});
@@ -53,163 +54,32 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
       actionsAlignment: MainAxisAlignment.center,
       title: Row(
         children: [
-          Icon(Icons.info_outline, color: Colors.blue[700]),
+          Icon(Icons.info_outline, color: AppCores.cafe),
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
               'Política de Entrega (D+1)',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 19),
             ),
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            RichText(
-              text: const TextSpan(
-                style: TextStyle(color: Colors.black87, fontSize: 16),
-                children: [TextSpan(text: 'Trabalhamos com prazo D+1')],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildSectionTitle('O que isso significa?'),
-            const Text(
-              'A sigla D+1 define o prazo de execução de uma tarefa após um evento inicial.',
-            ),
-            const SizedBox(height: 8),
-            _buildBulletPoint(
-              'D (Dia)',
-              'Dia em que o pedido/pagamento ocorreu.',
-            ),
-            _buildBulletPoint('+1', 'Prazo de 1 dia útil após o dia "D".'),
-            const SizedBox(height: 12),
-            _buildSectionTitle('Como funciona na prática?'),
-            const Text(
-              'Pedidos confirmados até 20:59 seguem D+1. Pedidos confirmados das 21:00 às 23:59 entram no próximo dia operacional e seguem D+2 em relação ao dia do pedido.',
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Exemplos de envio:',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: Colors.blue[700],
-              ),
-            ),
-            _buildExampleRow('Segunda até 20:59', 'Terça-feira'),
-            _buildExampleRow('Segunda 21:00-23:59', 'Quarta-feira'),
-            _buildExampleRow('Terça-feira', 'Quarta-feira'),
-            _buildExampleRow('Quinta-feira', 'Sexta-feira ou Sábado'),
-            _buildExampleRow('Sexta/Sáb/Dom', 'Segunda-feira'),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.orange[50],
-                border: Border.all(color: Colors.orange),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RichText(
-                    text: const TextSpan(
-                      style: TextStyle(color: Colors.black87, fontSize: 13),
-                      children: [
-                        TextSpan(text: '⚠️ '),
-                        TextSpan(
-                          text: 'Entregas nos finais de semana:',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '• Não realizamos entregas aos domingos.\n'
-                    '• Pedidos feitos na quinta: entrega sexta ou sábado (você escolhe).\n'
-                    '• Pedidos feitos sexta, sábado ou domingo serão entregues na segunda-feira.\n'
-                    '• O corte das 21h também vale antes do fim de semana.',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.amber[50],
-                border: Border.all(color: Colors.amber),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: 'Importante: ',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
-                      ),
-                    ),
-                    TextSpan(
-                      text:
-                          'O prazo começa a contar a partir da confirmação do pagamento, sempre pelo horário de Brasília.',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            ...[
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _doNotShowAgain,
-                    activeColor: Colors.blue,
-                    onChanged: (value) {
-                      setState(() {
-                        _doNotShowAgain = value ?? false;
-                      });
-                    },
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _doNotShowAgain = !_doNotShowAgain;
-                        });
-                      },
-                      child: const Text(
-                        'Não mostrar esta mensagem novamente',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
+      contentPadding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+      // A caixa de "não mostrar" fica fora da rolagem, sempre à vista.
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: SingleChildScrollView(child: _texto())),
+          _naoMostrar(),
+        ],
       ),
       actions: [
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue[700],
-            foregroundColor: Colors.white,
+            backgroundColor: AppCores.amarelo,
+            foregroundColor: AppCores.cafe,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           ),
@@ -230,12 +100,143 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
     );
   }
 
+  Widget _texto() => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text.rich(
+        const TextSpan(
+          style: TextStyle(color: AppCores.cafe, fontSize: 16),
+          children: [TextSpan(text: 'Trabalhamos com prazo D+1')],
+        ),
+      ),
+      const SizedBox(height: 12),
+      _buildSectionTitle('O que isso significa?'),
+      const Text(
+        'A sigla D+1 define o prazo de execução de uma tarefa após um evento inicial.',
+      ),
+      const SizedBox(height: 8),
+      _buildBulletPoint('D (Dia)', 'Dia em que o pedido/pagamento ocorreu.'),
+      _buildBulletPoint('+1', 'Prazo de 1 dia útil após o dia "D".'),
+      const SizedBox(height: 12),
+      _buildSectionTitle('Como funciona na prática?'),
+      const Text(
+        'Pedidos confirmados até 20:59 seguem D+1. Pedidos confirmados das 21:00 às 23:59 entram no próximo dia operacional e seguem D+2 em relação ao dia do pedido.',
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Exemplos de envio:',
+        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.cafe),
+      ),
+      _buildExampleRow('Segunda até 20:59', 'Terça-feira'),
+      _buildExampleRow('Segunda 21:00-23:59', 'Quarta-feira'),
+      _buildExampleRow('Terça-feira', 'Quarta-feira'),
+      _buildExampleRow('Quinta-feira', 'Sexta-feira ou Sábado'),
+      _buildExampleRow('Sexta/Sáb/Dom', 'Segunda-feira'),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Paleta.caramelo[50],
+          border: Border.all(color: Paleta.caramelo),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(
+              const TextSpan(
+                style: TextStyle(color: AppCores.cafe, fontSize: 14.5),
+                children: [
+                  TextSpan(text: '⚠️ '),
+                  TextSpan(
+                    text: 'Entregas nos finais de semana:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Paleta.cafe,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '• Não realizamos entregas aos domingos.\n'
+              '• Pedidos feitos na quinta: entrega sexta ou sábado (você escolhe).\n'
+              '• Pedidos feitos sexta, sábado ou domingo serão entregues na segunda-feira.\n'
+              '• O corte das 21h também vale antes do fim de semana.',
+              style: TextStyle(fontSize: 14),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Paleta.caramelo[50],
+          border: Border.all(color: Paleta.caramelo),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text.rich(
+          const TextSpan(
+            style: TextStyle(
+              color: AppCores.cafe,
+              fontSize: 14,
+              fontStyle: FontStyle.italic,
+            ),
+            children: [
+              TextSpan(
+                text: 'Importante: ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Paleta.cafe,
+                ),
+              ),
+              TextSpan(
+                text:
+                    'O prazo começa a contar a partir da confirmação do pagamento, sempre pelo horário de Brasília.',
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _naoMostrar() => Row(
+    children: [
+      Checkbox(
+        value: _doNotShowAgain,
+        activeColor: AppCores.cafe,
+        onChanged: (value) {
+          setState(() {
+            _doNotShowAgain = value ?? false;
+          });
+        },
+      ),
+      Expanded(
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _doNotShowAgain = !_doNotShowAgain;
+            });
+          },
+          child: const Text(
+            'Não mostrar esta mensagem novamente',
+            style: TextStyle(fontSize: 14),
+          ),
+        ),
+      ),
+    ],
+  );
+
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         title,
-        style: TextStyle(fontWeight: FontWeight.w800, color: Colors.blue[700]),
+        style: TextStyle(fontWeight: FontWeight.w800, color: AppCores.cafe),
       ),
     );
   }
@@ -243,16 +244,16 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
   Widget _buildBulletPoint(String boldText, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: RichText(
-        text: TextSpan(
-          style: const TextStyle(color: Colors.black87, fontSize: 13),
+      child: Text.rich(
+        TextSpan(
+          style: const TextStyle(color: AppCores.cafe, fontSize: 14.5),
           children: [
             const TextSpan(text: '• '),
             TextSpan(
               text: '$boldText: ',
               style: const TextStyle(
                 fontWeight: FontWeight.w800,
-                color: Colors.black,
+                color: Paleta.cafe,
               ),
             ),
             TextSpan(text: text),
@@ -271,15 +272,18 @@ class _DPlusOneInfoDialogState extends State<DPlusOneInfoDialog> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Icon(Icons.arrow_right, size: 16, color: Colors.grey),
-            Text(diaD, style: const TextStyle(fontSize: 13)),
+            const Icon(Icons.arrow_right, size: 16, color: Paleta.po),
+            Text(diaD, style: const TextStyle(fontSize: 14.5)),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.arrow_forward, size: 12, color: Colors.grey),
+              child: Icon(Icons.arrow_forward, size: 12, color: Paleta.po),
             ),
             Text(
               diaEnvio,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),

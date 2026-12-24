@@ -1,4 +1,3 @@
-import '../widgets/product_image_viewer.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,18 +7,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../widgets/base_screen.dart';
+import '../widgets/cabecalho_inicio.dart';
+import '../widgets/cartao_produto.dart';
+import '../widgets/kombi.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/form_dialogs.dart';
 import '../widgets/edit_product_dialog.dart';
 import '../widgets/category_icon_widget.dart';
 import '../widgets/favorite_heart_animation.dart';
 import '../widgets/app_menu.dart';
-import '../widgets/flavor_count_badge.dart';
 import '../utils/custom_fab_location.dart';
 import '../utils/app_snackbar.dart';
-import '../utils/constants.dart';
 import '../utils/product_action_helper.dart';
-import '../utils/product_variant_utils.dart';
 import '../utils/scroll_indicator_layout.dart';
 import '../services/favorites_service.dart';
 import '../services/cart_service.dart';
@@ -32,6 +31,7 @@ import '../widgets/main_navigation_provider.dart';
 import '../widgets/scroll_down_indicator.dart';
 import 'cart_screen.dart';
 import 'product_detail_screen.dart';
+import '../theme/app_theme.dart';
 
 // CurrencyInputFormatter para formatação de preços
 class CurrencyInputFormatter extends TextInputFormatter {
@@ -108,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _hasScrolledDown = false; // Flag para controlar primeira rolagem
   bool _showScrollIndicator = true;
   bool _isScrollIndicatorAnimating = false;
+  final _menuKey = GlobalKey();
   final _favoritesService = FavoritesService();
   final _cartService = CartService();
   RealtimeChannel? _productsChannel;
@@ -118,29 +119,6 @@ class _HomeScreenState extends State<HomeScreen>
   // Referência centralizada ao mapa de overrides de ícones
   static const Map<String, String> _categoryIconOverrides =
       CategoryIconWidget.categoryIconOverrides;
-  static const List<double> _grayscaleMatrix = [
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-  ];
-
   // Getter para categorias com favoritos dinâmico
   List<Map<String, dynamic>> get _categoriasComFavoritos {
     final categorias = List<Map<String, dynamic>>.from(_categorias);
@@ -195,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: Paleta.caramelo,
           action: SnackBarAction(
             label: 'Tentar novamente',
             textColor: Colors.white,
@@ -338,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           action: SnackBarAction(
             label: 'Tentar novamente',
             textColor: Colors.white,
@@ -829,7 +807,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ],
               ),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               action: SnackBarAction(
                 label: 'Tentar novamente',
                 textColor: Colors.white,
@@ -868,7 +846,7 @@ class _HomeScreenState extends State<HomeScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
       ),
     );
   }
@@ -998,14 +976,6 @@ class _HomeScreenState extends State<HomeScreen>
     return produtos.take(5).toList();
   }
 
-  String _getCategoryIcon(String categoryName) {
-    final category = _categorias.firstWhere(
-      (cat) => cat['nome'] == categoryName,
-      orElse: () => {'icone': '🍰'},
-    );
-    return category['icone'] ?? '🍰';
-  }
-
   /// Constrói o widget do ícone de categoria (suporta SVG asset, PNG asset, URL de imagem e emoji)
   Widget _buildCategoryIconWidget(String? icone, {double size = 24}) {
     if (icone == null) return const SizedBox.shrink();
@@ -1029,219 +999,295 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  // Constrói as seções especiais (Destaque, Mais Vendidos, Novidades)
+  String get _saudacao {
+    final hora = DateTime.now().hour;
+    final periodo = hora < 5
+        ? 'Boa noite'
+        : hora < 12
+        ? 'Bom dia'
+        : hora < 18
+        ? 'Boa tarde'
+        : 'Boa noite';
+    if (widget.isGuestMode) return '$periodo!';
+    final dados = Supabase.instance.client.auth.currentUser?.userMetadata;
+    final nome = (dados?['full_name'] ?? dados?['name'])?.toString().trim();
+    if (nome == null || nome.isEmpty) return '$periodo!';
+    return '$periodo, ${nome.split(' ').first}!';
+  }
+
+  void _openTracking() {
+    MainNavigationProvider.of(context)?.navigateToPageDirect?.call(5);
+  }
+
+  // Vitrine de destaques, mais vendidos e novidades.
   List<Widget> _buildSpecialSections() {
-    final List<Widget> slivers = [];
-    final cardWidth = _specialSectionCardWidth(context);
-    final sectionHeight = _specialSectionHeight(context);
+    final destaques = _getProdutosEmDestaque();
+    if (destaques.isEmpty) return const [];
 
-    // Seção de Produtos em Destaque
-    if (_getProdutosEmDestaque().isNotEmpty) {
-      slivers.addAll([
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(
-              '⭐ Produtos em Destaque',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-              textAlign: TextAlign.center,
+    final vistos = destaques.map((p) => p['id']).toSet();
+    // Uma lista só aparece quando traz algo além do que já está no destaque.
+    List<Map<String, dynamic>> extras(List<Map<String, dynamic>> lista) =>
+        lista.any((p) => !vistos.contains(p['id'])) ? lista : const [];
+    final maisVendidos = extras(_maisVendidos);
+    final novidades = extras(_novidades);
+
+    return [
+      const SliverToBoxAdapter(child: TituloSecao('Destaques')),
+      SliverToBoxAdapter(child: _buildDestaques(destaques)),
+      if (maisVendidos.isNotEmpty) ...[
+        const SliverToBoxAdapter(child: TituloSecao('Mais vendidos')),
+        SliverToBoxAdapter(child: _buildFaixa(maisVendidos)),
+      ],
+      if (novidades.isNotEmpty) ...[
+        const SliverToBoxAdapter(child: TituloSecao('Novidades')),
+        SliverToBoxAdapter(child: _buildFaixa(novidades)),
+      ],
+    ];
+  }
+
+  Widget _buildDestaques(List<Map<String, dynamic>> produtos) {
+    final largura = MediaQuery.sizeOf(context).width;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: SizedBox(
+        height: CartaoProduto.alturaDestaque(context),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: produtos.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (_, index) => SizedBox(
+            width: produtos.length == 1
+                ? largura - 32
+                : (largura * .84).clamp(270.0, 400.0),
+            child: _buildProductCard(
+              produtos[index],
+              formato: FormatoCartao.destaque,
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: sectionHeight,
-            child: _getProdutosEmDestaque().length == 1
-                ? Center(
-                    child: SizedBox(
-                      width: cardWidth,
-                      child: _buildProductCard(
-                        _getProdutosEmDestaque()[0],
-                        tipo: 'destaque',
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _getProdutosEmDestaque().length,
-                    itemBuilder: (context, index) {
-                      final produtos = _getProdutosEmDestaque();
-                      if (index >= produtos.length) {
-                        return const SizedBox.shrink();
-                      }
-                      final produto = produtos[index];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          right: index == _getProdutosEmDestaque().length - 1
-                              ? 0
-                              : 8,
-                        ),
-                        child: SizedBox(
-                          width: cardWidth,
-                          child: _buildProductCard(produto, tipo: 'destaque'),
-                        ),
-                      );
-                    },
-                  ),
+      ),
+    );
+  }
+
+  Widget _buildFaixa(List<Map<String, dynamic>> produtos) {
+    const largura = 178.0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: SizedBox(
+        height: CartaoProduto.alturaGrade(context, largura),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: produtos.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (_, index) => SizedBox(
+            width: largura,
+            child: _buildProductCard(produtos[index]),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ]);
-    }
+      ),
+    );
+  }
 
-    // Seção de Mais Vendidos
-    if (_maisVendidos.isNotEmpty) {
-      slivers.addAll([
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: Text(
-              '🔥 Mais Vendidos',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
+  Widget _buildBusca() => TextField(
+    controller: _searchController,
+    focusNode: _searchFocusNode,
+    autocorrect: false,
+    enableSuggestions: false,
+    textInputAction: TextInputAction.search,
+    style: AppTexto.corpo(16),
+    decoration: InputDecoration(
+      hintText: 'Bolo, rocambole, empada...',
+      prefixIcon: const Icon(Icons.search_rounded, color: AppCores.cafe),
+      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+      suffixIcon: ValueListenableBuilder<String>(
+        valueListenable: _searchQueryNotifier,
+        builder: (context, searchQuery, child) => searchQuery.isEmpty
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: 'Limpar busca',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  _searchController.clear();
+                  _searchQueryNotifier.value = '';
+                },
               ),
-              textAlign: TextAlign.center,
+      ),
+      border: _bordaBusca(Colors.transparent),
+      enabledBorder: _bordaBusca(Colors.transparent),
+      focusedBorder: _bordaBusca(AppCores.cafe),
+    ),
+  );
+
+  OutlineInputBorder _bordaBusca(Color cor) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(18),
+    borderSide: BorderSide(color: cor, width: 2),
+  );
+
+  Widget _buildCategorias() {
+    final escala = MediaQuery.textScalerOf(context).scale(100) / 100;
+    return SizedBox(
+      height: 78 + 24 * escala,
+      child: ValueListenableBuilder<String>(
+        valueListenable: _selectedCategoryNotifier,
+        builder: (context, selecionada, _) {
+          final categorias = _categoriasComFavoritos;
+          return ListView.builder(
+            key: const PageStorageKey<String>('categoriesListView'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: categorias.length,
+            itemBuilder: (context, index) {
+              final categoria = categorias[index];
+              final nome = categoria['nome'].toString();
+              final doSistema = nome == 'Todos' || nome == 'Favoritos';
+              return _BotaoCategoria(
+                nome: nome,
+                icone: _buildCategoryIconWidget(categoria['icone'], size: 34),
+                selecionada: selecionada == nome,
+                aoTocar: () => _selectedCategoryNotifier.value = nome,
+                aoSegurar: !doSistema && _isAdmin
+                    ? () => _showCategoryAdminOptions(categoria)
+                    : null,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildOrdenacao() => ValueListenableBuilder<ProductSortOption>(
+    valueListenable: _sortOptionNotifier,
+    builder: (context, ordem, _) => PopupMenuButton<ProductSortOption>(
+      tooltip: 'Mudar a ordem',
+      initialValue: ordem,
+      onSelected: (nova) => _sortOptionNotifier.value = nova,
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          value: ProductSortOption.latest,
+          child: Text('Últimos lançamentos'),
+        ),
+        PopupMenuItem(
+          value: ProductSortOption.alphabetical,
+          child: Text('Ordem alfabética'),
+        ),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppCores.linha),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.swap_vert_rounded, size: 18),
+            const SizedBox(width: 5),
+            Text(
+              ordem == ProductSortOption.latest ? 'Últimos' : 'A a Z',
+              style: AppTexto.corpo(14, peso: FontWeight.w700),
             ),
-          ),
+          ],
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: sectionHeight,
-            child: _maisVendidos.length == 1
-                ? Center(
-                    child: SizedBox(
-                      width: cardWidth,
-                      child: _buildProductCard(
-                        _maisVendidos[0],
-                        tipo: 'vendidos',
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _maisVendidos.length,
-                    itemBuilder: (context, index) {
-                      if (index >= _maisVendidos.length) {
-                        return const SizedBox.shrink();
-                      }
-                      final produto = _maisVendidos[index];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          right: index == _maisVendidos.length - 1 ? 0 : 8,
-                        ),
-                        child: SizedBox(
-                          width: cardWidth,
-                          child: _buildProductCard(produto, tipo: 'vendidos'),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+      ),
+    ),
+  );
+
+  Widget _buildVazio() => Padding(
+    padding: const EdgeInsets.fromLTRB(32, 28, 32, 24),
+    child: Column(
+      children: [
+        Icon(
+          _isOfflineMode
+              ? Icons.wifi_off_rounded
+              : _searchQuery.isNotEmpty
+              ? Icons.search_off_rounded
+              : Icons.bakery_dining_outlined,
+          size: 60,
+          color: _isOfflineMode ? AppCores.goiaba : AppCores.amareloEscuro,
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ]);
-    }
-
-    // Seção Novidades
-    if (_novidades.isNotEmpty) {
-      slivers.addAll([
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: Text(
-              '✨ Novidades',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
+        const SizedBox(height: 14),
+        Text(
+          _isOfflineMode
+              ? 'Sem conexão'
+              : _searchQuery.isNotEmpty
+              ? 'Nenhum produto encontrado'
+              : 'Nenhum produto nesta categoria',
+          style: AppTexto.titulo(22),
+          textAlign: TextAlign.center,
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: sectionHeight,
-            child: _novidades.length == 1
-                ? Center(
-                    child: SizedBox(
-                      width: cardWidth,
-                      child: _buildProductCard(
-                        _novidades[0],
-                        tipo: 'novidades',
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _novidades.length,
-                    itemBuilder: (context, index) {
-                      if (index >= _novidades.length) {
-                        return const SizedBox.shrink();
-                      }
-                      final produto = _novidades[index];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          right: index == _novidades.length - 1 ? 0 : 8,
-                        ),
-                        child: SizedBox(
-                          width: cardWidth,
-                          child: _buildProductCard(produto, tipo: 'novidades'),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+        const SizedBox(height: 6),
+        Text(
+          _isOfflineMode
+              ? 'Verifique sua conexão com a internet'
+              : _searchQuery.isNotEmpty
+              ? 'Tente buscar por outro termo'
+              : 'Produtos serão adicionados em breve!',
+          style: AppTexto.corpo(15, cor: AppCores.apoio),
+          textAlign: TextAlign.center,
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ]);
-    }
+        if (_isOfflineMode) ...[
+          const SizedBox(height: 18),
+          ElevatedButton.icon(
+            onPressed: _loadData,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Tentar novamente'),
+          ),
+        ],
+      ],
+    ),
+  );
 
-    return slivers;
-  }
+  Widget _buildGrade() => SliverLayoutBuilder(
+    builder: (context, limites) {
+      final produtos = _filteredProducts;
+      final colunas = (limites.crossAxisExtent / 230).round().clamp(2, 5);
+      final largura =
+          (limites.crossAxisExtent - 32 - 12 * (colunas - 1)) / colunas;
+      return SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverGrid(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: colunas,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: CartaoProduto.alturaGrade(context, largura),
+          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final produto = produtos[index];
+            return AnimatedProductCard(
+              key: ValueKey('produto-${produto['id']}'),
+              produto: produto,
+              onTap: widget.isGuestMode ? () => _onProductTap(produto) : null,
+              onProductDeleted: _refreshData,
+              isAdmin: _isAdmin,
+            );
+          }, childCount: produtos.length),
+        ),
+      );
+    },
+  );
 
-  double _specialSectionCardWidth(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    return (screenWidth * 0.52).clamp(190.0, 248.0).toDouble();
-  }
-
-  double _specialSectionHeight(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = _specialSectionCardWidth(context);
-    final height = cardWidth * (screenWidth < 380 ? 1.62 : 1.38);
-    return height.clamp(306.0, 326.0).toDouble();
-  }
+  Widget _buildMenu() => AppMenu(
+    key: _menuKey,
+    isGuestMode: widget.isGuestMode,
+    isAdmin: _isAdmin,
+    onAdminReturn: _refreshData,
+  );
 
   @override
   Widget build(BuildContext context) {
     return BaseScreen(
-      title: _isOfflineMode ? 'Início (Offline)' : 'Início',
       showBackButton: false,
+      useSafeArea: false,
       padding: EdgeInsets.zero,
-      actions: [
-        AppMenu(
-          isGuestMode: widget.isGuestMode,
-          isAdmin: _isAdmin,
-          onAdminReturn: _refreshData,
-        ),
-      ],
       floatingActionButton: (!widget.isGuestMode && _isAdmin)
           ? FloatingActionButton(
               onPressed: _showAddOptionsDialog,
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
               child: Image.asset(
                 'assets/icons/menu/add_button.png',
                 width: 24,
@@ -1252,30 +1298,25 @@ class _HomeScreenState extends State<HomeScreen>
           : null,
       floatingActionButtonLocation: const CustomFabLocation(),
       child: _isLoading
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    color: Colors.black,
-                    strokeWidth: 3,
+          ? Column(
+              children: [
+                SizedBox(
+                  height:
+                      MediaQuery.paddingOf(context).top +
+                      BaseScreen.alturaCabecalho,
+                  child: CabecalhoAmarelo(
+                    titulo: 'Carro das Delícias',
+                    acoes: [_buildMenu()],
                   ),
-                  SizedBox(height: 20),
-                  Text(
-                    'Carregando delícias...',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text('🍰', style: TextStyle(fontSize: 32)),
-                ],
-              ),
+                ),
+                const Expanded(
+                  child: KombiCarregando(texto: 'Buscando as delícias...'),
+                ),
+              ],
             )
           : NotificationListener<ScrollNotification>(
               onNotification: (ScrollNotification scrollInfo) {
+                if (scrollInfo.metrics.axis != Axis.vertical) return false;
                 // Marcar que o usuário já rolou a tela (sem setState para evitar rebuild)
                 if (scrollInfo.metrics.pixels > 50 && !_hasScrolledDown) {
                   _hasScrolledDown = true;
@@ -1285,522 +1326,103 @@ class _HomeScreenState extends State<HomeScreen>
                 }
                 return false; // Permitir que outras notificações continuem
               },
-              child: Builder(
-                builder: (context) {
-                  return Stack(
-                    children: [
-                      RefreshIndicator(
-                        onRefresh: _refreshData,
-                        displacement: 80.0,
-                        edgeOffset: 0.0,
-                        strokeWidth: 2.0,
-                        backgroundColor: Colors.white,
-                        color: Colors.black,
-                        child: CustomScrollView(
-                          key: const PageStorageKey<String>('homeScrollView'),
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [
-                            // Barra de pesquisa
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: TextField(
-                                  controller: _searchController,
-                                  focusNode: _searchFocusNode,
-                                  autocorrect: false,
-                                  enableSuggestions: false,
-                                  textInputAction: TextInputAction.search,
-                                  decoration: InputDecoration(
-                                    hintText: 'Buscar produtos...',
-                                    prefixIcon: const Icon(Icons.search),
-                                    suffixIcon: ValueListenableBuilder<String>(
-                                      valueListenable: _searchQueryNotifier,
-                                      builder: (context, searchQuery, child) {
-                                        return searchQuery.isNotEmpty
-                                            ? IconButton(
-                                                icon: const Icon(Icons.clear),
-                                                onPressed: () {
-                                                  _searchController.clear();
-                                                  _searchQueryNotifier.value =
-                                                      '';
-                                                },
-                                              )
-                                            : const SizedBox.shrink();
-                                      },
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // Filtro de categorias - reativo sem rebuild completo
-                            SliverToBoxAdapter(
-                              child: SizedBox(
-                                height: 50,
-                                child: ValueListenableBuilder<String>(
-                                  valueListenable: _selectedCategoryNotifier,
-                                  builder: (context, selectedCategory, child) {
-                                    return ListView.builder(
-                                      addRepaintBoundaries: true,
-                                      key: const PageStorageKey<String>(
-                                        'categoriesListView',
-                                      ),
-                                      scrollDirection: Axis.horizontal,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                      ),
-                                      itemCount: _categoriasComFavoritos.length,
-                                      itemBuilder: (context, index) {
-                                        if (index >=
-                                            _categoriasComFavoritos.length) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        final categoria =
-                                            _categoriasComFavoritos[index];
-                                        final isSelected =
-                                            selectedCategory ==
-                                            categoria['nome'];
-
-                                        // Pular categoria 'Todos' e 'Favoritos' para long press admin
-                                        final isSystemCategory =
-                                            categoria['nome'] == 'Todos' ||
-                                            categoria['nome'] == 'Favoritos';
-
-                                        final filterChip = FilterChip(
-                                          label: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth:
-                                                  120, // Limitar largura máxima
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (categoria['icone'] != null)
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          right: 4,
-                                                        ),
-                                                    child: SizedBox(
-                                                      width: 20,
-                                                      height: 20,
-                                                      child: Center(
-                                                        child:
-                                                            _buildCategoryIconWidget(
-                                                              categoria['icone'],
-                                                              size: 18,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                Flexible(
-                                                  child: Text(
-                                                    categoria['nome'],
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    maxLines: 1,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          selected: isSelected,
-                                          onSelected: (bool selected) {
-                                            // Atualizar categoria sem setState para manter posição do scroll
-                                            _selectedCategoryNotifier.value =
-                                                categoria['nome'];
-                                          },
-                                          backgroundColor: Colors.grey[200],
-                                          selectedColor: Colors.black,
-                                          labelStyle: TextStyle(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : Colors.black,
-                                            fontWeight: isSelected
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        );
-
-                                        // Adicionar long press para admin em categorias do banco
-                                        if (!isSystemCategory && _isAdmin) {
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                              right: 12,
-                                            ),
-                                            child: GestureDetector(
-                                              onLongPress: () =>
-                                                  _showCategoryAdminOptions(
-                                                    categoria,
-                                                  ),
-                                              child: filterChip,
-                                            ),
-                                          );
-                                        }
-
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 12,
-                                          ),
-                                          child: filterChip,
-                                        );
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 16),
-                            ),
-
-                            // Seções de produtos especiais - reativas à categoria e busca
-                            ValueListenableBuilder<String>(
-                              valueListenable: _searchQueryNotifier,
-                              builder: (context, searchQuery, child) {
-                                return ValueListenableBuilder<String>(
-                                  valueListenable: _selectedCategoryNotifier,
-                                  builder: (context, selectedCategory, child) {
-                                    // Não mostrar seções em Favoritos ou durante busca
-                                    if (searchQuery.isNotEmpty ||
-                                        selectedCategory == 'Favoritos') {
-                                      return const SliverToBoxAdapter(
-                                        child: SizedBox.shrink(),
-                                      );
-                                    }
-
-                                    // Retornar seções especiais como MultiSliver
-                                    final slivers = _buildSpecialSections();
-                                    if (slivers.isEmpty) {
-                                      return const SliverToBoxAdapter(
-                                        child: SizedBox.shrink(),
-                                      );
-                                    }
-
-                                    // Usar SliverMainAxisGroup para agrupar múltiplos slivers
-                                    return SliverMainAxisGroup(
-                                      slivers: slivers,
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-
-                            // Título da seção principal - reativo à categoria
-                            SliverToBoxAdapter(
-                              child: ValueListenableBuilder<String>(
-                                valueListenable: _selectedCategoryNotifier,
-                                builder: (context, selectedCategory, child) {
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    child: Wrap(
-                                      alignment: WrapAlignment.center,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 6,
-                                      children: [
-                                        if (_searchQuery.isNotEmpty) ...[
-                                          const Text(
-                                            '🔍 ',
-                                            style: TextStyle(fontSize: 20),
-                                          ),
-                                          const Text(
-                                            'Resultados da busca',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ] else if (selectedCategory ==
-                                            'Todos') ...[
-                                          _buildCategoryIconWidget(
-                                            _getCategoryIcon('Todos'),
-                                            size: 28,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          const Text(
-                                            'Todos os Produtos',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ] else if (selectedCategory ==
-                                            'Favoritos') ...[
-                                          const Text(
-                                            '❤️ ',
-                                            style: TextStyle(fontSize: 20),
-                                          ),
-                                          const Text(
-                                            'Favoritos',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ] else ...[
-                                          _buildCategoryIconWidget(
-                                            _getCategoryIcon(selectedCategory),
-                                            size: 24,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            selectedCategory,
-                                            style: const TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-
-                            SliverToBoxAdapter(
-                              child: ValueListenableBuilder<ProductSortOption>(
-                                valueListenable: _sortOptionNotifier,
-                                builder: (context, sortOption, child) {
-                                  return Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      12,
-                                      16,
-                                      0,
-                                    ),
-                                    child: Wrap(
-                                      alignment: WrapAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        ChoiceChip(
-                                          selected:
-                                              sortOption ==
-                                              ProductSortOption.latest,
-                                          showCheckmark: false,
-                                          label: const Text(
-                                            'Últimos lançamentos',
-                                          ),
-                                          avatar: const Icon(
-                                            Icons.schedule,
-                                            size: 18,
-                                          ),
-                                          onSelected: (_) {
-                                            _sortOptionNotifier.value =
-                                                ProductSortOption.latest;
-                                          },
-                                        ),
-                                        ChoiceChip(
-                                          selected:
-                                              sortOption ==
-                                              ProductSortOption.alphabetical,
-                                          showCheckmark: false,
-                                          label: const Text('Ordem alfabética'),
-                                          avatar: const Icon(
-                                            Icons.sort_by_alpha,
-                                            size: 18,
-                                          ),
-                                          onSelected: (_) {
-                                            _sortOptionNotifier.value =
-                                                ProductSortOption.alphabetical;
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 12),
-                            ),
-
-                            // Lista de produtos filtrados - reativo à busca E categoria
-                            ValueListenableBuilder<String>(
-                              valueListenable: _searchQueryNotifier,
-                              builder: (context, searchQuery, child) {
-                                return ValueListenableBuilder<String>(
-                                  valueListenable: _selectedCategoryNotifier,
-                                  builder: (context, selectedCategory, child) {
-                                    return ValueListenableBuilder<
-                                      ProductSortOption
-                                    >(
-                                      valueListenable: _sortOptionNotifier,
-                                      builder: (context, sortOption, child) {
-                                        return _filteredProducts.isEmpty
-                                            ? SliverToBoxAdapter(
-                                                child: Center(
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 32,
-                                                        ),
-                                                    child: Column(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        const SizedBox(
-                                                          height: 60,
-                                                        ),
-                                                        Icon(
-                                                          _isOfflineMode
-                                                              ? Icons.wifi_off
-                                                              : _searchQuery
-                                                                    .isNotEmpty
-                                                              ? Icons.search_off
-                                                              : Icons
-                                                                    .shopping_cart_outlined,
-                                                          size: 64,
-                                                          color: _isOfflineMode
-                                                              ? Colors.red
-                                                              : Colors.grey,
-                                                        ),
-                                                        const SizedBox(
-                                                          height: 16,
-                                                        ),
-                                                        Text(
-                                                          _isOfflineMode
-                                                              ? 'Sem conexão'
-                                                              : _searchQuery
-                                                                    .isNotEmpty
-                                                              ? 'Nenhum produto encontrado'
-                                                              : 'Nenhum produto nesta categoria',
-                                                          style:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .headlineSmall,
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                        const SizedBox(
-                                                          height: 8,
-                                                        ),
-                                                        Text(
-                                                          _isOfflineMode
-                                                              ? 'Verifique sua conexão com a internet'
-                                                              : _searchQuery
-                                                                    .isNotEmpty
-                                                              ? 'Tente buscar por outro termo'
-                                                              : 'Produtos serão adicionados em breve!',
-                                                          style: TextStyle(
-                                                            color: Colors
-                                                                .grey[600],
-                                                          ),
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                        ),
-                                                        if (_isOfflineMode) ...[
-                                                          const SizedBox(
-                                                            height: 16,
-                                                          ),
-                                                          ElevatedButton.icon(
-                                                            onPressed:
-                                                                _loadData,
-                                                            icon: const Icon(
-                                                              Icons.refresh,
-                                                            ),
-                                                            label: const Text(
-                                                              'Tentar novamente',
-                                                            ),
-                                                            style: ElevatedButton.styleFrom(
-                                                              backgroundColor:
-                                                                  Colors.blue,
-                                                              foregroundColor:
-                                                                  Colors.white,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              )
-                                            : SliverList(
-                                                delegate: SliverChildBuilderDelegate(
-                                                  (context, index) {
-                                                    if (index >=
-                                                        _filteredProducts
-                                                            .length) {
-                                                      return const SizedBox.shrink();
-                                                    }
-
-                                                    final produto =
-                                                        _filteredProducts[index];
-                                                    return RepaintBoundary(
-                                                      child: Padding(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 16,
-                                                              vertical: 6,
-                                                            ),
-                                                        child: AnimatedProductCard(
-                                                          produto: produto,
-                                                          onTap:
-                                                              widget.isGuestMode
-                                                              ? () =>
-                                                                    _onProductTap(
-                                                                      produto,
-                                                                    )
-                                                              : null,
-                                                          onProductDeleted:
-                                                              _refreshData,
-                                                          isAdmin: _isAdmin,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
-                                                  childCount:
-                                                      _filteredProducts.length,
-                                                ),
-                                              );
-                                      },
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-
-                            // Espaço extra no final
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 80),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_showScrollIndicator)
-                        Positioned(
-                          bottom: _scrollIndicatorBottomOffset(context),
-                          left: 0,
-                          right: 0,
-                          child: ScrollDownIndicator(
-                            animation: _scrollIndicatorController,
+              child: Stack(
+                children: [
+                  RefreshIndicator(
+                    onRefresh: _refreshData,
+                    displacement: 60,
+                    edgeOffset: MediaQuery.paddingOf(context).top + 120,
+                    backgroundColor: AppCores.cafe,
+                    color: AppCores.amarelo,
+                    child: CustomScrollView(
+                      key: const PageStorageKey<String>('homeScrollView'),
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: CabecalhoInicio(
+                            topo: MediaQuery.paddingOf(context).top,
+                            escala:
+                                MediaQuery.textScalerOf(context).scale(100) /
+                                100,
+                            saudacao: _saudacao,
+                            menu: _buildMenu(),
+                            busca: _buildBusca(),
+                            aoRastrear: _openTracking,
                           ),
                         ),
-                    ],
-                  );
-                },
+                        const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                        SliverToBoxAdapter(child: _buildCategorias()),
+                        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                        ListenableBuilder(
+                          listenable: Listenable.merge([
+                            _searchQueryNotifier,
+                            _selectedCategoryNotifier,
+                          ]),
+                          builder: (context, _) {
+                            // Não mostrar seções em Favoritos ou durante busca
+                            final esconde =
+                                _searchQuery.isNotEmpty ||
+                                _selectedCategory == 'Favoritos';
+                            return SliverMainAxisGroup(
+                              slivers: esconde
+                                  ? const []
+                                  : _buildSpecialSections(),
+                            );
+                          },
+                        ),
+                        ListenableBuilder(
+                          listenable: Listenable.merge([
+                            _searchQueryNotifier,
+                            _selectedCategoryNotifier,
+                          ]),
+                          builder: (context, _) => SliverToBoxAdapter(
+                            child: TituloSecao(
+                              _searchQuery.isNotEmpty
+                                  ? 'Resultados da busca'
+                                  : _selectedCategory == 'Todos'
+                                  ? 'Cardápio completo'
+                                  : _selectedCategory,
+                              direita: _buildOrdenacao(),
+                            ),
+                          ),
+                        ),
+                        ListenableBuilder(
+                          listenable: Listenable.merge([
+                            _searchQueryNotifier,
+                            _selectedCategoryNotifier,
+                            _sortOptionNotifier,
+                          ]),
+                          builder: (context, _) => _filteredProducts.isEmpty
+                              ? SliverToBoxAdapter(child: _buildVazio())
+                              : _buildGrade(),
+                        ),
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            height:
+                                96 +
+                                scrollIndicatorBottomOffset(
+                                  context,
+                                  baseOffset: 0,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_showScrollIndicator)
+                    Positioned(
+                      bottom: _scrollIndicatorBottomOffset(context),
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: ScrollDownIndicator(
+                          animation: _scrollIndicatorController,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
     );
@@ -1818,7 +1440,7 @@ class _HomeScreenState extends State<HomeScreen>
           content: const Text('Faça login para interagir com produtos'),
           action: SnackBarAction(
             label: 'Login',
-            textColor: Colors.green,
+            textColor: Paleta.folha,
             onPressed: () {
               Navigator.pushNamedAndRemoveUntil(
                 context,
@@ -1849,7 +1471,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao abrir detalhes do produto: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
             ),
           );
         }
@@ -1874,7 +1496,7 @@ class _HomeScreenState extends State<HomeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Paleta.po[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1888,7 +1510,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Colors.blue),
+                leading: const Icon(Icons.edit, color: Paleta.anil),
                 title: const Text('Editar Produto'),
                 onTap: () {
                   Navigator.pop(context, 'edit');
@@ -1900,7 +1522,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Colors.red,
+                  color: Paleta.goiaba,
                 ),
                 title: const Text('Excluir Produto'),
                 onTap: () {
@@ -1988,7 +1610,7 @@ class _HomeScreenState extends State<HomeScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -1998,7 +1620,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -2025,7 +1647,7 @@ class _HomeScreenState extends State<HomeScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Colors.green,
+            backgroundColor: Paleta.folha,
           ),
         );
 
@@ -2040,7 +1662,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir produto: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
             ),
           );
         }
@@ -2055,11 +1677,11 @@ class _HomeScreenState extends State<HomeScreen>
         return AlertDialog(
           title: const Text(
             'O que deseja adicionar?',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(fontWeight: FontWeight.bold, color: Paleta.cafe),
           ),
           content: const Text(
             'Selecione uma opção para adicionar ao aplicativo:',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Paleta.po),
           ),
           actions: [
             TextButton(
@@ -2076,12 +1698,12 @@ class _HomeScreenState extends State<HomeScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.fastfood, color: Colors.orange[600]),
+                  Icon(Icons.fastfood, color: Paleta.caramelo[600]),
                   const SizedBox(width: 8),
                   const Text(
                     'Produto',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: Paleta.cafe,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2112,7 +1734,7 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Text(
                       'Categoria',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: Paleta.cafe,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -2141,499 +1763,105 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> produto, {String? tipo}) {
-    final imagens = ProductVariantUtils.productImages(produto);
-    final hasImage = imagens.isNotEmpty;
-    final isAvailable = _isProductAvailable(produto);
-    final flavorCount = ProductVariantUtils.extractFlavors(
-      produto['sabores'],
-    ).length;
-
-    // Definir ícone baseado no tipo
-    String badgeIcon = '';
-
-    if (tipo == 'destaque') {
-      badgeIcon = '⭐';
-    } else if (tipo == 'vendidos') {
-      badgeIcon = '🔥';
-    } else if (tipo == 'novidades') {
-      badgeIcon = '✨';
-    }
-
-    return GestureDetector(
-      onTap: () {
-        _onProductTap(produto);
-      },
-      onLongPress: (!widget.isGuestMode && _isAdmin)
-          ? () => _showAdminOptions(produto)
-          : null,
-      child: ColorFiltered(
-        colorFilter: isAvailable
-            ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-            : const ColorFilter.matrix(_grayscaleMatrix),
-        child: Opacity(
-          opacity: isAvailable ? 1 : 0.82,
-          child: Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+  Future<void> _toggleFavorite(Map<String, dynamic> produto) async {
+    final productId = produto['id'].toString();
+    final wasFavorite = _favoritesService.isFavorite(productId);
+    FavoriteHeartAnimation.showWithOverlay(
+      Overlay.of(context, rootOverlay: true),
+      isFavoriting: !wasFavorite,
+    );
+    unawaited(
+      _audioPlayer
+          .play(
+            AssetSource(
+              wasFavorite
+                  ? 'sounds/favorite_off.wav'
+                  : 'sounds/favorite_on.wav',
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isCompactCard = constraints.maxWidth < 190;
-                final baseImageHeight = isCompactCard ? 124.0 : 138.0;
-                final contentPadding = isCompactCard ? 7.0 : 8.0;
-                final titleFontSize = isCompactCard ? 12.5 : 13.0;
-                final descriptionFontSize = isCompactCard ? 9.5 : 10.0;
-                final buttonHeight = isCompactCard ? 32.0 : 34.0;
-                final iconSize = isCompactCard ? 13.0 : 14.0;
-                final buttonTextSize = isCompactCard ? 10.0 : 11.0;
-                final textBlockHeight = isCompactCard ? 52.0 : 56.0;
-                final contentToPriceSpacing = isCompactCard ? 4.0 : 6.0;
-                final priceToButtonsSpacing = isCompactCard ? 6.0 : 8.0;
-                final priceBlockHeight = isCompactCard ? 52.0 : 56.0;
-                final contentMinHeight =
-                    (contentPadding * 2) +
-                    textBlockHeight +
-                    contentToPriceSpacing +
-                    priceBlockHeight +
-                    priceToButtonsSpacing +
-                    buttonHeight;
-                final availableImageHeight = constraints.maxHeight.isFinite
-                    ? constraints.maxHeight - contentMinHeight
-                    : baseImageHeight;
-                final imageHeight = availableImageHeight
-                    .clamp(isCompactCard ? 112.0 : 122.0, baseImageHeight)
-                    .toDouble();
+            mode: PlayerMode.lowLatency,
+          )
+          .catchError((_) {}),
+    );
+    await _favoritesService.toggleFavorite(productId);
+    if (!mounted) return;
+    setState(() {});
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Imagem com badge
-                    Stack(
-                      children: [
-                        ProductPhotoTap(
-                          images: imagens,
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(16),
-                            ),
-                            child: hasImage
-                                ? Image.network(
-                                    imagens.first,
-                                    height: imageHeight,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 520,
-                                    cacheHeight: 360,
-                                    filterQuality: FilterQuality.medium,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Container(
-                                        height: imageHeight,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Colors.orange[100]!,
-                                              Colors.pink[100]!,
-                                            ],
-                                          ),
-                                        ),
-                                        child: Center(
-                                          child: CategoryIconWidget(
-                                            icone: produto['categoria_icone'],
-                                            size: 50,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  )
-                                : Container(
-                                    height: imageHeight,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Colors.orange[100]!,
-                                          Colors.pink[100]!,
-                                        ],
-                                      ),
-                                    ),
-                                    child: Center(
-                                      child: CategoryIconWidget(
-                                        icone: produto['categoria_icone'],
-                                        size: 50,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        // Botão favorito
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: GestureDetector(
-                            onTap: () async {
-                              final productId = produto['id'].toString();
-                              final wasFavorite = _favoritesService.isFavorite(
-                                productId,
-                              );
-                              FavoriteHeartAnimation.showWithOverlay(
-                                Overlay.of(this.context, rootOverlay: true),
-                                isFavoriting: !wasFavorite,
-                              );
-                              unawaited(
-                                _audioPlayer
-                                    .play(
-                                      AssetSource(
-                                        wasFavorite
-                                            ? 'sounds/favorite_off.wav'
-                                            : 'sounds/favorite_on.wav',
-                                      ),
-                                      mode: PlayerMode.lowLatency,
-                                    )
-                                    .catchError((_) {}),
-                              );
-                              await _favoritesService.toggleFavorite(productId);
-                              if (!mounted) return;
-                              setState(() {});
-
-                              if (mounted) {
-                                AppSnackBar.showBottom(
-                                  this.context,
-                                  duration: const Duration(seconds: 1),
-                                  backgroundColor: wasFavorite
-                                      ? Colors.grey.shade700
-                                      : Colors.pink,
-                                  avoidAdminFab:
-                                      !widget.isGuestMode && _isAdmin,
-                                  content: Row(
-                                    children: [
-                                      Icon(
-                                        wasFavorite
-                                            ? Icons.heart_broken
-                                            : Icons.favorite,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          wasFavorite
-                                              ? 'Removido dos favoritos'
-                                              : 'Adicionado aos favoritos',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.2),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                _favoritesService.isFavorite(
-                                      produto['id'].toString(),
-                                    )
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color:
-                                    _favoritesService.isFavorite(
-                                      produto['id'].toString(),
-                                    )
-                                    ? Colors.pink
-                                    : Colors.grey,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Badge indicador
-                        if (tipo != null)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Text(
-                              badgeIcon,
-                              style: const TextStyle(fontSize: 20),
-                            ),
-                          ),
-                      ],
-                    ),
-                    // Info
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.all(contentPadding),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              height: textBlockHeight,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Nome
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: Text.rich(
-                                          TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: produto['nome'] ?? '',
-                                              ),
-                                              if (flavorCount > 1)
-                                                flavorCountBadgeSpan(
-                                                  flavorCount,
-                                                  fontSize: isCompactCard
-                                                      ? 9
-                                                      : 10,
-                                                  iconSize: isCompactCard
-                                                      ? 10
-                                                      : 11,
-                                                ),
-                                            ],
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: titleFontSize,
-                                            fontWeight: FontWeight.bold,
-                                            decoration: isAvailable
-                                                ? TextDecoration.none
-                                                : TextDecoration.lineThrough,
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      if (_hasCategoryInfo(produto)) ...[
-                                        const SizedBox(width: 6),
-                                        _buildProductCategoryChip(
-                                          produto,
-                                          compact: isCompactCard,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  // Descrição
-                                  if (produto['descricao'] != null &&
-                                      produto['descricao']
-                                          .toString()
-                                          .isNotEmpty) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      produto['descricao'],
-                                      style: TextStyle(
-                                        fontSize: descriptionFontSize,
-                                        color: Colors.grey[600],
-                                        height: 1.15,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: contentToPriceSpacing),
-                            _buildProductPrice(produto, compact: isCompactCard),
-                            SizedBox(height: priceToButtonsSpacing),
-                            const Spacer(),
-                            // Botões
-                            Row(
-                              children: [
-                                // Botão Comprar (esquerda)
-                                Expanded(
-                                  flex: 3,
-                                  child: SizedBox(
-                                    height: buttonHeight,
-                                    child: ElevatedButton(
-                                      onPressed: () async {
-                                        if (!isAvailable) {
-                                          _showUnavailableProductMessage();
-                                          return;
-                                        }
-
-                                        await ProductActionHelper.buyNow(
-                                          context: context,
-                                          cartService: _cartService,
-                                          produto: produto,
-                                        );
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.orange,
-                                        foregroundColor: Colors.white,
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: isCompactCard ? 4 : 6,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.shopping_bag,
-                                              size: iconSize,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              'Comprar',
-                                              style: TextStyle(
-                                                fontSize: buttonTextSize,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                // Botão Adicionar ao Carrinho (direita)
-                                Expanded(
-                                  flex: 2,
-                                  child: SizedBox(
-                                    height: buttonHeight,
-                                    child: OutlinedButton(
-                                      onPressed: () async {
-                                        if (!isAvailable) {
-                                          _showUnavailableProductMessage();
-                                          return;
-                                        }
-
-                                        try {
-                                          await ProductActionHelper.addToCart(
-                                            context: context,
-                                            cartService: _cartService,
-                                            produto: produto,
-                                            onViewCart: _openCartPage,
-                                            avoidAdminFab:
-                                                !widget.isGuestMode && _isAdmin,
-                                          );
-                                        } catch (e) {
-                                          if (mounted) {
-                                            ScaffoldMessenger.of(
-                                              this.context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text('Erro: $e'),
-                                                backgroundColor: Colors.red,
-                                                behavior:
-                                                    SnackBarBehavior.floating,
-                                              ),
-                                            );
-                                          }
-                                        }
-                                      },
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: Colors.orange,
-                                        side: const BorderSide(
-                                          color: Colors.orange,
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: isCompactCard ? 2 : 4,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        Icons.add_shopping_cart,
-                                        size: isCompactCard ? 15 : 16,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
+    AppSnackBar.showBottom(
+      context,
+      duration: const Duration(seconds: 1),
+      backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
+      avoidAdminFab: !widget.isGuestMode && _isAdmin,
+      content: Row(
+        children: [
+          Icon(
+            wasFavorite ? Icons.heart_broken : Icons.favorite,
+            color: Colors.white,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              wasFavorite
+                  ? 'Removido dos favoritos'
+                  : 'Adicionado aos favoritos',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  bool _hasCategoryInfo(Map<String, dynamic> produto) {
-    return (produto['categoria_nome']?.toString().trim().isNotEmpty == true) ||
-        (produto['categoria_icone']?.toString().trim().isNotEmpty == true);
+  Future<void> _buyNow(Map<String, dynamic> produto) async {
+    if (!_isProductAvailable(produto)) {
+      _showUnavailableProductMessage();
+      return;
+    }
+    await ProductActionHelper.buyNow(
+      context: context,
+      cartService: _cartService,
+      produto: produto,
+    );
   }
 
-  Widget _buildProductCategoryChip(
-    Map<String, dynamic> produto, {
-    required bool compact,
-  }) {
-    final categoryName = produto['categoria_nome']?.toString() ?? '';
+  Future<void> _addToCart(Map<String, dynamic> produto) async {
+    if (!_isProductAvailable(produto)) {
+      _showUnavailableProductMessage();
+      return;
+    }
+    try {
+      await ProductActionHelper.addToCart(
+        context: context,
+        cartService: _cartService,
+        produto: produto,
+        onViewCart: _openCartPage,
+        avoidAdminFab: !widget.isGuestMode && _isAdmin,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro: $e'), backgroundColor: Paleta.goiaba),
+        );
+      }
+    }
+  }
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: compact ? 62 : 74),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 6, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: compact ? 12 : 13,
-              height: compact ? 12 : 13,
-              child: CategoryIconWidget(
-                icone: produto['categoria_icone'] ?? '🍰',
-                categoryName: categoryName,
-                size: compact ? 12 : 13,
-              ),
-            ),
-            if (categoryName.isNotEmpty) ...[
-              const SizedBox(width: 3),
-              Flexible(
-                child: Text(
-                  categoryName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: compact ? 8.5 : 9,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+  Widget _buildProductCard(
+    Map<String, dynamic> produto, {
+    FormatoCartao formato = FormatoCartao.grade,
+  }) {
+    return CartaoProduto(
+      produto: produto,
+      formato: formato,
+      aoAbrir: () => _onProductTap(produto),
+      aoSegurar: (!widget.isGuestMode && _isAdmin)
+          ? () => _showAdminOptions(produto)
+          : null,
+      aoComprar: () => _buyNow(produto),
+      aoCarrinho: () => _addToCart(produto),
+      favorito: _favoritesService.isFavorite(produto['id'].toString()),
+      aoFavoritar: () => _toggleFavorite(produto),
     );
   }
 
@@ -2655,7 +1883,7 @@ class _HomeScreenState extends State<HomeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Paleta.po[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -2695,7 +1923,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Colors.blue),
+                leading: const Icon(Icons.edit, color: Paleta.anil),
                 title: const Text('Editar Categoria'),
                 onTap: () {
                   Navigator.pop(context);
@@ -2708,7 +1936,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 title: const Text('Excluir Categoria'),
                 onTap: () {
@@ -2744,11 +1972,11 @@ class _HomeScreenState extends State<HomeScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Colors.purple, Colors.deepPurple],
+                colors: [Paleta.uva, Paleta.uva],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
@@ -2784,23 +2012,23 @@ class _HomeScreenState extends State<HomeScreen>
                   // Campo Nome - Obrigatório
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.purple[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.purple[200]!),
+                      color: Paleta.uva[50],
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Paleta.uva[200]!),
                     ),
                     child: TextField(
                       controller: nomeController,
                       decoration: const InputDecoration(
                         labelText: 'Nome da Categoria',
                         labelStyle: TextStyle(
-                          color: Colors.purple,
+                          color: Paleta.uva,
                           fontWeight: FontWeight.w600,
                         ),
-                        prefixIcon: Icon(Icons.category, color: Colors.purple),
+                        prefixIcon: Icon(Icons.category, color: Paleta.uva),
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.all(16),
                         helperText: 'Obrigatório',
-                        helperStyle: TextStyle(color: Colors.purple),
+                        helperStyle: TextStyle(color: Paleta.uva),
                       ),
                     ),
                   ),
@@ -2808,9 +2036,9 @@ class _HomeScreenState extends State<HomeScreen>
                   // Campo Ícone - Opcional
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey[300]!),
+                      color: Paleta.po[50],
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Paleta.po[300]!),
                     ),
                     child: TextField(
                       controller: iconeController,
@@ -2818,11 +2046,11 @@ class _HomeScreenState extends State<HomeScreen>
                         // Atualizar preview quando o valor mudar
                         setDialogState(() {});
                       },
-                      style: const TextStyle(color: Colors.black87),
+                      style: const TextStyle(color: AppCores.cafe),
                       decoration: InputDecoration(
                         labelText: 'Ícone (Emoji ou asset)',
                         labelStyle: const TextStyle(
-                          color: Colors.black87,
+                          color: AppCores.cafe,
                           fontWeight: FontWeight.w500,
                         ),
                         prefixIcon: Padding(
@@ -2847,7 +2075,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     iconeOriginal.startsWith('asset:'))
                             ? 'Ícone padrão do asset (coloque um emoji para substituir)'
                             : 'Emoji ou caminho do asset',
-                        helperStyle: const TextStyle(color: Colors.black54),
+                        helperStyle: const TextStyle(color: AppCores.apoio),
                       ),
                     ),
                   ),
@@ -2856,18 +2084,18 @@ class _HomeScreenState extends State<HomeScreen>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.blue[50],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.blue[200]!),
+                      color: Paleta.anil[50],
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Paleta.anil[200]!),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.preview, color: Colors.blue, size: 20),
+                        const Icon(Icons.preview, color: Paleta.anil, size: 20),
                         const SizedBox(width: 8),
                         const Text(
                           'Preview:',
                           style: TextStyle(
-                            color: Colors.blue,
+                            color: Paleta.anil,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -2876,8 +2104,8 @@ class _HomeScreenState extends State<HomeScreen>
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.blue[100]!),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: Paleta.anil[100]!),
                           ),
                           child: CategoryIconWidget(
                             icone: iconeController.text.isEmpty
@@ -2895,27 +2123,23 @@ class _HomeScreenState extends State<HomeScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.purple[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.purple[200]!),
+                      color: Paleta.uva[50],
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Paleta.uva[200]!),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(
-                              Icons.settings,
-                              color: Colors.purple,
-                              size: 20,
-                            ),
+                            Icon(Icons.settings, color: Paleta.uva, size: 20),
                             SizedBox(width: 8),
                             Text(
                               'Configurações',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.purple,
+                                color: Paleta.uva,
                               ),
                             ),
                           ],
@@ -2933,7 +2157,7 @@ class _HomeScreenState extends State<HomeScreen>
                             const Spacer(),
                             Switch(
                               value: isAtivo,
-                              activeThumbColor: Colors.purple,
+                              activeThumbColor: Paleta.uva,
                               onChanged: (value) {
                                 setDialogState(() {
                                   isAtivo = value;
@@ -2970,7 +2194,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(width: 4),
                         const Text(
                           'Cancelar',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(color: Paleta.po),
                         ),
                       ],
                     ),
@@ -2984,7 +2208,7 @@ class _HomeScreenState extends State<HomeScreen>
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('O nome da categoria é obrigatório'),
-                            backgroundColor: Colors.red,
+                            backgroundColor: Paleta.goiaba,
                           ),
                         );
                         return;
@@ -3071,7 +2295,7 @@ class _HomeScreenState extends State<HomeScreen>
                               content: Text(
                                 'Categoria atualizada com sucesso!',
                               ),
-                              backgroundColor: Colors.green,
+                              backgroundColor: Paleta.folha,
                             ),
                           );
                           _refreshData();
@@ -3081,18 +2305,18 @@ class _HomeScreenState extends State<HomeScreen>
                           messenger.showSnackBar(
                             SnackBar(
                               content: Text('Erro ao atualizar categoria: $e'),
-                              backgroundColor: Colors.red,
+                              backgroundColor: Paleta.goiaba,
                             ),
                           );
                         }
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple,
+                      backgroundColor: Paleta.uva,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(15),
                       ),
                     ),
                     child: const Text('Salvar Alterações'),
@@ -3136,7 +2360,7 @@ class _HomeScreenState extends State<HomeScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -3146,7 +2370,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Colors.black,
+                  color: Paleta.cafe,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -3226,7 +2450,7 @@ class _HomeScreenState extends State<HomeScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Categoria excluída com sucesso!'),
-            backgroundColor: Colors.green,
+            backgroundColor: Paleta.folha,
           ),
         );
         // Resetar categoria selecionada se era a que foi excluída
@@ -3244,7 +2468,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir categoria: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               duration: const Duration(seconds: 5),
             ),
           );
@@ -3252,174 +2476,72 @@ class _HomeScreenState extends State<HomeScreen>
       }
     }
   }
+}
 
-  Widget _buildProductPrice(
-    Map<String, dynamic> produto, {
-    bool compact = false,
-  }) {
-    final priceInfo = _getProductDisplayPriceInfo(produto);
-    final currentPrice = priceInfo['currentPrice'] as double?;
-    final previousPrice = priceInfo['previousPrice'] as double?;
-    final hasDiscount = priceInfo['hasDiscount'] as bool;
-    final hasMultiplePrices = priceInfo['hasMultiplePrices'] as bool;
-    final discountPercentage = priceInfo['discountPercentage'] as int?;
-    final oldPriceStyle = TextStyle(
-      fontSize: compact ? 11 : 12,
-      color: Colors.grey[600],
-      decoration: TextDecoration.lineThrough,
-      height: 1.1,
-    );
-    final labelStyle = TextStyle(
-      fontSize: compact ? 9 : 10,
-      color: Colors.grey,
-      height: 1.1,
-    );
-    final currentPriceStyle = TextStyle(
-      fontSize: compact ? 15 : 16,
-      fontWeight: FontWeight.bold,
-      color: hasDiscount ? Colors.orange : Colors.green,
-      height: 1.1,
-    );
-    final priceBlockHeight = compact ? 52.0 : 56.0;
+class _BotaoCategoria extends StatelessWidget {
+  const _BotaoCategoria({
+    required this.nome,
+    required this.icone,
+    required this.selecionada,
+    required this.aoTocar,
+    this.aoSegurar,
+  });
 
-    if (currentPrice == null) {
-      return SizedBox(
-        height: priceBlockHeight,
-        child: const Align(
-          alignment: Alignment.topLeft,
-          child: Text(
-            'Sem preço',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-        ),
-      );
-    }
+  final String nome;
+  final Widget icone;
+  final bool selecionada;
+  final VoidCallback aoTocar;
+  final VoidCallback? aoSegurar;
 
-    return SizedBox(
-      height: priceBlockHeight,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          hasDiscount && previousPrice != null
-              ? Text(
-                  CurrencyFormatter.format(previousPrice),
-                  style: oldPriceStyle,
-                )
-              : Text(
-                  ' ',
-                  style: oldPriceStyle.copyWith(color: Colors.transparent),
-                ),
-          const SizedBox(height: 2),
-          Text(hasMultiplePrices ? 'A partir de' : 'Preço', style: labelStyle),
-          const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  CurrencyFormatter.format(currentPrice),
-                  style: currentPriceStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selecionada,
+    label: nome,
+    excludeSemantics: true,
+    onTap: aoTocar,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        aoTocar();
+      },
+      onLongPress: aoSegurar,
+      child: SizedBox(
+        width: 84,
+        child: Column(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              width: 66,
+              height: 66,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selecionada ? AppCores.amarelo : Colors.white,
+                borderRadius: BorderRadius.circular(selecionada ? 33 : 22),
+                border: Border.all(
+                  color: selecionada ? AppCores.cafe : AppCores.linha,
+                  width: selecionada ? 2 : 1,
                 ),
               ),
-              if (discountPercentage != null) ...[
-                SizedBox(width: compact ? 6 : 8),
-                _buildDiscountChip(discountPercentage, compact: compact),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Map<String, dynamic> _getProductDisplayPriceInfo(
-    Map<String, dynamic> produto,
-  ) {
-    final tamanhos = ProductVariantUtils.extractSizes(produto['tamanhos']);
-    final precoAnterior = ProductVariantUtils.toDouble(
-      produto['preco_anterior'],
-    );
-    final precoAtual = ProductVariantUtils.toDouble(produto['preco']);
-
-    if (tamanhos.isNotEmpty) {
-      final precos = <double>{};
-      for (final tamanho in tamanhos) {
-        final precoTamanho =
-            ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0;
-        if (precoTamanho > 0) {
-          precos.add(precoTamanho);
-        }
-      }
-
-      if (precos.isEmpty) {
-        return {
-          'currentPrice': null,
-          'previousPrice': null,
-          'hasDiscount': false,
-          'hasMultiplePrices': false,
-          'discountPercentage': null,
-        };
-      }
-
-      final menorPreco = precos.reduce((a, b) => a < b ? a : b);
-      final hasDiscount = precoAnterior != null && precoAnterior > menorPreco;
-
-      return {
-        'currentPrice': menorPreco,
-        'previousPrice': hasDiscount ? precoAnterior : null,
-        'hasDiscount': hasDiscount,
-        'hasMultiplePrices': tamanhos.length > 1 || precos.length > 1,
-        'discountPercentage': hasDiscount
-            ? (((precoAnterior - menorPreco) / precoAnterior) * 100).round()
-            : null,
-      };
-    }
-
-    final hasDiscount =
-        precoAnterior != null &&
-        precoAtual != null &&
-        precoAnterior > precoAtual;
-
-    return {
-      'currentPrice': precoAtual,
-      'previousPrice': hasDiscount ? precoAnterior : null,
-      'hasDiscount': hasDiscount,
-      'hasMultiplePrices': false,
-      'discountPercentage': hasDiscount
-          ? (((precoAnterior - precoAtual) / precoAnterior) * 100).round()
-          : null,
-    };
-  }
-
-  Widget _buildDiscountChip(int discountPercentage, {bool compact = false}) {
-    return Container(
-      alignment: Alignment.center,
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 10,
-        vertical: compact ? 3 : 4,
-      ),
-      constraints: BoxConstraints(minWidth: compact ? 54 : 60),
-      decoration: BoxDecoration(
-        color: Colors.orange,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.25),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Text(
-        '$discountPercentage% OFF',
-        style: TextStyle(
-          fontSize: compact ? 9 : 10,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
+              child: icone,
+            ),
+            const SizedBox(height: 7),
+            Text(
+              nome,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppTexto.corpo(
+                13,
+                peso: selecionada ? FontWeight.w800 : FontWeight.w600,
+                altura: 1.2,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

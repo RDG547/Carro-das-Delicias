@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class ProductFormDialogHeader extends StatelessWidget {
   const ProductFormDialogHeader({
     super.key,
     required this.title,
     required this.icon,
-    this.color = Colors.green,
+    this.color = Paleta.folha,
   });
   final String title;
   final IconData icon;
@@ -21,7 +22,7 @@ class ProductFormDialogHeader extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
       children: [
@@ -50,7 +51,7 @@ class ProductFormDialogActions extends StatelessWidget {
     required this.onSubmit,
     required this.submitLabel,
     required this.submitIcon,
-    this.color = Colors.green,
+    this.color = Paleta.folha,
   });
   final VoidCallback onSubmit;
   final String submitLabel;
@@ -73,11 +74,11 @@ class ProductFormDialogActions extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               style: TextButton.styleFrom(
-                foregroundColor: Colors.grey,
+                foregroundColor: Paleta.po,
                 padding: padding,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
               child: Row(
@@ -111,7 +112,7 @@ class ProductFormDialogActions extends StatelessWidget {
                 padding: padding,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
               child: Row(

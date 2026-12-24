@@ -4,9 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/cart_service.dart';
 import '../utils/constants.dart';
 import '../widgets/app_menu.dart';
+import '../widgets/aviso_vazio.dart';
+import '../widgets/base_screen.dart';
 import '../widgets/cart_item_card.dart';
 import '../widgets/main_navigation_provider.dart';
 import 'checkout_screen.dart';
+import '../theme/app_theme.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -136,79 +139,24 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppCores.fundo,
       resizeToAvoidBottomInset: false,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          decoration: const BoxDecoration(color: Colors.black),
-          child: SafeArea(
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Stack(
-                children: [
-                  // Botão voltar para Home
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () {
-                        debugPrint(
-                          '🔙 Botão voltar pressionado - Voltando para Home',
-                        );
-                        // Navega de volta para Home usando MainNavigationProvider
-                        final provider = MainNavigationProvider.of(context);
-                        if (provider?.navigateToPage != null) {
-                          provider!.navigateToPage!(0); // Índice 0 = Início
-                        }
-                      },
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ),
-                  // Título centralizado
-                  Center(
-                    child: Text(
-                      'Meu Carrinho',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  // Actions à direita
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_cartService.items.isNotEmpty)
-                          IconButton(
-                            icon: Image.asset(
-                              'assets/icons/menu/delete_button.png',
-                              width: 24,
-                              height: 24,
-                              color: Colors.white,
-                            ),
-                            onPressed: _showClearCartDialog,
-                            tooltip: 'Limpar carrinho',
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                          ),
-                        AppMenu(isGuestMode: false, isAdmin: _isAdmin),
-                      ],
-                    ),
-                  ),
-                ],
+        preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
+        child: CabecalhoAmarelo(
+          titulo: 'Meu carrinho',
+          // Navega de volta para Home usando MainNavigationProvider
+          aoVoltar: () =>
+              MainNavigationProvider.of(context)?.navigateToPage?.call(0),
+          acoes: [
+            if (_cartService.items.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: _showClearCartDialog,
+                tooltip: 'Limpar carrinho',
               ),
-            ),
-          ),
+            AppMenu(isGuestMode: false, isAdmin: _isAdmin),
+          ],
         ),
       ),
       body: _cartService.isEmpty
@@ -230,106 +178,34 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildEmptyCart() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.shopping_cart_outlined,
-            size: 120,
-            color: Colors.grey[400],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Seu carrinho está vazio',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[600],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Adicione alguns deliciosos produtos\npara começar seu pedido!',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey[500],
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 32),
-          ElevatedButton.icon(
-            onPressed: () {
-              final provider = MainNavigationProvider.of(context);
-              if (provider?.navigateToPage != null) {
-                provider!.navigateToPage!(0); // Navega para tela de início
-              }
-            },
-            icon: const Icon(Icons.restaurant_menu),
-            label: const Text('Ver Produtos'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(25),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AvisoVazio(
+      titulo: 'Seu carrinho está vazio',
+      texto: 'Adicione alguns deliciosos produtos\npara começar seu pedido!',
+      botao: 'Ver produtos',
+      icone: Icons.restaurant_menu_rounded,
+      aoTocar: () => MainNavigationProvider.of(
+        context,
+      )?.navigateToPage?.call(0), // Navega para tela de início
     );
   }
 
   Widget _buildCartContent() {
-    return Column(
-      children: [
-        // Header com resumo
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.orange[50],
-            border: Border(bottom: BorderSide(color: Colors.orange[200]!)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.shopping_cart, color: Colors.orange[700]),
-              const SizedBox(width: 12),
-              Text(
-                '${_cartService.totalItems} itens no carrinho',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.orange[700],
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Lista de itens
-        Expanded(
-          child: ListView.builder(
-            addRepaintBoundaries: true,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 16,
-              bottom: _keyboardVisible
-                  ? 0
-                  : 152 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
-            itemCount: _cartService.items.length,
-            itemBuilder: (context, index) {
-              final item = _cartService.items[index];
-              return _buildCartItem(item, index);
-            },
-          ),
-        ),
-      ],
+    return ListView.builder(
+      addRepaintBoundaries: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 14,
+        bottom: _keyboardVisible
+            ? MediaQuery.viewInsetsOf(context).bottom + 16
+            : 176 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      itemCount: _cartService.items.length,
+      itemBuilder: (context, index) {
+        final item = _cartService.items[index];
+        return _buildCartItem(item, index);
+      },
     );
   }
 
@@ -344,76 +220,64 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
   Widget _buildCheckoutButton() {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
-      decoration: BoxDecoration(
+      padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + bottomInset),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-            spreadRadius: 0,
-          ),
-        ],
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: AppCores.sombra,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Resumo do pedido
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                'Total do Pedido:',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Total do pedido',
+                    style: AppTexto.corpo(15, peso: FontWeight.w700),
+                  ),
+                  Text(
+                    _cartItemCountLabel,
+                    style: AppTexto.corpo(14, cor: AppCores.apoio),
+                  ),
+                ],
               ),
-              Flexible(
-                child: Text(
-                  '${CurrencyFormatter.format(_cartService.total)} / $_cartItemCountLabel',
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
+              const SizedBox(width: 12),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    CurrencyFormatter.format(_cartService.total),
+                    style: AppTexto.titulo(31),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           // Botão de finalizar pedido
           SizedBox(
             width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
+            height: 58,
+            child: ElevatedButton.icon(
               onPressed: _goToCheckout,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
+                backgroundColor: AppCores.amarelo,
+                foregroundColor: AppCores.cafe,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                elevation: 2,
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.payment, size: 24),
-                  SizedBox(width: 12),
-                  Text(
-                    'Finalizar Pedido',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              icon: const Icon(Icons.payment_rounded, size: 24),
+              label: Text(
+                'Finalizar pedido',
+                style: AppTexto.corpo(17, peso: FontWeight.w800),
               ),
             ),
           ),
@@ -426,7 +290,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Limpar Carrinho', textAlign: TextAlign.center),
+        title: const Text('Limpar carrinho'),
         content: const Text(
           'Tem certeza que deseja remover todos os itens do carrinho?',
         ),
@@ -453,7 +317,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
               foregroundColor: Colors.white,
             ),
             child: Row(

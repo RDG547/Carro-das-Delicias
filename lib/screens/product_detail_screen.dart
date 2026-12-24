@@ -16,10 +16,11 @@ import '../utils/product_action_helper.dart';
 import '../utils/product_variant_utils.dart';
 import '../widgets/favorite_heart_animation.dart';
 import '../widgets/adaptive_dropdown_menu.dart';
+import '../widgets/cartao_produto.dart';
 import '../widgets/category_icon_widget.dart';
-import '../widgets/flavor_count_badge.dart';
 import '../widgets/flavor_icon_widget.dart';
 import '../widgets/scroll_down_indicator.dart';
+import '../theme/app_theme.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Map<String, dynamic> produto;
@@ -50,29 +51,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Timer? _similarProductsRefreshDebounce;
   late final VoidCallback _catalogSyncListener;
   bool _hasScrolledDown = false;
-  static const List<double> _grayscaleMatrix = [
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-  ];
-
   // Tamanho selecionado (para produtos com múltiplos tamanhos)
   Map<String, dynamic>? _selectedSize;
   Map<String, dynamic>? _selectedFlavor;
@@ -267,7 +245,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
       ),
     );
   }
@@ -356,7 +334,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       AppSnackBar.showBottom(
         context,
         duration: const Duration(seconds: 2),
-        backgroundColor: wasFavorite ? Colors.grey.shade700 : Colors.pink,
+        backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
         bottomSpacing: 8,
         content: Row(
           children: [
@@ -379,10 +357,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     }
   }
 
+  Widget _botaoFlutuante({
+    required IconData icone,
+    required String dica,
+    required VoidCallback aoTocar,
+    Color cor = AppCores.cafe,
+  }) => Center(
+    child: IconButton(
+      tooltip: dica,
+      onPressed: aoTocar,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: cor,
+        fixedSize: const Size(42, 42),
+      ),
+      icon: Icon(icone, size: 22),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final favorito = _isFavorite(_produto);
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppCores.fundo,
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
@@ -391,116 +388,70 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             slivers: [
               // App Bar com imagem do produto
               SliverAppBar(
-                expandedHeight: 300,
+                expandedHeight: (MediaQuery.sizeOf(context).height * .44).clamp(
+                  260.0,
+                  420.0,
+                ),
                 pinned: true,
-                backgroundColor: Colors.black,
+                leadingWidth: 62,
                 flexibleSpace: FlexibleSpaceBar(
                   background: _buildProductImage(),
                 ),
-                leading: Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                    onPressed: () => Navigator.pop(context),
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(26),
+                  child: Container(
+                    height: 27,
+                    decoration: const BoxDecoration(
+                      color: AppCores.fundo,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(30),
+                      ),
+                    ),
                   ),
                 ),
+                leading: _botaoFlutuante(
+                  icone: Icons.arrow_back_rounded,
+                  dica: 'Voltar',
+                  aoTocar: () => Navigator.pop(context),
+                ),
                 actions: [
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: IconButton(
-                      icon: Icon(
-                        _isFavorite(_produto)
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        color: _isFavorite(_produto)
-                            ? Colors.pink
-                            : Colors.black87,
-                      ),
-                      onPressed: () => _toggleFavorite(_produto),
-                    ),
+                  _botaoFlutuante(
+                    icone: favorito
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    dica: favorito ? 'Tirar dos favoritos' : 'Favoritar',
+                    cor: favorito ? AppCores.goiaba : AppCores.cafe,
+                    aoTocar: () => _toggleFavorite(_produto),
                   ),
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.share, color: Colors.black87),
-                      onPressed: _shareProduct,
-                    ),
+                  const SizedBox(width: 8),
+                  _botaoFlutuante(
+                    icone: Icons.share_rounded,
+                    dica: 'Compartilhar',
+                    aoTocar: _shareProduct,
                   ),
+                  const SizedBox(width: 10),
                 ],
               ),
 
               // Conteúdo principal
               SliverToBoxAdapter(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Indicador visual
-                        Center(
-                          child: Container(
-                            width: 40,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[300],
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Nome e categoria
-                        _buildProductHeader(),
-                        const SizedBox(height: 16),
-
-                        // Seletor de tamanho (se houver múltiplos tamanhos)
-                        _buildSizeSelector(),
-
-                        // Preço e sabor
-                        _buildPriceAndFlavorSection(),
-                        const SizedBox(height: 16),
-
-                        // Badges (mais vendido, novidade, promoção)
-                        _buildBadges(),
-                        const SizedBox(height: 16),
-
-                        // Descrição
-                        _buildDescription(),
-                        const SizedBox(height: 20),
-
-                        // Contador de quantidade
-                        _buildQuantitySelector(),
-                        const SizedBox(height: 24),
-
-                        // Observação específica deste item
-                        _buildItemObservationsField(),
-                        const SizedBox(height: 24),
-
-                        // Produtos semelhantes
-                        _buildSimilarProducts(),
-                        const SizedBox(height: 20), // Espaço para o botão fixo
-                      ],
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildProductHeader(),
+                      const SizedBox(height: 16),
+                      _buildPriceAndQuantity(),
+                      const SizedBox(height: 24),
+                      _buildSizeSelector(),
+                      _buildFlavorSection(),
+                      _buildDescription(),
+                      const SizedBox(height: 24),
+                      _buildItemObservationsField(),
+                      const SizedBox(height: 28),
+                      _buildSimilarProducts(),
+                    ],
                   ),
                 ),
               ),
@@ -540,18 +491,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         onTap: () => _showImageFullScreen(imagens),
         child: Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.grey[100]!, Colors.white],
-            ),
-          ),
+          height: double.infinity,
+          color: Paleta.po[100],
           child: Image.network(
             imagens[0],
-            fit: BoxFit.contain,
-            cacheWidth: 800,
-            cacheHeight: 800,
+            fit: BoxFit.cover,
+            cacheWidth: 1200,
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, error, stackTrace) =>
                 _buildPlaceholderImage(),
@@ -578,18 +523,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   _showImageFullScreen(imagens, initialIndex: imageIndex),
               child: Container(
                 width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.grey[100]!, Colors.white],
-                  ),
-                ),
+                height: double.infinity,
+                color: Paleta.po[100],
                 child: Image.network(
                   imagens[imageIndex],
-                  fit: BoxFit.contain,
-                  cacheWidth: 800,
-                  cacheHeight: 800,
+                  fit: BoxFit.cover,
+                  cacheWidth: 1200,
                   filterQuality: FilterQuality.medium,
                   errorBuilder: (context, error, stackTrace) =>
                       _buildPlaceholderImage(),
@@ -601,7 +540,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
         // Indicador de página
         Positioned(
-          bottom: 16,
+          bottom: 40,
           left: 0,
           right: 0,
           child: Row(
@@ -619,7 +558,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       : Colors.white.withValues(alpha: 0.5),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Paleta.cafe.withValues(alpha: 0.3),
                       blurRadius: 4,
                     ),
                   ],
@@ -632,195 +571,193 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildPlaceholderImage() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.orange[100]!, Colors.pink[100]!],
-        ),
-      ),
-      child: const Center(
-        child: Icon(Icons.fastfood, size: 80, color: Colors.white),
-      ),
-    );
-  }
+  Widget _buildPlaceholderImage() => SemFoto(produto: _produto, icone: 120);
 
   Widget _buildProductHeader() {
+    final categoria = _produto['categoria_nome']?.toString();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Categoria acima do nome, centralizada
-        if (_produto['categoria_nome'] != null) ...[
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.grey[300]!),
-              ),
-              child: Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (categoria != null)
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CategoryIconWidget(
-                      icone: _produto['categoria_icone'] ?? '📦',
-                      categoryName: _produto['categoria_nome'],
-                      size: 16,
-                    ),
+                  CategoryIconWidget(
+                    icone: _produto['categoria_icone'] ?? '📦',
+                    categoryName: categoria,
+                    size: 20,
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    _produto['categoria_nome'],
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[700],
-                      fontWeight: FontWeight.w600,
+                    categoria,
+                    style: AppTexto.corpo(
+                      15,
+                      cor: AppCores.apoio,
+                      peso: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
-
-        // Nome do produto
+            if (_produto['mais_vendido'] == true)
+              const Etiqueta('Mais vendido'),
+            if (_produto['novidade'] == true) const Etiqueta('Novo'),
+          ],
+        ),
+        const SizedBox(height: 10),
         Text(
           _produto['nome'] ?? 'Produto sem nome',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+          style: AppTexto.titulo(30),
         ),
-        const SizedBox(height: 16),
-
-        // Divisória
-        Divider(thickness: 1, color: Colors.grey[300], height: 1),
       ],
     );
   }
+
+  Widget _tituloBloco(String texto) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(texto, style: AppTexto.titulo(20)),
+  );
+
+  Widget _opcao({
+    required bool selecionada,
+    required VoidCallback aoTocar,
+    required Widget child,
+  }) => Semantics(
+    button: true,
+    selected: selecionada,
+    child: Material(
+      color: selecionada ? AppCores.amarelo : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: selecionada ? AppCores.cafe : AppCores.linha,
+          width: selecionada ? 2 : 1.2,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: aoTocar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: child,
+        ),
+      ),
+    ),
+  );
 
   Widget _buildSizeSelector() {
     final tamanhos = ProductVariantUtils.extractSizes(_produto['tamanhos']);
 
     // Se não tem tamanhos, não mostrar nada
-    if (tamanhos.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (tamanhos.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Escolha o tamanho',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: tamanhos.map<Widget>((tamanho) {
-            final isSelected = _isSameOption(_selectedSize, tamanho);
-            final preco = ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0;
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedSize = tamanho;
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.purple[100] : Colors.grey[100],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected ? Colors.purple : Colors.grey[300]!,
-                    width: isSelected ? 2 : 1,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _tituloBloco('Escolha o tamanho'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final tamanho in tamanhos)
+                _opcao(
+                  selecionada: _isSameOption(_selectedSize, tamanho),
+                  aoTocar: () => setState(() => _selectedSize = tamanho),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tamanho['nome'] ?? '',
+                        style: AppTexto.corpo(15, peso: FontWeight.w700),
+                      ),
+                      Text(
+                        CurrencyFormatter.format(
+                          ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0,
+                        ),
+                        style: AppTexto.corpo(14),
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  children: [
-                    Text(
-                      tamanho['nome'] ?? '',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: isSelected ? Colors.purple[700] : Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      CurrencyFormatter.format(preco),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? Colors.purple[700]
-                            : Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildPriceAndFlavorSection() {
-    final sabores = ProductVariantUtils.extractFlavors(_produto['sabores']);
-
-    if (sabores.isEmpty) {
-      return _buildPriceSection();
+  void _selectFlavor(Map<String, dynamic> value) {
+    setState(() {
+      _selectedFlavor = value;
+      _currentImageIndex = 0;
+    });
+    if (_pageController.hasClients) {
+      final imageCount = ProductVariantUtils.productImages(
+        _produto,
+        selectedFlavor: value,
+      ).length;
+      _pageController.jumpToPage(_alignedImagePage(imageCount));
     }
+  }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _buildPriceSection(),
-        const SizedBox(width: 16),
-        Expanded(child: _buildFlavorSelector(sabores: sabores, compact: true)),
-      ],
+  Widget _buildFlavorSection() {
+    final sabores = ProductVariantUtils.extractFlavors(_produto['sabores']);
+    if (sabores.isEmpty) return const SizedBox.shrink();
+    final selecionado = _matchingOption(sabores, _selectedFlavor);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _tituloBloco('Escolha o sabor'),
+          if (sabores.length > 8)
+            _buildFlavorSelector(sabores: sabores)
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final sabor in sabores)
+                  _opcao(
+                    selecionada: _isSameOption(selecionado, sabor),
+                    aoTocar: () => _selectFlavor(sabor),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (ProductVariantUtils.optionIcon(sabor)
+                            case final icone?) ...[
+                          FlavorIconWidget(icon: icone, size: 24),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: Text(
+                            ProductVariantUtils.optionName(sabor) ?? 'Sabor',
+                            style: AppTexto.corpo(15, peso: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _buildFlavorSelector({
-    required List<Map<String, dynamic>> sabores,
-    bool compact = false,
-  }) {
+  Widget _buildFlavorSelector({required List<Map<String, dynamic>> sabores}) {
     final selectedFlavor = _matchingOption(sabores, _selectedFlavor);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Escolha o sabor',
-          style: TextStyle(
-            fontSize: compact ? 13 : 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        SizedBox(height: compact ? 8 : 12),
         LayoutBuilder(
           builder: (context, constraints) {
             return AdaptiveDropdownMenu<Map<String, dynamic>>(
@@ -829,26 +766,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               menuWidth: constraints.maxWidth,
               itemHeight: 56,
               maxVisibleItems: 5,
-              onSelected: (value) {
-                setState(() {
-                  _selectedFlavor = value;
-                  _currentImageIndex = 0;
-                });
-                if (_pageController.hasClients) {
-                  final imageCount = ProductVariantUtils.productImages(
-                    _produto,
-                    selectedFlavor: value,
-                  ).length;
-                  _pageController.jumpToPage(_alignedImagePage(imageCount));
-                }
-              },
+              onSelected: _selectFlavor,
               buttonBuilder: (context, isOpen) =>
                   _buildFlavorMenuField(selectedFlavor, isOpen: isOpen),
               itemBuilder: (context, sabor, isSelected) {
                 final nome = ProductVariantUtils.optionName(sabor) ?? 'Sabor';
                 final icon = ProductVariantUtils.optionIcon(sabor);
                 return Container(
-                  color: isSelected ? Colors.orange[50] : Colors.white,
+                  color: isSelected ? Paleta.caramelo[50] : Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
                     children: [
@@ -862,7 +787,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       if (isSelected)
                         Icon(
                           Icons.check_rounded,
-                          color: Colors.orange[700],
+                          color: Paleta.caramelo[700],
                           size: 20,
                         ),
                     ],
@@ -877,8 +802,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           Text(
             '${sabores.length} sabores disponíveis',
             style: TextStyle(
-              fontSize: compact ? 11 : 12,
-              color: Colors.orange[700],
+              fontSize: 13,
+              color: Paleta.caramelo[700],
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -900,8 +825,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black87, width: 1.5),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppCores.cafe, width: 1.5),
       ),
       child: Row(
         children: [
@@ -913,14 +838,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Text(
               selectedName,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, color: Colors.black87),
+              style: const TextStyle(fontSize: 15, color: AppCores.cafe),
             ),
           ),
           Icon(
             isOpen
                 ? Icons.keyboard_arrow_up_rounded
                 : Icons.keyboard_arrow_down_rounded,
-            color: Colors.black54,
+            color: AppCores.apoio,
           ),
         ],
       ),
@@ -949,314 +874,59 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return aName != null && aName == bName;
   }
 
-  Widget _buildPriceSection() {
-    final tamanhos = ProductVariantUtils.extractSizes(_produto['tamanhos']);
-    final preco = _produto['preco'];
-    final precoAnterior = _produto['preco_anterior'];
-
-    // Se tem múltiplos tamanhos, mostrar o menor preço
-    if (tamanhos.isNotEmpty) {
-      // Encontrar o menor preço
-      double menorPreco = double.infinity;
-
-      for (var tamanho in tamanhos) {
-        final precoTamanho =
-            ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0;
-        if (precoTamanho < menorPreco && precoTamanho > 0) {
-          menorPreco = precoTamanho;
-        }
-      }
-
-      if (menorPreco == double.infinity) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            'Sem preço',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: Colors.black54,
-            ),
-          ),
-        );
-      }
-
-      // Verificar se o PRODUTO tem desconto (não os tamanhos individuais)
-      final produtoPreco = ProductVariantUtils.toDouble(preco);
-      final produtoPrecoAnterior = ProductVariantUtils.toDouble(precoAnterior);
-      final hasDesconto =
-          produtoPrecoAnterior != null &&
-          produtoPreco != null &&
-          produtoPrecoAnterior > produtoPreco;
-
-      // Calcular percentual de desconto baseado no produto principal
-      int percentualDesconto = 0;
-      if (hasDesconto) {
-        percentualDesconto =
-            ((produtoPrecoAnterior - produtoPreco) / produtoPrecoAnterior * 100)
-                .toInt();
-      }
-
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // Coluna com "A partir de" e preço
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+  Widget _buildPriceAndQuantity() {
+    final preco = PrecoProduto.de(_produto);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'A partir de',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500,
+              if (preco.varios && preco.atual != null)
+                Text(
+                  'A partir de',
+                  style: AppTexto.corpo(14, cor: AppCores.apoio),
+                ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  preco.atual == null
+                      ? 'Sem preço'
+                      : CurrencyFormatter.format(preco.atual),
+                  style: AppTexto.titulo(
+                    36,
+                    cor: preco.desconto == null
+                        ? AppCores.cafe
+                        : AppCores.goiaba,
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: hasDesconto
-                        ? [Colors.orange, Colors.deepOrange]
-                        : [Colors.green, Colors.teal],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (hasDesconto ? Colors.orange : Colors.green)
-                          .withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+              if (preco.anterior != null)
+                Row(
+                  children: [
+                    Text(
+                      CurrencyFormatter.format(preco.anterior),
+                      style: AppTexto.corpo(
+                        15,
+                        cor: AppCores.apoio,
+                      ).copyWith(decoration: TextDecoration.lineThrough),
+                    ),
+                    const SizedBox(width: 8),
+                    Etiqueta(
+                      '${preco.desconto}% OFF',
+                      fundo: AppCores.goiaba,
+                      cor: Colors.white,
                     ),
                   ],
                 ),
-                child: Text(
-                  CurrencyFormatter.format(menorPreco),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black26,
-                        offset: Offset(0, 1),
-                        blurRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
-          // Badge ao lado do preço
-          if (hasDesconto) ...[
-            const SizedBox(width: 8),
-            Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '$percentualDesconto% OFF',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
-    // Se não há preço, retorna sem preço
-    if (preco == null) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(20),
         ),
-        child: const Text(
-          'Sem preço',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: Colors.black54,
-          ),
-        ),
-      );
-    }
-
-    final precoAtual = ProductVariantUtils.toDouble(preco) ?? 0.0;
-    final precoAnteriorAtual = ProductVariantUtils.toDouble(precoAnterior);
-    final hasDesconto =
-        precoAnteriorAtual != null && precoAnteriorAtual > precoAtual;
-
-    // Se tem desconto, mostra preço anterior riscado
-    if (hasDesconto) {
-      final percentualDesconto =
-          ((precoAnteriorAtual - precoAtual) / precoAnteriorAtual * 100)
-              .toInt();
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Preço anterior riscado
-          Text(
-            CurrencyFormatter.format(precoAnteriorAtual),
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[600],
-              decoration: TextDecoration.lineThrough,
-            ),
-          ),
-          const SizedBox(height: 4),
-          // Preço com desconto e badge ao lado
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Colors.orange, Colors.deepOrange],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Text(
-                  CurrencyFormatter.format(precoAtual),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black26,
-                        offset: Offset(0, 1),
-                        blurRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Badge de desconto ao lado
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.orange,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$percentualDesconto% OFF',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    }
-
-    // Preço normal
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.green, Colors.teal],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.green.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Text(
-        CurrencyFormatter.format(precoAtual),
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 20,
-          color: Colors.white,
-          shadows: [
-            Shadow(color: Colors.black26, offset: Offset(0, 1), blurRadius: 2),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadges() {
-    List<Widget> badges = [];
-
-    if (_produto['mais_vendido'] == true) {
-      badges.add(_buildBadge('🔥 Mais Vendido', Colors.red));
-    }
-
-    if (_produto['novidade'] == true) {
-      badges.add(_buildBadge('✨ Novidade', Colors.purple));
-    }
-
-    // Removido badge de promoção pois já é mostrado ao lado do preço
-
-    if (badges.isEmpty) return const SizedBox.shrink();
-
-    return Wrap(spacing: 8, runSpacing: 8, children: badges);
-  }
-
-  Widget _buildBadge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-      ),
+        const SizedBox(width: 12),
+        _buildQuantitySelector(),
+      ],
     );
   }
 
@@ -1266,131 +936,84 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Descrição',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 12),
+        _tituloBloco('Descrição'),
         Text(
           description.isNotEmpty
               ? description
               : 'Este delicioso produto é preparado com ingredientes especiais e muito carinho para proporcionar uma experiência única.',
-          style: TextStyle(fontSize: 16, color: Colors.grey[700], height: 1.5),
+          style: AppTexto.corpo(16, cor: AppCores.apoio, altura: 1.5),
         ),
       ],
     );
   }
 
-  Widget _buildQuantitySelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Quantidade',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+  Widget _buildQuantitySelector() => Semantics(
+    label: 'Quantidade: $_quantidade',
+    child: Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppCores.linha, width: 1.2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildQuantityButton(
+            icon: Icons.remove_rounded,
+            tooltip: 'Diminuir quantidade',
+            onPressed: _quantidade > 1
+                ? () => setState(() => _quantidade--)
+                : null,
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            _buildQuantityButton(
-              icon: Icons.remove,
-              onPressed: _quantidade > 1
-                  ? () {
-                      setState(() {
-                        _quantidade--;
-                      });
-                    }
-                  : null,
+          SizedBox(
+            width: 42,
+            child: Text(
+              '$_quantidade',
+              textAlign: TextAlign.center,
+              style: AppTexto.titulo(21),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                _quantidade.toString(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            _buildQuantityButton(
-              icon: Icons.add,
-              onPressed: () {
-                setState(() {
-                  _quantidade++;
-                });
-              },
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+          ),
+          _buildQuantityButton(
+            icon: Icons.add_rounded,
+            tooltip: 'Aumentar quantidade',
+            onPressed: () => setState(() => _quantidade++),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildQuantityButton({
     required IconData icon,
+    required String tooltip,
     required VoidCallback? onPressed,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: onPressed != null ? Colors.orange[100] : Colors.grey[200],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: IconButton(
-        icon: Icon(
-          icon,
-          color: onPressed != null ? Colors.orange[700] : Colors.grey[400],
-        ),
-        onPressed: onPressed,
-      ),
-    );
-  }
+  }) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    style: IconButton.styleFrom(
+      backgroundColor: AppCores.cafe,
+      foregroundColor: Colors.white,
+      disabledBackgroundColor: Paleta.po[200],
+      disabledForegroundColor: Paleta.po[500],
+      fixedSize: const Size(42, 42),
+    ),
+    icon: Icon(icon, size: 22),
+  );
 
-  Widget _buildItemObservationsField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Observações',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+  Widget _buildItemObservationsField() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _tituloBloco('Observações'),
+      TextField(
+        controller: _observacoesController,
+        maxLines: 3,
+        decoration: const InputDecoration(
+          hintText: 'Escreva uma observação... (opcional)',
         ),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[50],
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey[300]!),
-          ),
-          child: TextField(
-            controller: _observacoesController,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              hintText: 'Escreva uma observação... (opcional)',
-              hintStyle: TextStyle(color: Colors.grey),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.all(16),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 
   Widget _buildSimilarProducts() {
     final categoriaId = _produto['categoria_id'];
@@ -1436,64 +1059,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSimilarProductsWidget(List<Map<String, dynamic>> produtos) {
-    if (produtos.isEmpty) {
-      return const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Produtos Semelhantes',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          SizedBox(height: 12),
-          Text(
-            'Nenhum produto semelhante encontrado nesta categoria.',
-            style: TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-        ],
-      );
-    }
+    if (produtos.isEmpty) return const SizedBox.shrink();
 
+    const largura = 172.0;
+    final tela = MediaQuery.sizeOf(context).width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Produtos Semelhantes',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 12),
+        _tituloBloco('Veja também'),
         SizedBox(
-          height: 312,
+          height: CartaoProduto.alturaGrade(context, largura),
           child: OverflowBox(
-            alignment: Alignment.center,
-            minWidth: 0,
-            maxWidth: MediaQuery.of(context).size.width,
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 20, right: 20),
-                itemCount: produtos.length,
-                itemBuilder: (context, index) {
-                  final produto = produtos[index];
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      left: index == 0 ? 0 : 8,
-                      right: index == produtos.length - 1 ? 0 : 8,
-                    ),
-                    child: SizedBox(
-                      width: 200,
-                      child: _buildSimilarProductCard(produto),
-                    ),
-                  );
-                },
+            minWidth: tela,
+            maxWidth: tela,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: produtos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, index) => SizedBox(
+                width: largura,
+                child: _buildSimilarProductCard(produtos[index]),
               ),
             ),
           ),
@@ -1542,532 +1128,133 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return [];
   }
 
-  Widget _buildSimilarProductCard(Map<String, dynamic> produto) {
-    final imagens = ProductVariantUtils.productImages(produto);
-    final hasImage = imagens.isNotEmpty;
-    final isAvailable = _isProductAvailable(produto);
-    final flavorCount = ProductVariantUtils.extractFlavors(
-      produto['sabores'],
-    ).length;
+  Future<void> _openSimilar(Map<String, dynamic> produto) async {
+    if (!_isProductAvailable(produto)) {
+      _showUnavailableProductMessage();
+      return;
+    }
 
-    return GestureDetector(
-      onTap: () async {
-        if (!isAvailable) {
-          _showUnavailableProductMessage();
-          return;
-        }
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProductDetailScreen(produto: produto),
+      ),
+    );
+    if (result == 'go_to_cart' && mounted) {
+      Navigator.of(context).pop('go_to_cart');
+    }
+  }
 
-        final result = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailScreen(produto: produto),
+  Future<void> _addSimilarToCart(Map<String, dynamic> produto) async {
+    if (!_isProductAvailable(produto)) {
+      _showUnavailableProductMessage();
+      return;
+    }
+
+    try {
+      await ProductActionHelper.addToCart(
+        context: context,
+        cartService: _cartService,
+        produto: produto,
+        onViewCart: () => Navigator.of(context).pop('go_to_cart'),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao adicionar: $e'),
+            backgroundColor: Paleta.goiaba,
           ),
         );
-        if (result == 'go_to_cart' && mounted) {
-          Navigator.of(context).pop('go_to_cart');
-        }
-      },
-      child: ColorFiltered(
-        colorFilter: isAvailable
-            ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-            : const ColorFilter.matrix(_grayscaleMatrix),
-        child: Opacity(
-          opacity: isAvailable ? 1 : 0.82,
-          child: Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Imagem
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(16),
-                      ),
-                      child: hasImage
-                          ? Image.network(
-                              imagens[0],
-                              height: 120,
-                              width: double.infinity,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  height: 120,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Colors.orange[100]!,
-                                        Colors.pink[100]!,
-                                      ],
-                                    ),
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.fastfood,
-                                      size: 50,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : Container(
-                              height: 120,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.orange[100]!,
-                                    Colors.pink[100]!,
-                                  ],
-                                ),
-                              ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.fastfood,
-                                  size: 50,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: GestureDetector(
-                        onTap: () => _toggleFavorite(produto),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            _isFavorite(produto)
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            color: _isFavorite(produto)
-                                ? Colors.pink
-                                : Colors.grey,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                // Info
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Nome
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: produto['nome'] ?? ''),
-                              if (flavorCount > 1)
-                                flavorCountBadgeSpan(flavorCount),
-                            ],
-                          ),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            decoration: isAvailable
-                                ? TextDecoration.none
-                                : TextDecoration.lineThrough,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        // Descrição
-                        if (produto['descricao'] != null &&
-                            produto['descricao'].toString().isNotEmpty)
-                          Text(
-                            produto['descricao'],
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey[600],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        const SizedBox(height: 4),
-                        // Preço
-                        _buildSimilarProductPrice(produto),
-                        const Spacer(),
-                        // Botão adicionar
-                        SizedBox(
-                          width: double.infinity,
-                          height: 30,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              if (!isAvailable) {
-                                _showUnavailableProductMessage();
-                                return;
-                              }
-
-                              try {
-                                await ProductActionHelper.addToCart(
-                                  context: context,
-                                  cartService: _cartService,
-                                  produto: produto,
-                                  onViewCart: () =>
-                                      Navigator.of(context).pop('go_to_cart'),
-                                );
-                              } catch (e) {
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Erro ao adicionar: $e'),
-                                      backgroundColor: Colors.red,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.add_shopping_cart, size: 14),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Adicionar',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSimilarProductPrice(Map<String, dynamic> produto) {
-    final priceInfo = _getDisplayPriceInfo(produto);
-    final currentPrice = priceInfo['currentPrice'] as double?;
-    final previousPrice = priceInfo['previousPrice'] as double?;
-    final hasDiscount = priceInfo['hasDiscount'] as bool;
-    final hasMultiplePrices = priceInfo['hasMultiplePrices'] as bool;
-    final isPromotion = priceInfo['isPromotion'] as bool;
-    final discountPercentage = priceInfo['discountPercentage'] as int?;
-
-    if (currentPrice == null) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Text(
-          'Sem preço',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (previousPrice != null)
-          Text(
-            CurrencyFormatter.format(previousPrice),
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey[600],
-              decoration: TextDecoration.lineThrough,
-            ),
-          ),
-        Text(
-          hasMultiplePrices ? 'A partir de' : 'Preço',
-          style: const TextStyle(
-            fontSize: 10,
-            color: Colors.grey,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: hasDiscount || isPromotion
-                      ? [Colors.orange, Colors.deepOrange]
-                      : [Colors.green, Colors.teal],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        (hasDiscount || isPromotion
-                                ? Colors.orange
-                                : Colors.green)
-                            .withValues(alpha: 0.25),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Text(
-                CurrencyFormatter.format(currentPrice),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (hasDiscount && discountPercentage != null)
-              _buildCompactDiscountChip('$discountPercentage% OFF')
-            else if (isPromotion)
-              _buildCompactDiscountChip('PROMOÇÃO', color: Colors.red),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCompactDiscountChip(String text, {Color color = Colors.orange}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-
-  Map<String, dynamic> _getDisplayPriceInfo(Map<String, dynamic> produto) {
-    final tamanhos = ProductVariantUtils.extractSizes(produto['tamanhos']);
-    final precoAnterior = ProductVariantUtils.toDouble(
-      produto['preco_anterior'],
-    );
-    final precoAtual = ProductVariantUtils.toDouble(produto['preco']);
-    final isPromotion = produto['promocao'] == true;
-
-    if (tamanhos.isNotEmpty) {
-      final precos = <double>{};
-      for (final tamanho in tamanhos) {
-        final precoTamanho =
-            ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0;
-        if (precoTamanho > 0) {
-          precos.add(precoTamanho);
-        }
       }
-
-      if (precos.isEmpty) {
-        return {
-          'currentPrice': null,
-          'previousPrice': null,
-          'hasDiscount': false,
-          'hasMultiplePrices': false,
-          'isPromotion': isPromotion,
-          'discountPercentage': null,
-        };
-      }
-
-      final menorPreco = precos.reduce((a, b) => a < b ? a : b);
-      final hasDiscount = precoAnterior != null && precoAnterior > menorPreco;
-      final discountPercentage = hasDiscount
-          ? ((precoAnterior - menorPreco) / precoAnterior * 100).round()
-          : null;
-
-      return {
-        'currentPrice': menorPreco,
-        'previousPrice': hasDiscount ? precoAnterior : null,
-        'hasDiscount': hasDiscount,
-        'hasMultiplePrices': tamanhos.length > 1 || precos.length > 1,
-        'isPromotion': isPromotion,
-        'discountPercentage': discountPercentage,
-      };
     }
+  }
 
-    final hasDiscount =
-        precoAnterior != null &&
-        precoAtual != null &&
-        precoAnterior > precoAtual;
-    final discountPercentage = hasDiscount
-        ? ((precoAnterior - precoAtual) / precoAnterior * 100).round()
-        : null;
-
-    return {
-      'currentPrice': precoAtual,
-      'previousPrice': hasDiscount ? precoAnterior : null,
-      'hasDiscount': hasDiscount,
-      'hasMultiplePrices': false,
-      'isPromotion': isPromotion,
-      'discountPercentage': discountPercentage,
+  Widget _buildSimilarProductCard(Map<String, dynamic> produto) {
+    // São da mesma categoria: aproveita o nome e o ícone já carregados.
+    final completo = {
+      ...produto,
+      'categoria_nome': produto['categoria_nome'] ?? _produto['categoria_nome'],
+      'categoria_icone':
+          produto['categoria_icone'] ?? _produto['categoria_icone'],
     };
+    return CartaoProduto(
+      produto: completo,
+      aoAbrir: () => _openSimilar(completo),
+      aoComprar: () => _addSimilarToCart(completo),
+      rotuloComprar: 'Adicionar',
+      favorito: _isFavorite(produto),
+      aoFavoritar: () => _toggleFavorite(produto),
+    );
   }
 
   Widget _buildBottomBar() {
+    final precoUnitario =
+        ProductVariantUtils.toDouble(
+          _selectedSize != null ? _selectedSize!['preco'] : _produto['preco'],
+        ) ??
+        0.0;
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: AppCores.sombra,
       ),
       child: SafeArea(
+        top: false,
         child: Row(
           children: [
-            // Botão Adicionar ao Carrinho
-            Expanded(
-              child: SizedBox(
-                height: 56,
-                child: OutlinedButton(
-                  onPressed: _addToCart,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.orange,
-                    side: const BorderSide(color: Colors.orange, width: 2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.add_shopping_cart, size: 20),
-                        SizedBox(width: 6),
-                        Text(
-                          'Carrinho',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            SizedBox(
+              width: 62,
+              height: 58,
+              child: IconButton(
+                tooltip: 'Adicionar ao carrinho',
+                onPressed: _addToCart,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppCores.cafe,
+                  foregroundColor: AppCores.amarelo,
+                  shape: forma,
                 ),
+                icon: const Icon(Icons.add_shopping_cart_rounded, size: 24),
               ),
             ),
-            const SizedBox(width: 12),
-            // Botão Comprar
+            const SizedBox(width: 10),
             Expanded(
-              flex: 2,
               child: SizedBox(
-                height: 56,
+                height: 58,
                 child: ElevatedButton(
                   onPressed: _buyNow,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 2,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    backgroundColor: AppCores.amarelo,
+                    foregroundColor: AppCores.cafe,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    shape: forma,
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.shopping_bag, size: 20),
-                        const SizedBox(width: 6),
-                        Builder(
-                          builder: (context) {
-                            // Calcular preço baseado no tamanho selecionado
-                            double precoUnitario;
-
-                            if (_selectedSize != null) {
-                              precoUnitario =
-                                  ProductVariantUtils.toDouble(
-                                    _selectedSize!['preco'],
-                                  ) ??
-                                  0.0;
-                            } else {
-                              precoUnitario =
-                                  ProductVariantUtils.toDouble(
-                                    _produto['preco'],
-                                  ) ??
-                                  0.0;
-                            }
-
-                            return Text(
-                              'Comprar • ${CurrencyFormatter.format(precoUnitario * _quantidade)}',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            );
-                          },
+                  child: Row(
+                    children: [
+                      Text(
+                        'Comprar',
+                        style: AppTexto.corpo(17, peso: FontWeight.w800),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            CurrencyFormatter.format(
+                              precoUnitario * _quantidade,
+                            ),
+                            style: AppTexto.titulo(22),
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -2081,7 +1268,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   void _showImageFullScreen(List<String> imageUrls, {int initialIndex = 0}) {
     showDialog(
       context: context,
-      barrierColor: Colors.black87,
+      barrierColor: AppCores.cafe.withValues(alpha: 0.92),
       builder: (context) => ProductImageViewerDialog(
         imageUrls: imageUrls,
         initialIndex: initialIndex,
@@ -2107,7 +1294,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             content: Text(
               'Produto sem preço não pode ser adicionado ao carrinho',
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
         return;
@@ -2133,11 +1320,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao adicionar ao carrinho: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(15),
             ),
           ),
         );
@@ -2161,7 +1348,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto sem preço não pode ser comprado'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
         return;
@@ -2191,7 +1378,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao processar compra: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -2246,7 +1433,7 @@ Entre em contato conosco para fazer seu pedido!
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao compartilhar: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }

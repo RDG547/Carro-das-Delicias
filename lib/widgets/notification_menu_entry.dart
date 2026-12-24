@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 
 class NotificationMenuEntry extends PopupMenuEntry<String> {
   final int unreadCount;
@@ -109,15 +110,15 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'order':
-        return Colors.blue;
+        return Paleta.anil;
       case 'success':
-        return Colors.green;
+        return Paleta.folha;
       case 'warning':
-        return Colors.orange;
+        return Paleta.caramelo;
       case 'info':
-        return Colors.blue;
+        return Paleta.anil;
       default:
-        return Colors.grey;
+        return Paleta.po;
     }
   }
 
@@ -180,10 +181,10 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: Colors.indigo[50],
-            borderRadius: BorderRadius.circular(8),
+            color: AppCores.amareloClaro,
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(Icons.notifications_rounded, color: Colors.indigo[700]),
+          child: Icon(Icons.notifications_rounded, color: AppCores.cafe),
         ),
         if (_unreadCount > 0)
           Positioned(right: -4, top: -4, child: _Badge(count: _unreadCount)),
@@ -210,7 +211,7 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
               onPressed: _deleteAll,
               icon: const Icon(Icons.delete_outline_rounded, size: 16),
               label: const Text('Limpar'),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: Paleta.goiaba),
             ),
           ),
         ],
@@ -227,12 +228,12 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
           Icon(
             Icons.notifications_off_outlined,
             size: 36,
-            color: Colors.grey[400],
+            color: Paleta.po[400],
           ),
           const SizedBox(height: 8),
           Text(
             'Nenhuma notificação',
-            style: TextStyle(color: Colors.grey[600], fontSize: 13),
+            style: TextStyle(color: Paleta.po[600], fontSize: 14),
           ),
         ],
       ),
@@ -249,14 +250,14 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
 
     return InkWell(
       onTap: () => _markAsRead(notification),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(15),
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: isRead ? Colors.grey[50] : Colors.blue.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200),
+          color: isRead ? Paleta.po[50] : Paleta.anil.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Paleta.po.shade200),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +266,7 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: typeColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 _getTypeIcon(notification['type']?.toString()),
@@ -286,11 +287,11 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: isRead
                                 ? FontWeight.w500
                                 : FontWeight.bold,
-                            color: Colors.black,
+                            color: Paleta.cafe,
                           ),
                         ),
                       ),
@@ -300,7 +301,7 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
                           height: 7,
                           margin: const EdgeInsets.only(left: 6),
                           decoration: const BoxDecoration(
-                            color: Colors.blue,
+                            color: Paleta.anil,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -311,13 +312,13 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
                     notification['message']?.toString() ?? '',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                    style: TextStyle(fontSize: 13.5, color: Paleta.po[700]),
                   ),
                   if (timeAgo.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
                       timeAgo,
-                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                      style: TextStyle(fontSize: 13, color: Paleta.po[500]),
                     ),
                   ],
                 ],
@@ -341,8 +342,8 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
       decoration: BoxDecoration(
-        color: Colors.red,
-        borderRadius: BorderRadius.circular(10),
+        color: Paleta.goiaba,
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white, width: 1.2),
       ),
       child: Text(

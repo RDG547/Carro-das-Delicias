@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/app_theme.dart';
 
 /// Widget base para todas as telas do app
 /// Inclui estilização padrão, animação de entrada e transição suave
 class BaseScreen extends StatelessWidget {
+  static const double alturaCabecalho = 72;
+
   final String? title;
   final Widget child;
   final bool showAppBar;
@@ -72,81 +77,90 @@ class BaseScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: backgroundColor ?? Colors.white,
+      backgroundColor: backgroundColor ?? AppCores.fundo,
       resizeToAvoidBottomInset: true,
       appBar: hasAppBar
           ? PreferredSize(
-              preferredSize: const Size.fromHeight(
-                48,
-              ), // Diminuída de kToolbarHeight (56) para 48
-              child: Container(
-                decoration: const BoxDecoration(color: Colors.black),
-                child: SafeArea(
-                  bottom: false,
-                  child: Container(
-                    height: 48, // Altura reduzida
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Stack(
-                      children: [
-                        // Lado esquerdo - Sino de notificações ou Botão de voltar
-                        Positioned(
-                          left: 0,
-                          top: 0,
-                          bottom: 0,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Botão de voltar (se necessário)
-                              if (showBackButton &&
-                                  (Navigator.of(context).canPop() ||
-                                      onBackPressed != null))
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.arrow_back,
-                                    color: Colors.white,
-                                  ),
-                                  onPressed:
-                                      onBackPressed ??
-                                      () => Navigator.of(context).pop(),
-                                ),
-                            ],
-                          ),
-                        ),
-
-                        // Título perfeitamente centralizado
-                        Center(
-                          child: Text(
-                            title!,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                ),
-                          ),
-                        ),
-
-                        // Actions do lado direito
-                        if (actions != null && actions!.isNotEmpty)
-                          Positioned(
-                            right: 0,
-                            top: 0,
-                            bottom: 0,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: actions!,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+              preferredSize: const Size.fromHeight(alturaCabecalho),
+              child: CabecalhoAmarelo(
+                titulo: title!,
+                aoVoltar:
+                    showBackButton &&
+                        (Navigator.of(context).canPop() ||
+                            onBackPressed != null)
+                    ? onBackPressed ?? () => Navigator.of(context).pop()
+                    : null,
+                acoes: actions ?? const [],
               ),
             )
           : null,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
       body: useSafeArea ? SafeArea(top: !hasAppBar, child: content) : content,
+    );
+  }
+}
+
+/// Cabeçalho das telas: amarelo, com a borda em V da frente da Kombi.
+class CabecalhoAmarelo extends StatelessWidget {
+  const CabecalhoAmarelo({
+    super.key,
+    required this.titulo,
+    this.aoVoltar,
+    this.acoes = const [],
+  });
+
+  final String titulo;
+  final VoidCallback? aoVoltar;
+  final List<Widget> acoes;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTema.barrasDoSistema,
+      child: ClipPath(
+        clipper: const FormaKombi(queda: 14),
+        child: ColoredBox(
+          color: AppCores.amarelo,
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              height: BaseScreen.alturaCabecalho,
+              padding: EdgeInsets.fromLTRB(
+                aoVoltar == null ? 20 : 10,
+                0,
+                8,
+                14,
+              ),
+              child: Row(
+                children: [
+                  if (aoVoltar != null) ...[
+                    IconButton(
+                      tooltip: 'Voltar',
+                      onPressed: aoVoltar,
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppCores.cafe,
+                        foregroundColor: Colors.white,
+                        fixedSize: const Size(42, 42),
+                      ),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(titulo, style: AppTexto.titulo(25)),
+                    ),
+                  ),
+                  ...acoes,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

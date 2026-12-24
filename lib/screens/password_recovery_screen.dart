@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/base_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/auth_error_messages.dart';
@@ -162,16 +164,19 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       );
     }
   });
-  InputDecoration _decoration(String label, IconData icon) => InputDecoration(
-    labelText: label,
-    prefixIcon: Icon(icon),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-  );
+  InputDecoration _decoration(String label, IconData icon) =>
+      InputDecoration(labelText: label, prefixIcon: Icon(icon));
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
-    appBar: AppBar(
-      title: Text(widget.changePassword ? 'Alterar senha' : 'Recuperar senha'),
+    backgroundColor: AppCores.fundo,
+    appBar: PreferredSize(
+      preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
+      child: CabecalhoAmarelo(
+        titulo: widget.changePassword ? 'Alterar senha' : 'Recuperar senha',
+        aoVoltar: Navigator.of(context).canPop()
+            ? () => Navigator.of(context).maybePop()
+            : null,
+      ),
     ),
     body: SafeArea(
       child: SingleChildScrollView(
@@ -196,10 +201,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                         ? 'Escolha sua nova senha'
                         : 'Informe o email da sua conta',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTexto.titulo(24),
                   ),
                   const SizedBox(height: 20),
                   if (!_verified) ...[
@@ -443,7 +445,6 @@ class _EmailConfirmationScreenState extends State<EmailConfirmationScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                     labelText: 'Código de confirmação',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 20),

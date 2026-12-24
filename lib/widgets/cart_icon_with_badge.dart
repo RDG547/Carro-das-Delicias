@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/cart_service.dart';
 import '../services/main_navigation_service.dart';
 import 'main_navigation_provider.dart';
+import '../theme/app_theme.dart';
 
 class CartIconWithBadge extends StatefulWidget {
   final Color? iconColor;
@@ -66,8 +67,8 @@ class _CartIconWithBadgeState extends State<CartIconWithBadge> {
             child: Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: Colors.red,
-                borderRadius: BorderRadius.circular(10),
+                color: Paleta.goiaba,
+                borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: Colors.white, width: 1),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),

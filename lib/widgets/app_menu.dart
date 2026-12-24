@@ -12,6 +12,7 @@ import '../services/remote_push_service.dart';
 import '../services/user_presence_service.dart';
 import '../utils/realtime_auth_utils.dart';
 import 'notification_menu_entry.dart';
+import '../theme/app_theme.dart';
 
 // ValueNotifier global para o status da Kombi (compartilhado entre todas instâncias)
 final ValueNotifier<bool> kombiOnlineStatus = ValueNotifier<bool>(false);
@@ -313,10 +314,10 @@ class _AppMenuState extends State<AppMenu> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: AppCores.amareloClaro,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: color),
+            child: Icon(icon, color: AppCores.cafe),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -325,7 +326,7 @@ class _AppMenuState extends State<AppMenu> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
           ),
-          Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+          Icon(Icons.arrow_forward_ios, size: 16, color: Paleta.po[600]),
         ],
       ),
     );
@@ -407,7 +408,7 @@ class _AppMenuState extends State<AppMenu> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao fazer logout: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -419,7 +420,7 @@ class _AppMenuState extends State<AppMenu> {
       return CircleAvatar(
         radius: radius,
         backgroundImage: NetworkImage(_avatarUrl!),
-        backgroundColor: Colors.grey[300],
+        backgroundColor: Paleta.po[300],
         onBackgroundImageError: (_, _) {
           // Se houver erro ao carregar a imagem, vai mostrar a inicial
         },
@@ -430,7 +431,7 @@ class _AppMenuState extends State<AppMenu> {
     // Fallback visual padronizado do perfil.
     return CircleAvatar(
       radius: radius,
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Paleta.po[100],
       child: ClipOval(
         child: Image.asset(
           'assets/icons/appbar/profile.png',
@@ -440,7 +441,7 @@ class _AppMenuState extends State<AppMenu> {
           errorBuilder: (_, _, _) => Icon(
             widget.isGuestMode ? Icons.visibility_rounded : Icons.person,
             size: radius,
-            color: Colors.grey[700],
+            color: Paleta.po[700],
           ),
         ),
       ),
@@ -452,8 +453,8 @@ class _AppMenuState extends State<AppMenu> {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
       decoration: BoxDecoration(
-        color: Colors.red,
-        borderRadius: BorderRadius.circular(10),
+        color: Paleta.goiaba,
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white, width: 1.4),
       ),
       child: Text(
@@ -481,7 +482,7 @@ class _AppMenuState extends State<AppMenu> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: widget.isGuestMode ? Colors.grey[400]! : Colors.black,
+                color: widget.isGuestMode ? Paleta.po[400]! : Paleta.cafe,
                 width: 2,
               ),
             ),
@@ -496,7 +497,7 @@ class _AppMenuState extends State<AppMenu> {
         ],
       ),
       offset: const Offset(0, 50),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       elevation: 8,
       onOpened: () {
         if (!widget.isGuestMode) {
@@ -589,7 +590,7 @@ class _AppMenuState extends State<AppMenu> {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: Colors.black,
+                          color: Paleta.cafe,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -602,17 +603,17 @@ class _AppMenuState extends State<AppMenu> {
                           ),
                           decoration: BoxDecoration(
                             color: widget.isAdmin
-                                ? Colors.red[100]
-                                : Colors.blue[100],
-                            borderRadius: BorderRadius.circular(8),
+                                ? Paleta.goiaba[100]
+                                : AppCores.amareloClaro,
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
                             widget.isAdmin ? 'Administrador' : 'Cliente',
                             style: TextStyle(
                               color: widget.isAdmin
-                                  ? Colors.red[700]
-                                  : Colors.blue[700],
-                              fontSize: 12,
+                                  ? Paleta.goiaba[700]
+                                  : AppCores.cafe,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -621,8 +622,8 @@ class _AppMenuState extends State<AppMenu> {
                         Text(
                           'Modo de visualização',
                           style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 12,
+                            color: Paleta.po[600],
+                            fontSize: 13.5,
                           ),
                         ),
                     ],
@@ -644,14 +645,14 @@ class _AppMenuState extends State<AppMenu> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppCores.amareloClaro,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     widget.isGuestMode
                         ? Icons.visibility_rounded
                         : Icons.person_rounded,
-                    color: Colors.blue[700],
+                    color: AppCores.cafe,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -664,11 +665,7 @@ class _AppMenuState extends State<AppMenu> {
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Colors.grey[600],
-                ),
+                Icon(Icons.arrow_forward_ios, size: 16, color: Paleta.po[600]),
               ],
             ),
           ),
@@ -697,12 +694,12 @@ class _AppMenuState extends State<AppMenu> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.purple[50],
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppCores.amareloClaro,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       Icons.admin_panel_settings_sharp,
-                      color: Colors.purple[700],
+                      color: AppCores.cafe,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -718,7 +715,7 @@ class _AppMenuState extends State<AppMenu> {
                   Icon(
                     Icons.arrow_forward_ios,
                     size: 16,
-                    color: Colors.grey[600],
+                    color: Paleta.po[600],
                   ),
                 ],
               ),
@@ -739,16 +736,12 @@ class _AppMenuState extends State<AppMenu> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: isKombiOnlineLocal
-                            ? Colors.green[50]
-                            : Colors.grey[50],
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppCores.amareloClaro,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
                         Icons.location_on_rounded,
-                        color: isKombiOnlineLocal
-                            ? Colors.green[700]
-                            : Colors.grey[700],
+                        color: AppCores.cafe,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -768,9 +761,9 @@ class _AppMenuState extends State<AppMenu> {
                       ),
                       decoration: BoxDecoration(
                         color: isKombiOnlineLocal
-                            ? Colors.green[100]
-                            : Colors.grey[100],
-                        borderRadius: BorderRadius.circular(12),
+                            ? Paleta.folha[100]
+                            : Paleta.po[100],
+                        borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -779,18 +772,18 @@ class _AppMenuState extends State<AppMenu> {
                             Icons.circle,
                             size: 8,
                             color: isKombiOnlineLocal
-                                ? Colors.green[700]
-                                : Colors.grey[700],
+                                ? Paleta.folha[700]
+                                : Paleta.po[700],
                           ),
                           const SizedBox(width: 4),
                           Text(
                             isKombiOnlineLocal ? 'Online' : 'Offline',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isKombiOnlineLocal
-                                  ? Colors.green[700]
-                                  : Colors.grey[700],
+                                  ? Paleta.folha[700]
+                                  : Paleta.po[700],
                             ),
                           ),
                         ],
@@ -800,7 +793,7 @@ class _AppMenuState extends State<AppMenu> {
                     Icon(
                       Icons.arrow_forward_ios,
                       size: 16,
-                      color: Colors.grey[600],
+                      color: Paleta.po[600],
                     ),
                   ],
                 ),
@@ -813,7 +806,7 @@ class _AppMenuState extends State<AppMenu> {
           value: 'support_legal',
           child: _buildSimpleMenuItem(
             icon: Icons.policy_outlined,
-            color: Colors.teal,
+            color: Paleta.folha,
             label: 'Ajuda e Políticas',
           ),
         ),
@@ -832,15 +825,15 @@ class _AppMenuState extends State<AppMenu> {
                   height: 36,
                   decoration: BoxDecoration(
                     color: widget.isGuestMode
-                        ? Colors.green[50]
-                        : Colors.red[50],
-                    borderRadius: BorderRadius.circular(8),
+                        ? Paleta.folha[50]
+                        : Paleta.goiaba[50],
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     widget.isGuestMode ? Icons.login_sharp : Icons.logout_sharp,
                     color: widget.isGuestMode
-                        ? Colors.green[700]
-                        : Colors.red[700],
+                        ? Paleta.folha[700]
+                        : Paleta.goiaba[700],
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -853,11 +846,7 @@ class _AppMenuState extends State<AppMenu> {
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Colors.grey[600],
-                ),
+                Icon(Icons.arrow_forward_ios, size: 16, color: Paleta.po[600]),
               ],
             ),
           ),

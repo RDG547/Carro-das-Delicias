@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Gerenciador de estados de carregamento para widgets específicos
 class LoadingManager extends ChangeNotifier {
@@ -99,7 +100,7 @@ class LoadingOverlay extends StatelessWidget {
             child,
             if (isLoading)
               Container(
-                color: overlayColor ?? Colors.black.withValues(alpha: 0.3),
+                color: overlayColor ?? Paleta.cafe.withValues(alpha: 0.3),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -159,12 +160,12 @@ class DynamicLoadingButton extends StatelessWidget {
           child: ElevatedButton(
             onPressed: isLoading ? null : onPressed,
             style: ElevatedButton.styleFrom(
-              backgroundColor: backgroundColor ?? Colors.black,
+              backgroundColor: backgroundColor ?? Paleta.cafe,
               foregroundColor: textColor ?? Colors.white,
               minimumSize: const Size.fromHeight(54),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
               ),
               elevation: 2,
             ),

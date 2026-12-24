@@ -24,6 +24,9 @@ import 'stripe_payment_screen.dart';
 import '../widgets/d_plus_one_info_dialog.dart';
 import '../widgets/category_icon_widget.dart';
 import '../widgets/scroll_down_indicator.dart';
+import '../theme/app_theme.dart';
+import '../widgets/aviso_vazio.dart';
+import '../widgets/base_screen.dart';
 
 String _resolveCheckoutCategoryIcon(String? categoryName, dynamic rawIcon) {
   final name = categoryName?.trim();
@@ -462,7 +465,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 ),
               ],
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -629,7 +632,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Erro ao validar a localização: $error'),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
         ),
       );
     } finally {
@@ -646,7 +649,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Ative a localização do dispositivo para continuar.'),
-            backgroundColor: Colors.orange,
+            backgroundColor: Paleta.caramelo,
           ),
         );
       }
@@ -663,7 +666,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Permissão de localização negada.'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -769,7 +772,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             ),
           ],
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Paleta.caramelo,
         duration: Duration(seconds: 4),
       ),
     );
@@ -781,10 +784,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Row(
           children: [
-            Icon(Icons.location_off, color: Colors.red[700]),
+            Icon(Icons.location_off, color: Paleta.goiaba[700]),
             const SizedBox(width: 10),
             const Expanded(child: Text('Fora da área de entrega')),
           ],
@@ -811,20 +814,20 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     String text;
 
     if (_isCheckingDeliveryArea) {
-      color = Colors.blue;
+      color = Paleta.anil;
       icon = Icons.sync;
       text = 'Verificando área de entrega...';
     } else if (validation == null) {
-      color = Colors.grey;
+      color = Paleta.po;
       icon = Icons.info_outline;
       text =
           'Digite endereço, número, bairro, cidade e CEP para confirmar se atendemos à região.';
     } else if (validation.atende) {
-      color = Colors.green;
+      color = Paleta.folha;
       icon = Icons.check_circle_outline;
       text = 'Endereço dentro da área de entrega.';
     } else {
-      color = Colors.red;
+      color = Paleta.goiaba;
       icon = Icons.location_off_outlined;
       text = validation.message ?? 'Ainda não entregamos neste endereço.';
     }
@@ -834,7 +837,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         border: Border.all(color: color.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -854,8 +857,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             child: Text(
               text,
               style: TextStyle(
-                color: color == Colors.grey ? Colors.grey[700] : color,
-                fontSize: 12,
+                color: color == Paleta.po ? Paleta.po[700] : color,
+                fontSize: 13.5,
                 fontWeight: validation?.atende == true
                     ? FontWeight.w700
                     : FontWeight.w500,
@@ -999,25 +1002,22 @@ class _CheckoutScreenState extends State<CheckoutScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppCores.fundo,
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: const Text(
-          'Finalizar Pedido',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
+        child: CabecalhoAmarelo(
+          titulo: 'Finalizar pedido',
+          aoVoltar: () => Navigator.of(context).maybePop(),
+          acoes: [
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: 'Informação sobre entrega',
+              onPressed: () =>
+                  DPlusOneInfoDialog.show(context, forceShow: true),
+            ),
+          ],
         ),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'Informação sobre entrega',
-            onPressed: () => DPlusOneInfoDialog.show(context, forceShow: true),
-          ),
-        ],
       ),
       body: _cartService.isEmpty
           ? _buildEmptyCart()
@@ -1041,46 +1041,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     );
   }
 
-  Widget _buildEmptyCart() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.shopping_cart_outlined,
-            size: 120,
-            color: Colors.grey[400],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Carrinho vazio',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[600],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Adicione produtos ao carrinho\npara finalizar seu pedido',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, color: Colors.grey[500]),
-          ),
-          const SizedBox(height: 32),
-          ElevatedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Voltar'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildEmptyCart() => AvisoVazio(
+    titulo: 'Carrinho vazio',
+    texto: 'Adicione produtos ao carrinho\npara finalizar seu pedido',
+    botao: 'Voltar',
+    icone: Icons.arrow_back_rounded,
+    aoTocar: () => Navigator.pop(context),
+  );
 
   Widget _buildCheckoutForm({required bool keyboardVisible}) {
     return Form(
@@ -1120,8 +1087,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Widget _buildOrderSummary() {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1129,15 +1095,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.receipt_long, color: Colors.green[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Resumo do Pedido',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
-                  ),
+                Icon(Icons.receipt_long, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Resumo do pedido', style: AppTexto.titulo(20)),
                 ),
               ],
             ),
@@ -1153,12 +1114,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 icon: const Icon(Icons.add_shopping_cart, size: 18),
                 label: const Text('Adicionar mais itens'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.green[700],
-                  side: BorderSide(color: Colors.green[300]!),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  minimumSize: const Size.fromHeight(50),
                 ),
               ),
             ),
@@ -1167,10 +1123,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Subtotal:', style: TextStyle(fontSize: 14)),
+                Text('Subtotal', style: AppTexto.corpo(15)),
                 Text(
                   CurrencyFormatter.format(_cartService.total),
-                  style: const TextStyle(fontSize: 14),
+                  style: AppTexto.corpo(15),
                 ),
               ],
             ),
@@ -1183,7 +1139,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                     children: [
                       Text(
                         'Taxa de serviço',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 13.5, color: Paleta.po[600]),
                       ),
                       const SizedBox(width: 4),
                       Tooltip(
@@ -1193,14 +1149,14 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         child: Icon(
                           Icons.info_outline,
                           size: 14,
-                          color: Colors.grey[500],
+                          color: Paleta.po[500],
                         ),
                       ),
                     ],
                   ),
                   Text(
                     CurrencyFormatter.format(_taxaServico),
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 13.5, color: Paleta.po[600]),
                   ),
                 ],
               ),
@@ -1209,17 +1165,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total:',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
                 Text(
                   CurrencyFormatter.format(_totalComTaxa),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
-                  ),
+                  style: AppTexto.titulo(23),
                 ),
               ],
             ),
@@ -1346,9 +1295,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey[200]!),
+        color: Paleta.po[50],
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Paleta.po[200]!),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1356,7 +1305,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           ProductPhotoTap(
             images: imageUrl == null ? const [] : [imageUrl],
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
               child: SizedBox(
                 width: 44,
                 height: 44,
@@ -1395,15 +1344,15 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 const SizedBox(height: 3),
                 Text(
                   CurrencyFormatter.format(item.preco),
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                  style: TextStyle(fontSize: 13.5, color: Paleta.po[700]),
                 ),
                 if (item.tamanhoSelecionado != null) ...[
                   const SizedBox(height: 3),
                   Text(
                     'Tamanho: ${_formatOption(item.tamanhoSelecionado!)}',
                     style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[600],
+                      fontSize: 13,
+                      color: Paleta.po[600],
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -1413,8 +1362,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   Text(
                     'Sabor: ${_formatOption(item.saborSelecionado!)}',
                     style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[600],
+                      fontSize: 13,
+                      color: Paleta.po[600],
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -1432,8 +1381,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   'Quantidade',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey[600],
+                    fontSize: 12.5,
+                    color: Paleta.po[600],
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1446,7 +1395,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: Colors.green[700],
+                    color: Paleta.folha[700],
                   ),
                 ),
               ],
@@ -1463,15 +1412,15 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       return Column(children: items.map(_buildCheckoutSummaryItem).toList());
     }
 
-    return SizedBox(
-      height: 372,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 380),
       child: Scrollbar(
         controller: _orderSummaryScrollController,
         thumbVisibility: true,
         child: ListView.builder(
           controller: _orderSummaryScrollController,
           primary: false,
-          itemExtent: 124,
+          shrinkWrap: true,
           padding: const EdgeInsets.only(right: 8),
           itemCount: items.length,
           itemBuilder: (context, index) =>
@@ -1486,7 +1435,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     required String? categoryIcon,
   }) {
     return Container(
-      color: Colors.orange[50],
+      color: Paleta.caramelo[50],
       child: Center(
         child: CategoryIconWidget(
           icone: _resolveCheckoutCategoryIcon(categoryName, categoryIcon),
@@ -1502,7 +1451,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: Paleta.po[300]!),
       ),
       child: Row(
         children: [
@@ -1516,7 +1465,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             child: Text(
               item.quantidade.toString(),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
             ),
           ),
           _buildCheckoutQuantityButton(
@@ -1541,7 +1490,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         borderRadius: BorderRadius.circular(999),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
-          child: Icon(icon, size: 16, color: Colors.grey[800]),
+          child: Icon(icon, size: 16, color: Paleta.po[800]),
         ),
       ),
     );
@@ -1549,8 +1498,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Widget _buildCustomerDataSection() {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1558,28 +1506,20 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.person, color: Colors.blue[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Dados do Cliente',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue[700],
-                  ),
-                ),
-                const Spacer(),
+                Icon(Icons.person, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Seus dados', style: AppTexto.titulo(20))),
                 if (_isLoadingUserData)
                   SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.blue[700],
+                      color: Paleta.anil[700],
                     ),
                   )
                 else if (_nomeController.text.isNotEmpty)
-                  Icon(Icons.check_circle, color: Colors.green[600], size: 20),
+                  Icon(Icons.check_circle, color: Paleta.folha[600], size: 20),
               ],
             ),
             const SizedBox(height: 16),
@@ -1589,7 +1529,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               decoration: const InputDecoration(
                 labelText: 'Nome completo *',
                 prefixIcon: Icon(Icons.person_outline),
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -1606,7 +1545,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 labelText: 'Telefone/WhatsApp *',
                 prefixIcon: Icon(Icons.phone),
                 prefixText: '+55 ',
-                border: OutlineInputBorder(),
                 hintText: '(21) 99086-5138',
               ),
               keyboardType: TextInputType.phone,
@@ -1630,8 +1568,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Widget _buildDeliveryAddressSection() {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1639,14 +1576,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.location_on, color: Colors.orange[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Endereço de Entrega',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.orange[700],
+                Icon(Icons.location_on, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Endereço de entrega',
+                    style: AppTexto.titulo(20),
                   ),
                 ),
               ],
@@ -1658,7 +1593,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               decoration: const InputDecoration(
                 labelText: 'Endereço *',
                 prefixIcon: Icon(Icons.home),
-                border: OutlineInputBorder(),
                 hintText: 'Rua, avenida...',
               ),
               textInputAction: TextInputAction.next,
@@ -1683,7 +1617,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                     decoration: const InputDecoration(
                       labelText: 'Número *',
                       prefixIcon: Icon(Icons.door_front_door_outlined),
-                      border: OutlineInputBorder(),
                       hintText: 'Nº',
                     ),
                     keyboardType: TextInputType.streetAddress,
@@ -1704,7 +1637,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                     decoration: const InputDecoration(
                       labelText: 'CEP *',
                       prefixIcon: Icon(Icons.pin_drop),
-                      border: OutlineInputBorder(),
                       hintText: '00000-000',
                     ),
                     keyboardType: TextInputType.number,
@@ -1734,7 +1666,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               decoration: const InputDecoration(
                 labelText: 'Complemento',
                 prefixIcon: Icon(Icons.apartment),
-                border: OutlineInputBorder(),
                 hintText: 'Casa, bloco, apto, referência...',
               ),
             ),
@@ -1745,7 +1676,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               decoration: const InputDecoration(
                 labelText: 'Bairro *',
                 prefixIcon: Icon(Icons.holiday_village),
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -1761,7 +1691,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               decoration: const InputDecoration(
                 labelText: 'Cidade *',
                 prefixIcon: Icon(Icons.location_city),
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -1799,14 +1728,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue[700],
+                        backgroundColor: AppCores.cafe,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.blue[200],
-                        disabledForegroundColor: Colors.white70,
-                        elevation: 2,
+                        disabledBackgroundColor: Paleta.po[300],
+                        disabledForegroundColor: AppCores.cafe,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(15),
                         ),
                       ),
                     ),
@@ -1843,14 +1771,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange[700],
+                        backgroundColor: AppCores.cafe,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.orange[200],
-                        disabledForegroundColor: Colors.white70,
-                        elevation: 2,
+                        disabledBackgroundColor: Paleta.po[300],
+                        disabledForegroundColor: AppCores.cafe,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(15),
                         ),
                       ),
                     ),
@@ -1880,8 +1807,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     final bool isAdmin = _isAdmin;
 
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1889,14 +1815,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.payment, color: Colors.purple[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Método de Pagamento',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.purple[700],
+                Icon(Icons.payment, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Como você quer pagar?',
+                    style: AppTexto.titulo(20),
                   ),
                 ),
               ],
@@ -1916,13 +1840,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: _metodoPagamento == 'pix'
-                        ? Theme.of(context).primaryColor
-                        : Colors.grey.shade300,
+                        ? AppCores.cafe
+                        : Paleta.po.shade300,
                     width: 2,
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   color: _metodoPagamento == 'pix'
-                      ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                      ? AppCores.amareloClaro
                       : null,
                 ),
                 child: Row(
@@ -1934,12 +1858,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _metodoPagamento == 'pix'
-                              ? Theme.of(context).primaryColor
-                              : Colors.grey,
+                              ? AppCores.cafe
+                              : Paleta.po,
                           width: 2,
                         ),
                         color: _metodoPagamento == 'pix'
-                            ? Theme.of(context).primaryColor
+                            ? AppCores.cafe
                             : Colors.transparent,
                       ),
                       child: _metodoPagamento == 'pix'
@@ -1977,8 +1901,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                                 Text(
                                   'Pagamento no app',
                                   style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey,
+                                    fontSize: 14,
+                                    color: Paleta.po,
                                   ),
                                 ),
                               ],
@@ -2007,13 +1931,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: _metodoPagamento == 'credito'
-                        ? Theme.of(context).primaryColor
-                        : Colors.grey.shade300,
+                        ? AppCores.cafe
+                        : Paleta.po.shade300,
                     width: 2,
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   color: _metodoPagamento == 'credito'
-                      ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                      ? AppCores.amareloClaro
                       : null,
                 ),
                 child: Row(
@@ -2025,12 +1949,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _metodoPagamento == 'credito'
-                              ? Theme.of(context).primaryColor
-                              : Colors.grey,
+                              ? AppCores.cafe
+                              : Paleta.po,
                           width: 2,
                         ),
                         color: _metodoPagamento == 'credito'
-                            ? Theme.of(context).primaryColor
+                            ? AppCores.cafe
                             : Colors.transparent,
                       ),
                       child: _metodoPagamento == 'credito'
@@ -2066,8 +1990,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                                 Text(
                                   'Pagamento no app',
                                   style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey,
+                                    fontSize: 14,
+                                    color: Paleta.po,
                                   ),
                                 ),
                               ],
@@ -2104,7 +2028,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                                   ? '🔒 O pagamento em dinheiro foi liberado apenas para clientes autenticados.'
                                   : '🔒 Você precisa de $pedidosMinimosDinheiro pedidos concluídos para pagar em dinheiro. Progresso: $_pedidosConcluidos/$pedidosMinimosDinheiro',
                             ),
-                            backgroundColor: Colors.orange,
+                            backgroundColor: Paleta.caramelo,
                           ),
                         );
                       },
@@ -2113,13 +2037,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: _metodoPagamento == 'dinheiro' && podeUsarDinheiro
-                          ? Theme.of(context).primaryColor
-                          : Colors.grey.shade300,
+                          ? AppCores.cafe
+                          : Paleta.po.shade300,
                       width: 2,
                     ),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(14),
                     color: _metodoPagamento == 'dinheiro' && podeUsarDinheiro
-                        ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                        ? AppCores.amareloClaro
                         : null,
                   ),
                   child: Row(
@@ -2133,13 +2057,13 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                             color:
                                 _metodoPagamento == 'dinheiro' &&
                                     podeUsarDinheiro
-                                ? Theme.of(context).primaryColor
-                                : Colors.grey,
+                                ? AppCores.cafe
+                                : Paleta.po,
                             width: 2,
                           ),
                           color:
                               _metodoPagamento == 'dinheiro' && podeUsarDinheiro
-                              ? Theme.of(context).primaryColor
+                              ? AppCores.cafe
                               : Colors.transparent,
                         ),
                         child:
@@ -2198,10 +2122,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 14,
                                       color: podeUsarDinheiro
-                                          ? Colors.grey
-                                          : Colors.orange,
+                                          ? Paleta.po
+                                          : Paleta.caramelo,
                                     ),
                                   ),
                                 ],
@@ -2224,7 +2148,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   controller: _trocoController,
                   decoration: InputDecoration(
                     labelText: 'Troco para quanto?',
-                    border: const OutlineInputBorder(),
                     hintText: 'Ex: R\$ 50,00',
                     helperText:
                         'Total: ${CurrencyFormatter.format(_totalComTaxa)}',
@@ -2270,14 +2193,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _isPedidoTeste
-                          ? Colors.deepPurple
-                          : Colors.grey.shade300,
+                      color: _isPedidoTeste ? Paleta.uva : Paleta.po.shade300,
                       width: 2,
                     ),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(14),
                     color: _isPedidoTeste
-                        ? Colors.deepPurple.withValues(alpha: 0.1)
+                        ? Paleta.uva.withValues(alpha: 0.1)
                         : null,
                   ),
                   child: Row(
@@ -2288,12 +2209,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: _isPedidoTeste
-                                ? Colors.deepPurple
-                                : Colors.grey,
+                            color: _isPedidoTeste ? Paleta.uva : Paleta.po,
                             width: 2,
                           ),
-                          color: _isPedidoTeste ? Colors.deepPurple : null,
+                          color: _isPedidoTeste ? Paleta.uva : null,
                         ),
                         child: _isPedidoTeste
                             ? const Icon(
@@ -2304,7 +2223,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                             : null,
                       ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.science, color: Colors.deepPurple),
+                      const Icon(Icons.science, color: Paleta.uva),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Column(
@@ -2317,8 +2236,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                             Text(
                               'Sem pagamento. O pedido será marcado como teste.',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
+                                fontSize: 13.5,
+                                color: Paleta.po,
                               ),
                             ),
                           ],
@@ -2456,9 +2375,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: selected
-                                ? Colors.orange[700]
+                                ? Paleta.caramelo[700]
                                 : weekend
-                                ? Colors.grey[200]
+                                ? Paleta.po[200]
                                 : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
@@ -2468,8 +2387,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                               color: selected
                                   ? Colors.white
                                   : disabled
-                                  ? Colors.grey[400]
-                                  : Colors.black,
+                                  ? Paleta.po[400]
+                                  : Paleta.cafe,
                               fontWeight: selected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -2554,15 +2473,15 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.orange[50],
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.orange[200]!),
+                          color: Paleta.caramelo[50],
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Paleta.caramelo[200]!),
                         ),
                         child: Text(
                           warning!,
                           style: TextStyle(
-                            color: Colors.orange[900],
-                            fontSize: 12,
+                            color: Paleta.caramelo[900],
+                            fontSize: 13.5,
                           ),
                         ),
                       ),
@@ -2630,8 +2549,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     final policyLabel = _deliveryPolicyLabel();
 
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -2639,16 +2557,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.calendar_today, color: Colors.orange[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Entrega',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.orange[700],
-                  ),
-                ),
+                Icon(Icons.calendar_today, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Entrega', style: AppTexto.titulo(20))),
               ],
             ),
             const SizedBox(height: 12),
@@ -2656,13 +2567,17 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.orange[50],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.orange[200]!),
+                color: Paleta.caramelo[50],
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Paleta.caramelo[200]!),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: Colors.orange[700]),
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: Paleta.caramelo[700],
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -2673,16 +2588,16 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                               ? 'Entrega padrão: ${_formatDate(dataMinima)} ($policyLabel)'
                               : 'Sem agendamento: entrega em ${_formatDate(dataMinima)}',
                           style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.orange[800],
+                            fontSize: 13.5,
+                            color: Paleta.caramelo[800],
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Deseja receber em outra data? Agende abaixo para escolher o dia de sua preferência.',
                           style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.orange[600],
+                            fontSize: 13,
+                            color: Paleta.caramelo[600],
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -2721,15 +2636,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                           : 'Escolher data',
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.orange[700],
-                      side: BorderSide(color: Colors.orange[300]!),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                      minimumSize: const Size.fromHeight(50),
                     ),
                   ),
                 ),
@@ -2737,7 +2644,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: () => setState(() => _dataEntrega = null),
-                    icon: const Icon(Icons.close, color: Colors.red),
+                    icon: const Icon(Icons.close, color: Paleta.goiaba),
                     tooltip: 'Remover agendamento (usar D+1)',
                   ),
                 ],
@@ -2749,25 +2656,25 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.green[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.green[200]!),
+                  color: Paleta.folha[50],
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Paleta.folha[200]!),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.check_circle,
                       size: 16,
-                      color: Colors.green[700],
+                      color: Paleta.folha[700],
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Entrega agendada para ${_formatDate(_dataEntrega!)}',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.green[700],
+                          color: Paleta.folha[700],
                         ),
                       ),
                     ),
@@ -2783,8 +2690,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Widget _buildObservationsSection() {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -2792,15 +2698,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.note, color: Colors.grey[700]),
-                const SizedBox(width: 8),
-                Text(
-                  'Observações',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey[700],
-                  ),
+                Icon(Icons.note, color: AppCores.cafe),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Observações', style: AppTexto.titulo(20)),
                 ),
               ],
             ),
@@ -2810,7 +2711,6 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               controller: _observacoesController,
               decoration: const InputDecoration(
                 labelText: 'Observação do pedido (opcional)',
-                border: OutlineInputBorder(),
                 hintText: 'Ex: Entregar no portão, campainha não funciona...',
               ),
               maxLines: 3,
@@ -2825,75 +2725,69 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Widget _buildBottomBar() {
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
-        ),
+        boxShadow: AppCores.sombra,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
+        top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total do Pedido:',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total do pedido',
+                      style: AppTexto.corpo(15, peso: FontWeight.w700),
+                    ),
+                    Text(
+                      _cartItemCountLabel,
+                      style: AppTexto.corpo(14, cor: AppCores.apoio),
+                    ),
+                  ],
                 ),
-                Flexible(
-                  child: Text(
-                    '${CurrencyFormatter.format(_totalComTaxa)} / $_cartItemCountLabel',
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green[700],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      CurrencyFormatter.format(_totalComTaxa),
+                      style: AppTexto.titulo(30),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
             SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 58,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _finalizarPedido,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppCores.amarelo,
+                  foregroundColor: AppCores.cafe,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  elevation: 2,
                 ),
                 child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Row(
+                    ? const CircularProgressIndicator(color: AppCores.cafe)
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_circle, size: 24),
-                          SizedBox(width: 12),
+                          const Icon(Icons.check_circle_rounded, size: 24),
+                          const SizedBox(width: 10),
                           Text(
-                            'Confirmar Pedido',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            'Confirmar pedido',
+                            style: AppTexto.corpo(17, peso: FontWeight.w800),
                           ),
                         ],
                       ),
@@ -2917,7 +2811,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, preencha seu nome completo')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -2934,7 +2828,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, preencha seu telefone')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -2953,7 +2847,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               ),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -2970,7 +2864,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, preencha o número do endereço')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -2987,7 +2881,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, preencha o bairro')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -3004,7 +2898,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, preencha a cidade')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -3022,7 +2916,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               Expanded(child: Text('Por favor, informe um CEP válido')),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -3044,7 +2938,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               ),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -3068,7 +2962,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               ),
             ],
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           duration: Duration(seconds: 3),
         ),
       );
@@ -3151,7 +3045,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao finalizar pedido: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -3300,7 +3194,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       builder: (dialogContext) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.pending_actions, color: Colors.orange[700], size: 28),
+            Icon(Icons.pending_actions, color: Paleta.caramelo[700], size: 28),
             const SizedBox(width: 12),
             const Expanded(child: Text('Pagamento Pendente')),
           ],
@@ -3316,7 +3210,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.attach_money, color: Colors.green[700], size: 20),
+                  Icon(Icons.attach_money, color: Paleta.folha[700], size: 20),
                   const SizedBox(width: 4),
                   Text('Total: ${CurrencyFormatter.format(totalPedido)}'),
                 ],
@@ -3332,7 +3226,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               const SizedBox(height: 12),
               const Text(
                 'Você pode retomar esse pagamento a qualquer momento em "Meus Pedidos".',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(fontSize: 14, color: Paleta.po),
               ),
             ],
           ),
@@ -3359,7 +3253,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                   });
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
+                  backgroundColor: Paleta.caramelo,
                   foregroundColor: Colors.white,
                 ),
                 icon: const Icon(Icons.receipt_long),
@@ -3384,7 +3278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.green[700], size: 28),
+            Icon(Icons.check_circle, color: Paleta.folha[700], size: 28),
             const SizedBox(width: 12),
             const Text('Pedido Confirmado!'),
           ],
@@ -3400,7 +3294,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.attach_money, color: Colors.green[700], size: 20),
+                  Icon(Icons.attach_money, color: Paleta.folha[700], size: 20),
                   const SizedBox(width: 4),
                   Text('Total: ${CurrencyFormatter.format(totalPedido)}'),
                 ],
@@ -3418,19 +3312,19 @@ class _CheckoutScreenState extends State<CheckoutScreen>
               const SizedBox(height: 12),
               const Text(
                 'Se necessário, entraremos em contato para confirmar os detalhes da entrega.',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(fontSize: 14, color: Paleta.po),
               ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
-                  border: Border.all(color: Colors.red[300]!),
-                  borderRadius: BorderRadius.circular(8),
+                  color: Paleta.goiaba[50],
+                  border: Border.all(color: Paleta.goiaba[300]!),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(
                   '⚠️ Importante: Caso os dados de contato ou endereço informados estejam incorretos e não seja possível localizar o cliente, não haverá devolução do valor pago.',
-                  style: TextStyle(fontSize: 12, color: Colors.red),
+                  style: TextStyle(fontSize: 13.5, color: Paleta.goiaba),
                 ),
               ),
             ],
@@ -3450,7 +3344,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             icon: const Icon(Icons.check_circle, color: Colors.white),
             label: const Text('OK'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
+              backgroundColor: Paleta.folha,
               foregroundColor: Colors.white,
             ),
           ),
@@ -3482,7 +3376,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           width: size,
           height: size,
           errorBuilder: (context, error, stackTrace) =>
-              Icon(Icons.payment, size: size, color: Colors.purple[700]),
+              Icon(Icons.payment, size: size, color: Paleta.uva[700]),
         );
       case 'credito':
       case 'debito':
@@ -3498,7 +3392,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
           height: size,
         );
       default:
-        return Icon(Icons.payment, size: size, color: Colors.purple[700]);
+        return Icon(Icons.payment, size: size, color: Paleta.uva[700]);
     }
   }
 
@@ -3572,7 +3466,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
               height: 4,
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: Paleta.po[300],
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
@@ -3582,12 +3476,12 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: Paleta.folha.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Icon(
                     Icons.add_shopping_cart,
-                    color: Colors.green[700],
+                    color: Paleta.folha[700],
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -3688,13 +3582,13 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
               ),
             ),
             label: Text(categoryName),
-            selectedColor: Colors.green[100],
-            backgroundColor: Colors.grey[100],
+            selectedColor: Paleta.folha[100],
+            backgroundColor: Paleta.po[100],
             side: BorderSide(
-              color: selected ? Colors.green[300]! : Colors.grey[300]!,
+              color: selected ? Paleta.folha[300]! : Paleta.po[300]!,
             ),
             labelStyle: TextStyle(
-              color: selected ? Colors.green[800] : Colors.black87,
+              color: selected ? Paleta.folha[800] : AppCores.cafe,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             ),
             shape: RoundedRectangleBorder(
@@ -3718,11 +3612,11 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Paleta.po[200]!),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Paleta.cafe.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -3731,7 +3625,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(15),
             child: SizedBox(
               width: 58,
               height: 58,
@@ -3787,9 +3681,9 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
                   'Quantidade',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[600],
+                    color: Paleta.po[600],
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -3802,12 +3696,12 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
                         ? () => _addProduct(product)
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: Paleta.folha,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: Colors.grey[300],
+                      disabledBackgroundColor: Paleta.po[300],
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(15),
                       ),
                     ),
                     child: isAdding
@@ -3832,7 +3726,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
 
   Widget _buildProductPlaceholder(Map<String, dynamic> product) {
     return Container(
-      color: Colors.green[50],
+      color: Paleta.folha[50],
       child: Center(
         child: CategoryIconWidget(
           icone: product['categoria_icone'],
@@ -3851,9 +3745,9 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.06),
+          color: Paleta.cafe.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+          border: Border.all(color: Paleta.cafe.withValues(alpha: 0.08)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -3876,7 +3770,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
                 style: const TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black87,
+                  color: AppCores.cafe,
                 ),
               ),
             ),
@@ -3900,9 +3794,9 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
     return Container(
       height: 32,
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: Paleta.po[50],
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: Paleta.po[300]!),
       ),
       child: Row(
         children: [
@@ -3916,7 +3810,10 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
             child: Text(
               quantity.toString(),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           _buildModalQuantityButton(
@@ -3942,7 +3839,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
           child: Icon(
             icon,
             size: 15,
-            color: onPressed == null ? Colors.grey[400] : Colors.grey[800],
+            color: onPressed == null ? Paleta.po[400] : Paleta.po[800],
           ),
         ),
       ),
@@ -3960,7 +3857,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
     if (currentPrice == null) {
       return Text(
         'Sem preço',
-        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        style: TextStyle(fontSize: 13.5, color: Paleta.po[600]),
       );
     }
 
@@ -3971,8 +3868,8 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
           Text(
             CurrencyFormatter.format(previousPrice),
             style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey[600],
+              fontSize: 13,
+              color: Paleta.po[600],
               decoration: TextDecoration.lineThrough,
               height: 1.05,
             ),
@@ -3987,9 +3884,9 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
             Text(
               '${hasMultiplePrices ? 'A partir de ' : ''}${CurrencyFormatter.format(currentPrice)}',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
-                color: hasDiscount ? Colors.orange : Colors.green[700],
+                color: hasDiscount ? Paleta.caramelo : Paleta.folha[700],
                 height: 1.05,
               ),
             ),
@@ -4063,7 +3960,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.orange,
+        color: Paleta.caramelo,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -4102,7 +3999,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Erro ao adicionar produto: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -4118,7 +4015,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.wifi_off, size: 42, color: Colors.grey[500]),
+          Icon(Icons.wifi_off, size: 42, color: Paleta.po[500]),
           const SizedBox(height: 10),
           const Text(
             'Não foi possível carregar os produtos',
@@ -4131,7 +4028,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
             textAlign: TextAlign.center,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 13.5, color: Paleta.po[600]),
           ),
           const SizedBox(height: 14),
           OutlinedButton.icon(
@@ -4149,7 +4046,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_2_outlined, size: 42, color: Colors.grey[500]),
+          Icon(Icons.inventory_2_outlined, size: 42, color: Paleta.po[500]),
           const SizedBox(height: 10),
           const Text(
             'Nenhum produto disponível',
@@ -4164,7 +4061,7 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
     return Center(
       child: Text(
         'Nenhum produto nessa categoria',
-        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+        style: TextStyle(fontSize: 14, color: Paleta.po[600]),
       ),
     );
   }
@@ -4237,10 +4134,8 @@ class _DeliveryLocationPickerPageState
     );
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Paleta.cafe,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
         title: const Text('Selecionar no mapa'),
         centerTitle: true,
         actions: [
@@ -4249,7 +4144,7 @@ class _DeliveryLocationPickerPageState
             child: const Text(
               'OK',
               style: TextStyle(
-                color: Colors.white,
+                color: AppCores.cafe,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -4281,7 +4176,7 @@ class _DeliveryLocationPickerPageState
               child: Icon(
                 Icons.location_pin,
                 size: 54,
-                color: Colors.red[700],
+                color: Paleta.goiaba[700],
                 shadows: const [
                   Shadow(
                     blurRadius: 8,
@@ -4299,7 +4194,7 @@ class _DeliveryLocationPickerPageState
             child: Material(
               color: Colors.white,
               elevation: 4,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -4307,7 +4202,7 @@ class _DeliveryLocationPickerPageState
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.add_location_alt, color: Colors.orange[700]),
+                    Icon(Icons.add_location_alt, color: Paleta.caramelo[700]),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
@@ -4329,20 +4224,20 @@ class _DeliveryLocationPickerPageState
               right: 16,
               top: 86,
               child: Material(
-                color: Colors.red[50],
+                color: Paleta.goiaba[50],
                 elevation: 2,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(15),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, color: Colors.red[700]),
+                      Icon(Icons.error_outline, color: Paleta.goiaba[700]),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _mapError!,
                           style: TextStyle(
-                            color: Colors.red[800],
+                            color: Paleta.goiaba[800],
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -4363,15 +4258,16 @@ class _DeliveryLocationPickerPageState
                 icon: const Icon(Icons.check_circle),
                 label: const Text('Confirmar localização'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: Paleta.folha,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(
+                    fontFamily: 'Figtree',
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
               ),

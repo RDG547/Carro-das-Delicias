@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../services/cart_service.dart';
 import '../utils/constants.dart';
+import '../theme/app_theme.dart';
+import 'cartao_produto.dart';
+import 'category_icon_widget.dart';
 
 class CartItemCard extends StatelessWidget {
   final CartItem item;
@@ -24,35 +27,45 @@ class CartItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: margin,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppCores.cartao,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppCores.sombra,
       ),
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                ProductPhotoTap(
-                  images: item.imagemUrl?.trim().isNotEmpty == true
-                      ? [item.imagemUrl!]
-                      : const [],
-                  child: _buildProductImage(),
-                ),
-                const SizedBox(width: 16),
-                Expanded(child: _buildProductInfo()),
-                _buildQuantitySummary(),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProductPhotoTap(
+                images: item.imagemUrl?.trim().isNotEmpty == true
+                    ? [item.imagemUrl!]
+                    : const [],
+                child: _buildProductImage(),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: _buildProductInfo()),
+            ],
           ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _buildQuantityControls(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    CurrencyFormatter.format(item.subtotal),
+                    style: AppTexto.titulo(23),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           _buildObservationsField(),
         ],
       ),
@@ -60,237 +73,138 @@ class CartItemCard extends StatelessWidget {
   }
 
   Widget _buildProductImage() {
-    return Container(
-      width: 80,
-      height: 80,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.grey[100],
-      ),
-      child: item.imagemUrl != null && item.imagemUrl!.isNotEmpty
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        width: 92,
+        height: 92,
+        child: item.imagemUrl != null && item.imagemUrl!.isNotEmpty
+            ? Image.network(
                 item.imagemUrl!,
                 fit: BoxFit.cover,
-                cacheWidth: 160,
-                cacheHeight: 160,
+                cacheWidth: 276,
                 filterQuality: FilterQuality.medium,
                 errorBuilder: (context, error, stackTrace) =>
                     _buildProductPlaceholder(),
-              ),
-            )
-          : _buildProductPlaceholder(),
+              )
+            : _buildProductPlaceholder(),
+      ),
     );
   }
 
   Widget _buildProductInfo() {
+    final opcoes = [
+      if (item.tamanhoSelecionado != null)
+        'Tamanho: ${_formatOption(item.tamanhoSelecionado!)}',
+      if (item.saborSelecionado != null)
+        'Sabor: ${_formatOption(item.saborSelecionado!)}',
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 2),
         Text(
           item.nome,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: AppTexto.corpo(17, peso: FontWeight.w800, altura: 1.2),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
         if (item.categoriaNome != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             item.categoriaNome!,
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            style: AppTexto.corpo(14, cor: AppCores.apoio),
           ),
         ],
-        if (item.tamanhoSelecionado != null) ...[
-          const SizedBox(height: 4),
-          _buildOptionChip(
-            'Tamanho: ${_formatOption(item.tamanhoSelecionado!)}',
-          ),
+        for (final opcao in opcoes) ...[
+          const SizedBox(height: 5),
+          Etiqueta(opcao, fundo: AppCores.amareloClaro),
         ],
-        if (item.saborSelecionado != null) ...[
-          const SizedBox(height: 4),
-          _buildOptionChip(
-            'Sabor: ${_formatOption(item.saborSelecionado!)}',
-            color: Colors.orange,
-          ),
-        ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         Text(
-          CurrencyFormatter.format(item.preco),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.green[700],
-          ),
+          '${CurrencyFormatter.format(item.preco)} cada',
+          style: AppTexto.corpo(14, cor: AppCores.apoio),
         ),
       ],
     );
   }
 
-  Widget _buildQuantitySummary() {
-    return Column(
-      children: [
-        _buildQuantityControls(),
-        const SizedBox(height: 8),
-        Text(
-          CurrencyFormatter.format(item.subtotal),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProductPlaceholder() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.orange[200]!, Colors.pink[200]!],
-        ),
-        borderRadius: BorderRadius.circular(12),
+  Widget _buildProductPlaceholder() => ColoredBox(
+    color: AppCores.amareloClaro,
+    child: Center(
+      child: CategoryIconWidget(
+        icone: '🍰',
+        categoryName: item.categoriaNome,
+        size: 44,
       ),
-      child: const Center(
-        child: Icon(Icons.fastfood, size: 32, color: Colors.white),
-      ),
-    );
-  }
+    ),
+  );
 
-  Widget _buildQuantityControls() {
-    return Column(
+  Widget _buildQuantityControls() => Semantics(
+    label: 'Quantidade: ${item.quantidade}',
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Quantidade',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: Colors.grey,
+        _buildQuantityButton(
+          icon: item.quantidade > 1
+              ? Icons.remove_rounded
+              : Icons.delete_outline_rounded,
+          tooltip: item.quantidade > 1
+              ? 'Diminuir quantidade'
+              : 'Tirar do carrinho',
+          onPressed: () =>
+              cartService.updateQuantity(item.cartKey, item.quantidade - 1),
+        ),
+        SizedBox(
+          width: 42,
+          child: Text(
+            item.quantidade.toString(),
+            textAlign: TextAlign.center,
+            style: AppTexto.titulo(20),
           ),
         ),
-        const SizedBox(height: 4),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildQuantityButton(
-                icon: Icons.remove,
-                onPressed: () => cartService.updateQuantity(
-                  item.cartKey,
-                  item.quantidade - 1,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                child: Text(
-                  item.quantidade.toString(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              _buildQuantityButton(
-                icon: Icons.add,
-                onPressed: () => cartService.updateQuantity(
-                  item.cartKey,
-                  item.quantidade + 1,
-                ),
-              ),
-            ],
-          ),
+        _buildQuantityButton(
+          icon: Icons.add_rounded,
+          tooltip: 'Aumentar quantidade',
+          onPressed: () =>
+              cartService.updateQuantity(item.cartKey, item.quantidade + 1),
         ),
       ],
-    );
-  }
+    ),
+  );
 
   Widget _buildQuantityButton({
     required IconData icon,
+    required String tooltip,
     required VoidCallback onPressed,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 16, color: Colors.grey[700]),
-        ),
-      ),
-    );
-  }
+  }) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    style: IconButton.styleFrom(
+      backgroundColor: AppCores.fundo,
+      foregroundColor: AppCores.cafe,
+      side: const BorderSide(color: AppCores.linha, width: 1.2),
+      fixedSize: const Size(42, 42),
+    ),
+    icon: Icon(icon, size: 21),
+  );
 
-  Widget _buildObservationsField() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(16),
-          bottomRight: Radius.circular(16),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.edit_note, size: 16, color: Colors.grey[600]),
-              const SizedBox(width: 8),
-              Text(
-                'Observações',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey[700],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: observationController,
-            decoration: const InputDecoration(
-              hintText: 'Escreva uma observação... (opcional)',
-              hintStyle: TextStyle(fontSize: 12),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-            ),
-            style: const TextStyle(fontSize: 14),
-            maxLines: 2,
-            onChanged: (value) {
-              cartService.updateObservations(item.cartKey, value);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOptionChip(String text, {Color color = Colors.black}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color == Colors.black ? Colors.black87 : color,
-        ),
-      ),
-    );
-  }
+  Widget _buildObservationsField() => TextField(
+    controller: observationController,
+    decoration: InputDecoration(
+      isDense: true,
+      hintText: 'Alguma observação? (opcional)',
+      hintStyle: AppTexto.corpo(15, cor: AppCores.apoio),
+      prefixIcon: const Icon(Icons.edit_note_rounded, size: 22),
+      fillColor: AppCores.fundo,
+    ),
+    style: AppTexto.corpo(15),
+    minLines: 1,
+    maxLines: 3,
+    onChanged: (value) {
+      cartService.updateObservations(item.cartKey, value);
+    },
+  );
 
   String _formatOption(String optionJson) {
     try {

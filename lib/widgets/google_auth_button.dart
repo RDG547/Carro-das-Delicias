@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../utils/loading_manager.dart';
+import '../theme/app_theme.dart';
 
 class GoogleAuthButton extends StatelessWidget {
   final LoadingManager loadingManager;
@@ -29,12 +30,12 @@ class GoogleAuthButton extends StatelessWidget {
             onPressed: isLoading ? null : onPressed,
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: Colors.black87,
-              side: BorderSide(color: Colors.grey.shade300),
+              foregroundColor: AppCores.cafe,
+              side: BorderSide(color: Paleta.po.shade300),
               minimumSize: const Size.fromHeight(54),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: isLoading
@@ -43,7 +44,7 @@ class GoogleAuthButton extends StatelessWidget {
                     width: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.black,
+                      color: Paleta.cafe,
                     ),
                   )
                 : Row(

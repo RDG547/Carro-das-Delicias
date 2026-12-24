@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../widgets/base_screen.dart';
 import '../providers/admin_status_provider.dart';
 import '../widgets/app_menu.dart';
+import '../widgets/aviso_vazio.dart';
+import '../widgets/etapas_pedido.dart';
+import '../widgets/kombi.dart';
 import '../services/order_payment_service.dart';
 import '../services/cart_service.dart';
 import '../services/main_navigation_service.dart';
@@ -13,6 +16,7 @@ import '../utils/realtime_auth_utils.dart';
 import '../utils/product_variant_utils.dart';
 import 'abacatepay_payment_screen.dart';
 import 'stripe_payment_screen.dart';
+import '../theme/app_theme.dart';
 
 class PedidosScreen extends StatefulWidget {
   const PedidosScreen({super.key});
@@ -455,7 +459,7 @@ class _PedidosScreenState extends State<PedidosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao carregar pedidos: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
 
@@ -555,27 +559,27 @@ class _PedidosScreenState extends State<PedidosScreen>
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pagamento_pendente':
-        return Colors.amber[800]!;
+        return Paleta.caramelo[800]!;
       case 'pagamento_expirado':
-        return Colors.deepOrange;
+        return Paleta.caramelo;
       case 'pendente':
-        return Colors.orange;
+        return Paleta.caramelo;
       case 'pago':
-        return Colors.teal;
+        return Paleta.folha;
       case 'confirmado':
-        return Colors.blue;
+        return Paleta.anil;
       case 'entregue':
-        return Colors.green;
+        return Paleta.folha;
       case 'cancelado':
-        return Colors.red;
+        return Paleta.goiaba;
       case 'em preparo':
-        return Colors.orange;
+        return Paleta.caramelo;
       case 'saiu para entrega':
-        return Colors.purple;
+        return Paleta.uva;
       case 'teste':
-        return Colors.deepPurple;
+        return Paleta.uva;
       default:
-        return Colors.grey;
+        return Paleta.po;
     }
   }
 
@@ -645,7 +649,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('O pagamento deste pedido ja foi confirmado.'),
-          backgroundColor: Colors.green,
+          backgroundColor: Paleta.folha,
         ),
       );
       _loadPedidos();
@@ -702,7 +706,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Pagamento confirmado com sucesso!'),
-          backgroundColor: Colors.green,
+          backgroundColor: Paleta.folha,
         ),
       );
     }
@@ -745,7 +749,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                style: ElevatedButton.styleFrom(backgroundColor: Paleta.goiaba),
                 icon: const Icon(Icons.cancel, color: Colors.white),
                 label: const Text('Sim, Cancelar'),
               ),
@@ -803,7 +807,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Pedido #${pedido['id'].toString().padLeft(4, '0')} cancelado com sucesso!',
               ),
-              backgroundColor: Colors.orange,
+              backgroundColor: Paleta.caramelo,
             ),
           );
         }
@@ -818,7 +822,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao cancelar pedido: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
             ),
           );
         }
@@ -854,7 +858,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                style: ElevatedButton.styleFrom(backgroundColor: Paleta.goiaba),
                 icon: const Icon(Icons.delete_forever, color: Colors.white),
                 label: const Text('Sim, Excluir'),
               ),
@@ -895,7 +899,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Pedido #${pedido['id'].toString().padLeft(4, '0')} excluído com sucesso!',
               ),
-              backgroundColor: Colors.green,
+              backgroundColor: Paleta.folha,
             ),
           );
         }
@@ -910,7 +914,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir pedido: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: Paleta.goiaba,
             ),
           );
         }
@@ -952,7 +956,7 @@ class _PedidosScreenState extends State<PedidosScreen>
       builder: (dialogContext) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.info_outline, color: Colors.orange),
+            Icon(Icons.info_outline, color: Paleta.caramelo),
             SizedBox(width: 8),
             Expanded(child: Text('Preço atualizado')),
           ],
@@ -977,7 +981,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                       const Icon(
                         Icons.local_offer_outlined,
                         size: 18,
-                        color: Colors.orange,
+                        color: Paleta.caramelo,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1016,7 +1020,7 @@ class _PedidosScreenState extends State<PedidosScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Este pedido não possui itens'),
-              backgroundColor: Colors.orange,
+              backgroundColor: Paleta.caramelo,
             ),
           );
         }
@@ -1173,7 +1177,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                     content: Text(
                       '$itensAdicionados ${itensAdicionados == 1 ? 'item adicionado' : 'itens adicionados'} ao carrinho!',
                     ),
-                    backgroundColor: Colors.green,
+                    backgroundColor: Paleta.folha,
                   ),
                 );
               }
@@ -1195,7 +1199,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                     content: Text(
                       '$itensAdicionados ${itensAdicionados == 1 ? 'item adicionado' : 'itens adicionados'} ao carrinho!',
                     ),
-                    backgroundColor: Colors.green,
+                    backgroundColor: Paleta.folha,
                     behavior: SnackBarBehavior.floating,
                     duration: const Duration(seconds: 2),
                   ),
@@ -1210,7 +1214,7 @@ class _PedidosScreenState extends State<PedidosScreen>
                           content: Text(
                             'Produtos não disponíveis: ${produtosIndisponiveis.join(', ')}',
                           ),
-                          backgroundColor: Colors.orange,
+                          backgroundColor: Paleta.caramelo,
                         ),
                       );
                     }
@@ -1225,7 +1229,7 @@ class _PedidosScreenState extends State<PedidosScreen>
               content: Text(
                 'Nenhum produto deste pedido está disponível no momento',
               ),
-              backgroundColor: Colors.orange,
+              backgroundColor: Paleta.caramelo,
             ),
           );
         }
@@ -1236,7 +1240,7 @@ class _PedidosScreenState extends State<PedidosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao refazer pedido: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: Paleta.goiaba,
           ),
         );
       }
@@ -1252,432 +1256,278 @@ class _PedidosScreenState extends State<PedidosScreen>
     final bottomListPadding = 86.0 + MediaQuery.viewPaddingOf(context).bottom;
 
     return BaseScreen(
-      title: 'Meus Pedidos',
+      title: 'Meus pedidos',
       showBackButton: true,
+      padding: EdgeInsets.zero,
       onBackPressed: _goToHome,
       actions: [AppMenu(isGuestMode: isGuestMode, isAdmin: isAdmin)],
       child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const KombiCarregando(texto: 'Buscando seus pedidos...')
           : _pedidos.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 80,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Nenhum pedido encontrado',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Seus pedidos aparecerão aqui após a compra',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+          ? AvisoVazio(
+              titulo: 'Nenhum pedido encontrado',
+              texto: 'Seus pedidos aparecerão aqui após a compra.',
+              botao: 'Ver cardápio',
+              icone: Icons.restaurant_menu_rounded,
+              aoTocar: _goToHome,
             )
           : RefreshIndicator(
               onRefresh: _loadPedidos,
               child: ListView.builder(
                 addRepaintBoundaries: true,
-                padding: EdgeInsets.fromLTRB(16, 16, 16, bottomListPadding),
+                padding: EdgeInsets.fromLTRB(16, 14, 16, bottomListPadding),
                 itemCount: _pedidos.length,
-                itemBuilder: (context, index) {
-                  final pedido = _pedidos[index];
-                  final displayStatus = _getDisplayStatusKey(pedido);
-                  final statusColor = _getStatusColor(displayStatus);
-                  final statusIcon = _getStatusIcon(displayStatus);
-
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: ExpansionTile(
-                      tilePadding: const EdgeInsets.all(16),
-                      childrenPadding: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        bottom: 16,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(statusIcon, color: statusColor, size: 24),
-                      ),
-                      title: Text(
-                        'Pedido #${pedido['id']}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 4),
-                          Text(
-                            _formatDate(pedido['data']),
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 14,
-                            ),
-                          ),
-                          if (pedido['data_entrega'] != null) ...[
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_today,
-                                  size: 12,
-                                  color: Colors.orange[700],
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Entrega: ${_formatDateShort(pedido['data_entrega'])}',
-                                  style: TextStyle(
-                                    color: Colors.orange[700],
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: statusColor,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  _getStatusLabel(displayStatus),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatPrice(pedido['total']),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: Colors.green,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[50],
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Itens do Pedido:',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              ...List.generate(pedido['itens'].length, (
-                                itemIndex,
-                              ) {
-                                final item = pedido['itens'][itemIndex];
-                                final tamanho = item['tamanho'];
-                                final sabor = item['sabor'];
-                                final tamanhoTexto = _formatSelectedOption(
-                                  tamanho,
-                                );
-                                final saborTexto = _formatSelectedOption(sabor);
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: SizedBox(
-                                          width: 30,
-                                          height: 30,
-                                          child: item['imagem_url'] != null
-                                              ? Image.network(
-                                                  item['imagem_url'],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (_, _, _) =>
-                                                      Container(
-                                                        color:
-                                                            Colors.orange[50],
-                                                        child: const Icon(
-                                                          Icons.fastfood,
-                                                          size: 18,
-                                                          color: Colors.orange,
-                                                        ),
-                                                      ),
-                                                )
-                                              : Container(
-                                                  color: Colors.orange[50],
-                                                  child: const Icon(
-                                                    Icons.fastfood,
-                                                    size: 18,
-                                                    color: Colors.orange,
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: RichText(
-                                          text: TextSpan(
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.black,
-                                            ),
-                                            children: [
-                                              TextSpan(
-                                                text:
-                                                    '${item['quantidade']}x ${item['nome']}',
-                                              ),
-                                              if (tamanhoTexto != null)
-                                                TextSpan(
-                                                  text: ' - $tamanhoTexto',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.purple[700],
-                                                  ),
-                                                ),
-                                              if (saborTexto != null)
-                                                TextSpan(
-                                                  text: ' - $saborTexto',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.orange[700],
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        _formatPrice(item['preco']),
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }),
-                              const Divider(height: 16),
-                              Row(
-                                children: [
-                                  const Text(
-                                    'Total:',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    _formatPrice(pedido['total']),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: Colors.green,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Botões de ação
-                        const SizedBox(height: 12),
-                        Column(
-                          children: [
-                            // Primeira linha de botões
-                            Row(
-                              children: [
-                                // Botão ver detalhes
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: () => _mostrarDetalhes(pedido),
-                                    icon: const Icon(
-                                      Icons.info_outline,
-                                      size: 18,
-                                    ),
-                                    label: const Text('Ver Detalhes'),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.blue,
-                                      side: const BorderSide(
-                                        color: Colors.blue,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                // Botão refazer pedido
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: () => _refazerPedido(pedido),
-                                    icon: const Icon(Icons.refresh, size: 18),
-                                    label: const Text('Refazer'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            if (OrderPaymentService.canResumePayment(
-                              pedido,
-                            )) ...[
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => _retomarPagamento(pedido),
-                                  icon: const Icon(
-                                    Icons.payments_outlined,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    OrderPaymentService.resolvedPaymentStatus(
-                                              pedido,
-                                            ) ==
-                                            OrderPaymentService
-                                                .paymentStatusExpired
-                                        ? 'Gerar Novo Pagamento'
-                                        : 'Retomar Pagamento',
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.orange,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-
-                            // Botão de cancelar (apenas para pendentes/confirmados/pago)
-                            if (pedido['status'] == 'pendente' ||
-                                pedido['status'] ==
-                                    OrderPaymentService
-                                        .statusPagamentoPendente ||
-                                pedido['status'] == 'confirmado' ||
-                                pedido['status'] == 'pago') ...[
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => _cancelarPedido(pedido),
-                                  icon: const Icon(Icons.cancel, size: 18),
-                                  label: const Text('Cancelar Pedido'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-
-                            // Botão de excluir (apenas para admin)
-                            if (isAdmin) ...[
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _excluirPedido(pedido),
-                                  icon: const Icon(
-                                    Icons.delete_forever,
-                                    size: 18,
-                                    color: Colors.red,
-                                  ),
-                                  label: const Text('Excluir Pedido'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.red,
-                                    side: const BorderSide(color: Colors.red),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                itemBuilder: (context, index) =>
+                    _cartaoPedido(_pedidos[index], isAdmin),
               ),
             ),
     );
+  }
+
+  Widget _cartaoPedido(Map<String, dynamic> pedido, bool isAdmin) {
+    final displayStatus = _getDisplayStatusKey(pedido);
+    final statusColor = _getStatusColor(displayStatus);
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+    );
+
+    return Container(
+      key: ValueKey('pedido_${pedido['id']}'),
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppCores.sombra,
+      ),
+      child: Material(
+        color: AppCores.cartao,
+        shape: forma,
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Pedido #${pedido['id']}',
+                        style: AppTexto.titulo(20),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _formatPrice(pedido['total']),
+                    style: AppTexto.titulo(20),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                _formatDate(pedido['data']),
+                style: AppTexto.corpo(14, cor: AppCores.apoio),
+              ),
+              if (pedido['data_entrega'] != null)
+                Text(
+                  'Entrega: ${_formatDateShort(pedido['data_entrega'])}',
+                  style: AppTexto.corpo(14, peso: FontWeight.w700),
+                ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    _getStatusIcon(displayStatus),
+                    color: statusColor,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _getStatusLabel(displayStatus),
+                      style: AppTexto.corpo(
+                        15.5,
+                        cor: statusColor,
+                        peso: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_etapaDoPedido(displayStatus) case final etapa?) ...[
+                const SizedBox(height: 8),
+                EtapasPedido(etapa: etapa),
+              ],
+            ],
+          ),
+          children: [
+            const Divider(height: 8),
+            const SizedBox(height: 8),
+            for (final item in pedido['itens'] as List) _itemDoPedido(item),
+            const Divider(height: 20),
+            Row(
+              children: [
+                Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
+                const Spacer(),
+                Text(_formatPrice(pedido['total']), style: AppTexto.titulo(22)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ..._acoesDoPedido(pedido, isAdmin),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Quantas das quatro etapas já passaram. Nulo quando o pedido não está
+  /// andando (falta pagar, foi cancelado ou é um status fora da sequência).
+  int? _etapaDoPedido(String status) => switch (status.toLowerCase()) {
+    'pendente' => 0,
+    'pago' || 'confirmado' => 1,
+    'em preparo' => 2,
+    'saiu para entrega' => 3,
+    'entregue' => 4,
+    _ => null,
+  };
+
+  Widget _itemDoPedido(dynamic item) {
+    final opcoes = [
+      ?_formatSelectedOption(item['tamanho']),
+      ?_formatSelectedOption(item['sabor']),
+    ].join(', ');
+    const semFoto = ColoredBox(
+      color: AppCores.amareloClaro,
+      child: Icon(Icons.cake_rounded, size: 24, color: AppCores.cafe),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 46,
+              height: 46,
+              child: item['imagem_url'] != null
+                  ? Image.network(
+                      item['imagem_url'],
+                      fit: BoxFit.cover,
+                      cacheWidth: 140,
+                      errorBuilder: (_, _, _) => semFoto,
+                    )
+                  : semFoto,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${item['quantidade']}x ${item['nome']}',
+                  style: AppTexto.corpo(15, peso: FontWeight.w700),
+                ),
+                if (opcoes.isNotEmpty)
+                  Text(opcoes, style: AppTexto.corpo(14, cor: AppCores.apoio)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            _formatPrice(item['preco']),
+            style: AppTexto.corpo(15, peso: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _acoesDoPedido(Map<String, dynamic> pedido, bool isAdmin) {
+    ButtonStyle contorno(Color cor) => OutlinedButton.styleFrom(
+      foregroundColor: cor,
+      side: BorderSide(color: cor, width: 1.4),
+      minimumSize: const Size.fromHeight(50),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+    );
+    ButtonStyle cheio(Color fundo, Color cor) => ElevatedButton.styleFrom(
+      backgroundColor: fundo,
+      foregroundColor: cor,
+      minimumSize: const Size.fromHeight(50),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+    );
+    const espaco = SizedBox(height: 10);
+    final faltaPagar = OrderPaymentService.canResumePayment(pedido);
+
+    return [
+      if (faltaPagar) ...[
+        ElevatedButton.icon(
+          onPressed: () => _retomarPagamento(pedido),
+          icon: const Icon(Icons.payments_outlined, size: 20),
+          label: Text(
+            OrderPaymentService.resolvedPaymentStatus(pedido) ==
+                    OrderPaymentService.paymentStatusExpired
+                ? 'Gerar novo pagamento'
+                : 'Retomar pagamento',
+          ),
+          style: cheio(AppCores.amarelo, AppCores.cafe),
+        ),
+        espaco,
+      ],
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _mostrarDetalhes(pedido),
+              icon: const Icon(Icons.receipt_long_rounded, size: 20),
+              label: const FittedBox(child: Text('Ver detalhes')),
+              style: contorno(AppCores.cafe),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: () => _refazerPedido(pedido),
+              icon: const Icon(Icons.refresh_rounded, size: 20),
+              label: const FittedBox(child: Text('Refazer')),
+              style: faltaPagar
+                  ? cheio(AppCores.cafe, Colors.white)
+                  : cheio(AppCores.amarelo, AppCores.cafe),
+            ),
+          ),
+        ],
+      ),
+      // Botão de cancelar (apenas para pendentes/confirmados/pago)
+      if (pedido['status'] == 'pendente' ||
+          pedido['status'] == OrderPaymentService.statusPagamentoPendente ||
+          pedido['status'] == 'confirmado' ||
+          pedido['status'] == 'pago') ...[
+        espaco,
+        OutlinedButton.icon(
+          onPressed: () => _cancelarPedido(pedido),
+          icon: const Icon(Icons.close_rounded, size: 20),
+          label: const Text('Cancelar pedido'),
+          style: contorno(AppCores.goiaba),
+        ),
+      ],
+      // Botão de excluir (apenas para admin)
+      if (isAdmin) ...[
+        espaco,
+        TextButton.icon(
+          onPressed: () => _excluirPedido(pedido),
+          icon: const Icon(Icons.delete_forever_rounded, size: 20),
+          label: const Text('Excluir pedido'),
+          style: TextButton.styleFrom(foregroundColor: AppCores.goiaba),
+        ),
+      ],
+    ];
   }
 }
 
@@ -1855,25 +1705,25 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pagamento_pendente':
-        return Colors.amber[800]!;
+        return Paleta.caramelo[800]!;
       case 'pagamento_expirado':
-        return Colors.deepOrange;
+        return Paleta.caramelo;
       case 'pendente':
-        return Colors.orange;
+        return Paleta.caramelo;
       case 'pago':
-        return Colors.teal;
+        return Paleta.folha;
       case 'confirmado':
-        return Colors.blue;
+        return Paleta.anil;
       case 'em preparo':
-        return Colors.purple;
+        return Paleta.uva;
       case 'saiu para entrega':
-        return Colors.indigo;
+        return Paleta.anil;
       case 'entregue':
-        return Colors.green;
+        return Paleta.folha;
       case 'cancelado':
-        return Colors.red;
+        return Paleta.goiaba;
       default:
-        return Colors.grey;
+        return Paleta.po;
     }
   }
 
@@ -1930,8 +1780,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
   Widget _buildDetailRow(
     IconData icon,
     String label,
-    String value,
-    Color color, {
+    String value, {
     String? imageUrl,
     Widget? iconWidget,
   }) {
@@ -1941,8 +1790,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
+            color: AppCores.amareloClaro,
+            borderRadius: BorderRadius.circular(14),
           ),
           child:
               iconWidget ??
@@ -1952,31 +1801,18 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                       width: 20,
                       height: 20,
                       errorBuilder: (context, error, stackTrace) =>
-                          Icon(icon, color: color, size: 20),
+                          Icon(icon, color: AppCores.cafe, size: 20),
                     )
-                  : Icon(icon, color: color, size: 20)),
+                  : Icon(icon, color: AppCores.cafe, size: 20)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(label, style: AppTexto.corpo(13.5, cor: AppCores.apoio)),
               const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              Text(value, style: AppTexto.corpo(15, peso: FontWeight.w700)),
             ],
           ),
         ),
@@ -2042,7 +1878,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Observação do pedido atualizada.'),
-          backgroundColor: Colors.green,
+          backgroundColor: Paleta.folha,
         ),
       );
     } catch (error) {
@@ -2050,7 +1886,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Não foi possível salvar a observação: $error'),
-          backgroundColor: Colors.red,
+          backgroundColor: Paleta.goiaba,
         ),
       );
     } finally {
@@ -2094,13 +1930,13 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 13,
           fontWeight: FontWeight.bold,
           color: color,
         ),
@@ -2188,7 +2024,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 Icons.calendar_today,
                 'Pedido Realizado',
                 _formatDate(widget.pedido['data']),
-                Colors.blue,
               ),
               if (widget.pedido['data_entrega'] != null) ...[
                 const SizedBox(height: 12),
@@ -2196,7 +2031,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   Icons.local_shipping,
                   'Entrega Agendada',
                   _formatDateShort(widget.pedido['data_entrega']),
-                  Colors.orange,
                 ),
               ],
               const SizedBox(height: 12),
@@ -2206,7 +2040,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 _getStatusIcon(displayStatus),
                 'Status Atual',
                 _getStatusLabel(displayStatus),
-                _getStatusColor(displayStatus),
               ),
               const SizedBox(height: 12),
 
@@ -2215,7 +2048,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 Icons.person,
                 'Cliente',
                 widget.pedido['cliente_nome'] ?? 'Não informado',
-                Colors.purple,
               ),
               const SizedBox(height: 12),
 
@@ -2224,7 +2056,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 Icons.phone,
                 'Telefone',
                 widget.pedido['cliente_telefone'] ?? 'Não informado',
-                Colors.green,
               ),
               const SizedBox(height: 12),
 
@@ -2233,7 +2064,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 Icons.location_on,
                 'Endereço',
                 _deliveryAddressDetails(),
-                Colors.orange,
               ),
               const SizedBox(height: 12),
 
@@ -2244,7 +2074,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                 _getMetodoPagamentoLabel(
                   widget.pedido['metodo_pagamento'] ?? 'dinheiro',
                 ),
-                Colors.teal,
                 iconWidget: _getPaymentMethodIconWidget(
                   widget.pedido['metodo_pagamento'] ?? 'dinheiro',
                 ),
@@ -2258,7 +2087,6 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   Icons.money,
                   'Troco para',
                   _formatPrice(widget.pedido['valor_troco']),
-                  Colors.green,
                 ),
               ],
 
@@ -2273,23 +2101,10 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                         controller: _observacaoController,
                         maxLines: 1,
                         textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          label: const Text(
-                            'Observação do pedido (opcional)',
-                            maxLines: 2,
-                            softWrap: true,
-                            overflow: TextOverflow.visible,
-                          ),
-                          labelStyle: const TextStyle(height: 1),
-                          hintText: 'Ex: referência, contato...',
-                          prefixIcon: const Icon(Icons.edit_note),
+                        decoration: const InputDecoration(
+                          hintText: 'Observação',
+                          prefixIcon: Icon(Icons.edit_note_rounded),
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
                         ),
                       ),
                     ),
@@ -2314,16 +2129,16 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                           : const Icon(Icons.send_outlined, size: 18),
                       label: const Text('Enviar'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
+                        backgroundColor: AppCores.cafe,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.blue[100],
+                        disabledBackgroundColor: Paleta.po[300],
                         disabledForegroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         minimumSize: const Size(104, 56),
                         maximumSize: const Size(104, 56),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(15),
                         ),
                       ),
                     ),
@@ -2334,43 +2149,25 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
               const Divider(height: 24),
 
               // Total
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.green[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.green[200]!),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'TOTAL',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      _formatPrice(widget.pedido['total']),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total',
+                    style: AppTexto.corpo(17, peso: FontWeight.w800),
+                  ),
+                  Text(
+                    _formatPrice(widget.pedido['total']),
+                    style: AppTexto.titulo(27),
+                  ),
+                ],
               ),
 
               // Histórico de Status
               const Divider(height: 24),
 
               // Itens do Pedido
-              const Text(
-                '🛒 Itens do Pedido',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              Text('Itens do pedido', style: AppTexto.titulo(18)),
               const SizedBox(height: 12),
 
               ...(widget.pedido['itens'] as List<dynamic>? ?? []).map((item) {
@@ -2380,14 +2177,14 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey[200]!),
+                    color: Paleta.po[50],
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Paleta.po[200]!),
                   ),
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(12),
                         child: SizedBox(
                           width: 40,
                           height: 40,
@@ -2396,20 +2193,20 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                   item['imagem_url'],
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => Container(
-                                    color: Colors.orange[50],
+                                    color: Paleta.caramelo[50],
                                     child: const Icon(
                                       Icons.fastfood,
                                       size: 22,
-                                      color: Colors.orange,
+                                      color: Paleta.caramelo,
                                     ),
                                   ),
                                 )
                               : Container(
-                                  color: Colors.orange[50],
+                                  color: Paleta.caramelo[50],
                                   child: const Icon(
                                     Icons.fastfood,
                                     size: 22,
-                                    color: Colors.orange,
+                                    color: Paleta.caramelo,
                                   ),
                                 ),
                         ),
@@ -2434,14 +2231,14 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                     tamanho.toString().isNotEmpty)
                                   _buildItemOptionChip(
                                     tamanho.toString(),
-                                    Colors.purple,
+                                    Paleta.uva,
                                   ),
                                 if (sabor != null &&
                                     sabor.toString().isNotEmpty) ...[
                                   const SizedBox(width: 4),
                                   _buildItemOptionChip(
                                     sabor.toString(),
-                                    Colors.orange,
+                                    Paleta.caramelo,
                                   ),
                                 ],
                               ],
@@ -2450,8 +2247,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                             Text(
                               'Quantidade: ${item['quantidade']} × ${_formatPrice(item['preco'])}',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[600],
+                                fontSize: 13.5,
+                                color: Paleta.po[600],
                               ),
                             ),
                             if (item['observacoes'] != null &&
@@ -2463,9 +2260,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                               Text(
                                 'Obs: ${item['observacoes']}',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 13,
                                   fontStyle: FontStyle.italic,
-                                  color: Colors.grey[600],
+                                  color: Paleta.po[600],
                                 ),
                               ),
                             ],
@@ -2490,10 +2287,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
 
               const Divider(height: 24),
 
-              const Text(
-                '📋 Histórico do Pedido',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              Text('Histórico do pedido', style: AppTexto.titulo(18)),
               const SizedBox(height: 12),
 
               _isLoadingHistorico
@@ -2507,12 +2301,12 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                   ? Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
+                        color: Paleta.po[100],
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Text(
                         'Nenhum histórico disponível',
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(color: Paleta.po),
                       ),
                     )
                   : Column(
@@ -2529,7 +2323,7 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                             color: _getStatusColor(
                               statusNovo,
                             ).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: _getStatusColor(
                                 statusNovo,
@@ -2561,8 +2355,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                     Text(
                                       _formatDate(dataHora),
                                       style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[600],
+                                        fontSize: 13.5,
+                                        color: Paleta.po[600],
                                       ),
                                     ),
                                     if (statusAnterior != null)
@@ -2571,8 +2365,8 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                         child: Text(
                                           'De: ${_getStatusLabel(statusAnterior)}',
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.grey[500],
+                                            fontSize: 13,
+                                            color: Paleta.po[500],
                                           ),
                                         ),
                                       ),
@@ -2584,9 +2378,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
                                         child: Text(
                                           observacao,
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 13,
                                             fontStyle: FontStyle.italic,
-                                            color: Colors.grey[600],
+                                            color: Paleta.po[600],
                                           ),
                                         ),
                                       ),
@@ -2610,9 +2404,9 @@ class _DetalhesDialogState extends State<_DetalhesDialog> {
             icon: const Icon(Icons.close, size: 18),
             label: const Text('Fechar'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              backgroundColor: AppCores.amarelo,
+              foregroundColor: AppCores.cafe,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
           ),
         ),
