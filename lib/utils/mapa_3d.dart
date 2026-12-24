@@ -5,6 +5,10 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 abstract final class Mapa3D {
   static const estilo = MapboxStyles.STANDARD;
 
+  /// Câmera olhando de cima. Dois dedos inclinam o mapa para ver os prédios
+  /// de lado.
+  static const deCima = 0.0;
+
   static String luz(DateTime hora) => switch (hora.hour) {
     >= 5 && < 7 => 'dawn',
     >= 7 && < 17 => 'day',

@@ -5288,12 +5288,9 @@ class _AdminScreenState extends State<AdminScreen>
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(Icons.delete),
+            icon: const Icon(Icons.delete_outline_rounded),
             label: const Text('Excluir'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppCores.vermelho,
-              foregroundColor: Colors.white,
-            ),
+            style: AppTema.botaoExcluir,
           ),
         ],
       ),

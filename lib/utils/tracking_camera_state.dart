@@ -1,11 +1,12 @@
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
+import 'mapa_3d.dart';
+
 /// Separa o acompanhamento da Kombi da exploração manual do mapa.
 class TrackingCameraState {
   static const defaultZoom = 17.0;
 
-  /// Mapa deitado, para os prédios aparecerem em pé.
-  static const defaultPitch = 60.0;
+  static const defaultPitch = Mapa3D.deCima;
   bool _following = true;
   CameraViewportState? _initialViewport;
 

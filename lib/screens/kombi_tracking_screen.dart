@@ -368,6 +368,8 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     // De longe a Kombi diminui, mas continua fácil de achar.
     final tamanho = (.55 + ((_currentZoom - 11) / 5).clamp(0.0, 1.0) * .45);
     final nome = _vendorNames[_selectedAdminId] ?? 'Kombi';
+    // As rodas ficam em cima do ponto, e não o meio do desenho.
+    final rodas = [0.0, desenho.startsWith('alto') ? -5.0 : -10.0];
     final marcador = _marcador;
     if (marcador == null) {
       final novo = await camada.create(
@@ -375,8 +377,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
           geometry: local,
           iconImage: imagem,
           iconSize: tamanho,
-          // As rodas ficam em cima do ponto, e não o meio da Kombi.
-          iconOffset: const [0, -10],
+          iconOffset: rodas,
           iconEmissiveStrength: 1,
           iconOcclusionOpacity: 1,
           textField: nome,
@@ -397,6 +398,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
       ..geometry = local
       ..iconImage = imagem
       ..iconSize = tamanho
+      ..iconOffset = rodas
       ..textField = nome;
     await camada.update(marcador);
   }

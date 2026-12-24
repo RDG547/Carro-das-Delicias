@@ -211,7 +211,7 @@ class _NotificationMenuEntryState extends State<NotificationMenuEntry> {
               onPressed: _deleteAll,
               icon: const Icon(Icons.delete_outline_rounded, size: 16),
               label: const Text('Limpar'),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: AppCores.vermelho),
             ),
           ),
         ],
