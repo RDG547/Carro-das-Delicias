@@ -1040,6 +1040,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       _tituloBloco('Observações'),
       TextField(
         controller: _observacoesController,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         maxLines: 3,
         decoration: const InputDecoration(
           hintText: 'Escreva uma observação... (opcional)',

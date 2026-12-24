@@ -208,6 +208,7 @@ class CartItemCard extends StatelessWidget {
 
   Widget _buildObservationsField() => TextField(
     controller: observationController,
+    onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
     decoration: InputDecoration(
       isDense: true,
       hintText: 'Alguma observação? (opcional)',

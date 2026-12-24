@@ -416,7 +416,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
           .reverseGeocodeCoordinates(latitude: latitude, longitude: longitude);
       if (!mounted || requestId != _addressRequestId) return;
       final parts = [
-        address?.endereco,
+        address?.rua,
         address?.numero,
         address?.bairro,
         address?.cidade,

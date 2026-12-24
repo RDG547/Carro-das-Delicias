@@ -143,6 +143,58 @@ class BuscaFixa extends SliverPersistentHeaderDelegate {
       );
 }
 
+/// Campo de busca dos produtos.
+class CampoDeBusca extends StatelessWidget {
+  const CampoDeBusca({
+    super.key,
+    required this.texto,
+    required this.foco,
+    required this.aoLimpar,
+  });
+
+  final TextEditingController texto;
+  final FocusNode foco;
+  final VoidCallback aoLimpar;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: texto,
+    focusNode: foco,
+    // Sem isto o campo continua ativo e o teclado volta sozinho quando a
+    // janela de tamanhos, o produto ou o carrinho se fecha.
+    onTapOutside: (_) => foco.unfocus(),
+    autocorrect: false,
+    enableSuggestions: false,
+    textInputAction: TextInputAction.search,
+    style: AppTexto.corpo(14),
+    decoration: InputDecoration(
+      hintText: 'Bolo, rocambole, empada...',
+      prefixIcon: const Icon(Icons.search_rounded, color: AppCores.preto),
+      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: texto,
+        builder: (context, valor, _) => valor.text.trim().isEmpty
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: 'Limpar busca',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: aoLimpar,
+              ),
+      ),
+      filled: true,
+      fillColor: AppCores.cinza,
+      border: _borda(Colors.transparent),
+      enabledBorder: _borda(Colors.transparent),
+      focusedBorder: _borda(AppCores.preto),
+    ),
+  );
+
+  static OutlineInputBorder _borda(Color cor) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(18),
+    borderSide: BorderSide(color: cor, width: 2),
+  );
+}
+
 class _Cena extends StatelessWidget {
   const _Cena({required this.aoRastrear, required this.avanco});
 

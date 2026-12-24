@@ -893,7 +893,7 @@ class _HomeScreenState extends State<HomeScreen>
 
       final ranked = _cachedFilteredProducts ?? <Map<String, dynamic>>[];
       if (_searchQuery.isNotEmpty) {
-        // Mantém a relevância da busca; a ordenação por data não pode sobrescrevê-la.
+        // A busca já vem na ordem certa: por relevância e, depois, de A a Z.
         _cachedFilteredProducts = [
           ...ranked.where((p) => p['ativo'] != false),
           ...ranked.where((p) => p['ativo'] == false),
@@ -910,9 +910,7 @@ class _HomeScreenState extends State<HomeScreen>
               }
 
               if (_sortOption == ProductSortOption.alphabetical) {
-                return (a['nome'] ?? '').toString().toLowerCase().compareTo(
-                  (b['nome'] ?? '').toString().toLowerCase(),
-                );
+                return FuzzySearchService.compararNomes(a['nome'], b['nome']);
               }
 
               final aDate = DateTime.tryParse(
@@ -1074,43 +1072,6 @@ class _HomeScreenState extends State<HomeScreen>
       ),
     );
   }
-
-  Widget _buildBusca() => TextField(
-    controller: _searchController,
-    focusNode: _searchFocusNode,
-    autocorrect: false,
-    enableSuggestions: false,
-    textInputAction: TextInputAction.search,
-    style: AppTexto.corpo(14),
-    decoration: InputDecoration(
-      hintText: 'Bolo, rocambole, empada...',
-      prefixIcon: const Icon(Icons.search_rounded, color: AppCores.preto),
-      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-      suffixIcon: ValueListenableBuilder<String>(
-        valueListenable: _searchQueryNotifier,
-        builder: (context, searchQuery, child) => searchQuery.isEmpty
-            ? const SizedBox.shrink()
-            : IconButton(
-                tooltip: 'Limpar busca',
-                icon: const Icon(Icons.close_rounded),
-                onPressed: () {
-                  _searchController.clear();
-                  _searchQueryNotifier.value = '';
-                },
-              ),
-      ),
-      filled: true,
-      fillColor: AppCores.cinza,
-      border: _bordaBusca(Colors.transparent),
-      enabledBorder: _bordaBusca(Colors.transparent),
-      focusedBorder: _bordaBusca(AppCores.preto),
-    ),
-  );
-
-  OutlineInputBorder _bordaBusca(Color cor) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(18),
-    borderSide: BorderSide(color: cor, width: 2),
-  );
 
   double get _alturaCategorias =>
       72 + 24 * MediaQuery.textScalerOf(context).scale(100) / 100;
@@ -1367,7 +1328,16 @@ class _HomeScreenState extends State<HomeScreen>
                         SliverToBoxAdapter(child: _buildCategorias()),
                         SliverPersistentHeader(
                           pinned: true,
-                          delegate: BuscaFixa(busca: _buildBusca()),
+                          delegate: BuscaFixa(
+                            busca: CampoDeBusca(
+                              texto: _searchController,
+                              foco: _searchFocusNode,
+                              aoLimpar: () {
+                                _searchController.clear();
+                                _searchQueryNotifier.value = '';
+                              },
+                            ),
+                          ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 14)),
                         ListenableBuilder(
@@ -1399,7 +1369,10 @@ class _HomeScreenState extends State<HomeScreen>
                                   : _selectedCategory == 'Todos'
                                   ? 'Cardápio completo'
                                   : _selectedCategory,
-                              direita: _buildOrdenacao(),
+                              // A busca tem ordem própria.
+                              direita: _searchQuery.isEmpty
+                                  ? _buildOrdenacao()
+                                  : null,
                             ),
                           ),
                         ),

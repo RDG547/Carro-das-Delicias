@@ -19,6 +19,7 @@ import '../widgets/edit_product_dialog.dart';
 import '../widgets/scroll_down_indicator.dart';
 import 'cart_screen.dart';
 import 'product_detail_screen.dart';
+import '../services/fuzzy_search_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/aviso_vazio.dart';
 import '../widgets/cartao_produto.dart';
@@ -634,9 +635,7 @@ class _DescontosScreenState extends State<DescontosScreen>
 
       switch (_sortOption) {
         case DiscountSortOption.alphabetical:
-          return (a['nome']?.toString() ?? '').toLowerCase().compareTo(
-            (b['nome']?.toString() ?? '').toLowerCase(),
-          );
+          return FuzzySearchService.compararNomes(a['nome'], b['nome']);
         case DiscountSortOption.latest:
           final aDate = DateTime.tryParse(a['created_at']?.toString() ?? '');
           final bDate = DateTime.tryParse(b['created_at']?.toString() ?? '');
