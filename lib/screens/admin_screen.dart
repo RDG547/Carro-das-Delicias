@@ -206,7 +206,7 @@ class _AdminScreenState extends State<AdminScreen>
           scaffoldMessenger.showSnackBar(
             const SnackBar(
               content: Text('Rastreamento desativado'),
-              backgroundColor: Paleta.po,
+              backgroundColor: Colors.grey,
             ),
           );
         }
@@ -219,7 +219,7 @@ class _AdminScreenState extends State<AdminScreen>
           scaffoldMessenger.showSnackBar(
             const SnackBar(
               content: Text('Rastreamento ativado! Compartilhando localização'),
-              backgroundColor: Paleta.folha,
+              backgroundColor: Colors.green,
             ),
           );
         }
@@ -228,7 +228,7 @@ class _AdminScreenState extends State<AdminScreen>
       debugPrint('❌ Erro em _toggleLocationTracking: $e');
       if (mounted) {
         scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Paleta.goiaba),
+          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -876,7 +876,7 @@ class _AdminScreenState extends State<AdminScreen>
                   padding: const EdgeInsets.all(16),
                   constraints: const BoxConstraints(minHeight: 80),
                   decoration: BoxDecoration(
-                    color: AppCores.cafe,
+                    color: AppCores.preto,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: LayoutBuilder(
@@ -948,15 +948,15 @@ class _AdminScreenState extends State<AdminScreen>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: isTracking
-                              ? [Paleta.folha[400]!, Paleta.folha[600]!]
-                              : [Paleta.po[400]!, Paleta.po[600]!],
+                              ? [Colors.green[400]!, Colors.green[600]!]
+                              : [Colors.grey[400]!, Colors.grey[600]!],
                         ),
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
                             color: isTracking
-                                ? Paleta.folha.withValues(alpha: 0.3)
-                                : Paleta.po.withValues(alpha: 0.2),
+                                ? Colors.green.withValues(alpha: 0.3)
+                                : Colors.grey.withValues(alpha: 0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -1020,9 +1020,9 @@ class _AdminScreenState extends State<AdminScreen>
                             value: isTracking,
                             onChanged: (_) => _toggleLocationTracking(),
                             activeThumbColor: Colors.white,
-                            activeTrackColor: Paleta.folha[300],
+                            activeTrackColor: Colors.green[300],
                             inactiveThumbColor: Colors.white,
-                            inactiveTrackColor: Paleta.po[400],
+                            inactiveTrackColor: Colors.grey[400],
                           ),
                         ],
                       ),
@@ -1033,16 +1033,16 @@ class _AdminScreenState extends State<AdminScreen>
                 // Tabs
                 Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(color: Paleta.po[100]),
+                  decoration: BoxDecoration(color: Colors.grey[100]),
                   child: TabBar(
                     controller: _tabController,
                     indicator: BoxDecoration(
-                      color: Paleta.cafe,
+                      color: Colors.black,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     labelColor: Colors.white,
-                    unselectedLabelColor: Paleta.cafe,
+                    unselectedLabelColor: Colors.black,
                     isScrollable:
                         true, // Permite scroll horizontal para mostrar nomes completos
                     tabAlignment: TabAlignment.start, // Alinha tabs à esquerda
@@ -1218,7 +1218,7 @@ class _AdminScreenState extends State<AdminScreen>
               children: [
                 Icon(
                   Icons.dashboard_customize,
-                  color: Paleta.anil[700],
+                  color: Colors.blue[700],
                   size: 28,
                 ),
                 const SizedBox(width: 10),
@@ -1251,25 +1251,25 @@ class _AdminScreenState extends State<AdminScreen>
                       'Pedidos Hoje',
                       '${_getPedidosHoje()}',
                       Icons.today,
-                      Paleta.anil,
+                      Colors.blue,
                     ),
                     _buildMetricCard(
                       'Pedidos Pendentes',
                       '${_pedidos.where((p) => p['status'] == 'pendente').length}',
                       Icons.pending_actions,
-                      Paleta.caramelo,
+                      Colors.orange,
                     ),
                     _buildMetricCard(
                       'Pedidos Entregues',
                       '${_pedidos.where((p) => p['status'] == 'entregue').length}',
                       Icons.check_circle,
-                      Paleta.folha,
+                      Colors.green,
                     ),
                     _buildMetricCard(
                       'Faturamento Total',
                       'R\$ ${_getFaturamentoTotal()}',
                       Icons.attach_money,
-                      Paleta.folha[700]!,
+                      Colors.green[700]!,
                     ),
                   ],
                 );
@@ -1290,9 +1290,9 @@ class _AdminScreenState extends State<AdminScreen>
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Paleta.po[50],
+                color: Colors.grey[50],
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Paleta.po[300]!),
+                border: Border.all(color: Colors.grey[300]!),
               ),
               child: Column(
                 children: [
@@ -1304,7 +1304,7 @@ class _AdminScreenState extends State<AdminScreen>
                           'Faturamento Hoje',
                           'R\$ ${_getFaturamentoHoje()}',
                           Icons.today,
-                          Paleta.anil,
+                          Colors.blue,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1313,7 +1313,7 @@ class _AdminScreenState extends State<AdminScreen>
                           'Faturamento Total',
                           'R\$ ${_getFaturamentoTotal()}',
                           Icons.attach_money,
-                          Paleta.folha,
+                          Colors.green,
                         ),
                       ),
                     ],
@@ -1328,7 +1328,7 @@ class _AdminScreenState extends State<AdminScreen>
                           'Ticket Médio',
                           'R\$ ${_getTicketMedio()}',
                           Icons.receipt,
-                          Paleta.caramelo,
+                          Colors.orange,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1337,7 +1337,7 @@ class _AdminScreenState extends State<AdminScreen>
                           'Taxa de Entrega',
                           '${_getTaxaEntrega()}%',
                           Icons.local_shipping,
-                          Paleta.uva,
+                          Colors.purple,
                         ),
                       ),
                     ],
@@ -1350,7 +1350,7 @@ class _AdminScreenState extends State<AdminScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.po[200]!),
+                      border: Border.all(color: Colors.grey[200]!),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1371,7 +1371,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 _pedidosReais
                                     .where((p) => p['status'] == 'pendente')
                                     .length,
-                                Paleta.caramelo,
+                                Colors.orange,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1381,7 +1381,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 _pedidosReais
                                     .where((p) => p['status'] == 'confirmado')
                                     .length,
-                                Paleta.anil,
+                                Colors.blue,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1391,7 +1391,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 _pedidosReais
                                     .where((p) => p['status'] == 'entregue')
                                     .length,
-                                Paleta.folha,
+                                Colors.green,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1401,7 +1401,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 _pedidosReais
                                     .where((p) => p['status'] == 'cancelado')
                                     .length,
-                                Paleta.goiaba,
+                                Colors.red,
                               ),
                             ),
                           ],
@@ -1419,9 +1419,9 @@ class _AdminScreenState extends State<AdminScreen>
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Paleta.po[50],
+                color: Colors.grey[50],
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Paleta.po[300]!),
+                border: Border.all(color: Colors.grey[300]!),
               ),
               child: Column(
                 children: [
@@ -1441,25 +1441,25 @@ class _AdminScreenState extends State<AdminScreen>
                       _buildActionButton(
                         'Novo\nProduto',
                         Icons.add_box,
-                        Paleta.folha,
+                        Colors.green,
                         () => _showAddProductDialog(),
                       ),
                       _buildActionButton(
                         'Nova\nCategoria',
                         Icons.add_circle,
-                        Paleta.anil,
+                        Colors.blue,
                         () => _showAddCategoryDialog(),
                       ),
                       _buildActionButton(
                         'Relatórios',
                         Icons.assessment,
-                        Paleta.uva,
+                        Colors.purple,
                         () => _showReportsDialog(),
                       ),
                       _buildActionButton(
                         'Configurações',
                         Icons.settings,
-                        Paleta.po,
+                        Colors.grey,
                         () => _showSettingsDialog(),
                       ),
                     ],
@@ -1506,7 +1506,7 @@ class _AdminScreenState extends State<AdminScreen>
               const SizedBox(width: 8),
               FloatingActionButton(
                 onPressed: _showAddProductDialog,
-                backgroundColor: Paleta.cafe,
+                backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
                 child: Image.asset(
                   'assets/icons/menu/add_button.png',
@@ -1532,7 +1532,7 @@ class _AdminScreenState extends State<AdminScreen>
                         child: Center(
                           child: Text(
                             'Nenhum produto encontrado',
-                            style: TextStyle(fontSize: 16, color: Paleta.po),
+                            style: TextStyle(fontSize: 16, color: Colors.grey),
                           ),
                         ),
                       ),
@@ -1582,7 +1582,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                         stackTrace,
                                                       ) => CircleAvatar(
                                                         backgroundColor:
-                                                            Paleta.po[200],
+                                                            Colors.grey[200],
                                                         child: Text(
                                                           produto['nome']
                                                                   ?.substring(
@@ -1602,7 +1602,8 @@ class _AdminScreenState extends State<AdminScreen>
                                                 ),
                                               )
                                             : CircleAvatar(
-                                                backgroundColor: Paleta.po[200],
+                                                backgroundColor:
+                                                    Colors.grey[200],
                                                 child: Text(
                                                   produto['nome']
                                                           ?.substring(0, 1)
@@ -1620,7 +1621,7 @@ class _AdminScreenState extends State<AdminScreen>
                                         child: Container(
                                           padding: const EdgeInsets.all(5),
                                           decoration: BoxDecoration(
-                                            color: Paleta.cafe,
+                                            color: Colors.black,
                                             shape: BoxShape.circle,
                                             border: Border.all(
                                               color: Colors.white,
@@ -1653,7 +1654,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 produto['categorias']?['nome'] ??
                                     'Sem categoria',
                                 style: TextStyle(
-                                  color: Paleta.po[600],
+                                  color: Colors.grey[600],
                                   fontSize: 12,
                                 ),
                               ),
@@ -1679,12 +1680,12 @@ class _AdminScreenState extends State<AdminScreen>
                                       'assets/icons/menu/delete_button.png',
                                       width: 20,
                                       height: 20,
-                                      color: Paleta.goiaba,
+                                      color: Colors.red,
                                     ),
                                     SizedBox(width: 8),
                                     Text(
                                       'Excluir',
-                                      style: TextStyle(color: Paleta.goiaba),
+                                      style: TextStyle(color: Colors.red),
                                     ),
                                   ],
                                 ),
@@ -1732,7 +1733,7 @@ class _AdminScreenState extends State<AdminScreen>
               const SizedBox(width: 12),
               FloatingActionButton(
                 onPressed: _showReorderCategoriesDialog,
-                backgroundColor: Paleta.caramelo,
+                backgroundColor: Colors.orange,
                 foregroundColor: Colors.white,
                 heroTag: "reorder_categories",
                 child: const Icon(Icons.reorder),
@@ -1740,7 +1741,7 @@ class _AdminScreenState extends State<AdminScreen>
               const SizedBox(width: 8),
               FloatingActionButton(
                 onPressed: _showAddCategoryDialog,
-                backgroundColor: Paleta.cafe,
+                backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
                 heroTag: "add_category",
                 child: Image.asset(
@@ -1767,7 +1768,7 @@ class _AdminScreenState extends State<AdminScreen>
                         child: Center(
                           child: Text(
                             'Nenhuma categoria encontrada',
-                            style: TextStyle(fontSize: 16, color: Paleta.po),
+                            style: TextStyle(fontSize: 16, color: Colors.grey),
                           ),
                         ),
                       ),
@@ -1833,14 +1834,12 @@ class _AdminScreenState extends State<AdminScreen>
                                           'assets/icons/menu/delete_button.png',
                                           width: 20,
                                           height: 20,
-                                          color: Paleta.goiaba,
+                                          color: Colors.red,
                                         ),
                                         SizedBox(width: 8),
                                         Text(
                                           'Excluir',
-                                          style: TextStyle(
-                                            color: Paleta.goiaba,
-                                          ),
+                                          style: TextStyle(color: Colors.red),
                                         ),
                                       ],
                                     ),
@@ -1974,7 +1973,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Não foi possível abrir essa ação.'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -1986,7 +1985,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Não foi possível abrir o app de e-mail.'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -2011,13 +2010,13 @@ class _AdminScreenState extends State<AdminScreen>
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Paleta.po[300],
+                  color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
               const SizedBox(height: 14),
               ListTile(
-                leading: const Icon(Icons.email_outlined, color: Paleta.anil),
+                leading: const Icon(Icons.email_outlined, color: Colors.blue),
                 title: const Text('Enviar e-mail'),
                 subtitle: Text(email),
                 onTap: () {
@@ -2028,7 +2027,7 @@ class _AdminScreenState extends State<AdminScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy, color: AppCores.cafe),
+                leading: const Icon(Icons.copy, color: AppCores.preto),
                 title: const Text('Copiar e-mail'),
                 subtitle: Text(email),
                 onTap: () {
@@ -2037,7 +2036,7 @@ class _AdminScreenState extends State<AdminScreen>
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('E-mail copiado.'),
-                      backgroundColor: Paleta.folha,
+                      backgroundColor: Colors.green,
                     ),
                   );
                 },
@@ -2070,13 +2069,13 @@ class _AdminScreenState extends State<AdminScreen>
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Paleta.po[300],
+                  color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
               const SizedBox(height: 14),
               ListTile(
-                leading: const Icon(Icons.chat, color: Paleta.folha),
+                leading: const Icon(Icons.chat, color: Colors.green),
                 title: const Text('Chamar no WhatsApp'),
                 subtitle: Text(formatted),
                 onTap: () {
@@ -2087,7 +2086,7 @@ class _AdminScreenState extends State<AdminScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.call, color: Paleta.anil),
+                leading: const Icon(Icons.call, color: Colors.blue),
                 title: const Text('Ligar'),
                 subtitle: Text(formatted),
                 onTap: () {
@@ -2143,7 +2142,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Endereço indisponível para abrir o mapa.'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -2177,7 +2176,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Não foi possível abrir o mapa neste dispositivo.'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -2296,7 +2295,7 @@ class _AdminScreenState extends State<AdminScreen>
                                     'Nenhum usuário encontrado',
                                     style: TextStyle(
                                       fontSize: 16,
-                                      color: Paleta.po,
+                                      color: Colors.grey,
                                     ),
                                   ),
                                 ),
@@ -2349,7 +2348,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                 Icon(
                                                   Icons.email_outlined,
                                                   size: 13,
-                                                  color: Paleta.anil[700],
+                                                  color: Colors.blue[700],
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Flexible(
@@ -2358,7 +2357,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: TextStyle(
-                                                      color: Paleta.anil[700],
+                                                      color: Colors.blue[700],
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -2373,8 +2372,8 @@ class _AdminScreenState extends State<AdminScreen>
                                         isAdmin ? 'Administrador' : 'Cliente',
                                         style: TextStyle(
                                           color: isAdmin
-                                              ? Paleta.goiaba
-                                              : Paleta.anil,
+                                              ? Colors.red
+                                              : Colors.blue,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -2398,7 +2397,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                 Icon(
                                                   Icons.phone,
                                                   size: 13,
-                                                  color: Paleta.folha[700],
+                                                  color: Colors.green[700],
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
@@ -2406,7 +2405,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                     usuario['phone'].toString(),
                                                   ),
                                                   style: TextStyle(
-                                                    color: Paleta.folha[700],
+                                                    color: Colors.green[700],
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -2419,8 +2418,8 @@ class _AdminScreenState extends State<AdminScreen>
                                         isBanned ? 'Banido' : 'Ativo',
                                         style: TextStyle(
                                           color: isBanned
-                                              ? Paleta.goiaba
-                                              : Paleta.folha,
+                                              ? Colors.red
+                                              : Colors.green,
                                           fontWeight: FontWeight.w600,
                                           fontSize: 12,
                                         ),
@@ -2432,16 +2431,16 @@ class _AdminScreenState extends State<AdminScreen>
                                             Icons.circle,
                                             size: 9,
                                             color: isOnline
-                                                ? Paleta.folha
-                                                : Paleta.po,
+                                                ? Colors.green
+                                                : Colors.grey,
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
                                             isOnline ? 'Online' : 'Offline',
                                             style: TextStyle(
                                               color: isOnline
-                                                  ? Paleta.folha[700]
-                                                  : Paleta.po[700],
+                                                  ? Colors.green[700]
+                                                  : Colors.grey[700],
                                               fontWeight: FontWeight.w700,
                                               fontSize: 12,
                                             ),
@@ -2451,7 +2450,7 @@ class _AdminScreenState extends State<AdminScreen>
                                       Text(
                                         'Último acesso: $lastAccess',
                                         style: TextStyle(
-                                          color: Paleta.po[600],
+                                          color: Colors.grey[600],
                                           fontSize: 12,
                                         ),
                                       ),
@@ -2479,8 +2478,8 @@ class _AdminScreenState extends State<AdminScreen>
                                                   : Icons.block,
                                               size: 20,
                                               color: isBanned
-                                                  ? Paleta.folha
-                                                  : Paleta.caramelo,
+                                                  ? Colors.green
+                                                  : Colors.orange,
                                             ),
                                             const SizedBox(width: 8),
                                             Text(
@@ -2497,13 +2496,13 @@ class _AdminScreenState extends State<AdminScreen>
                                               'assets/icons/menu/delete_button.png',
                                               width: 20,
                                               height: 20,
-                                              color: Paleta.goiaba,
+                                              color: Colors.red,
                                             ),
                                             const SizedBox(width: 8),
                                             const Text(
                                               'Excluir',
                                               style: TextStyle(
-                                                color: Paleta.goiaba,
+                                                color: Colors.red,
                                               ),
                                             ),
                                           ],
@@ -2548,7 +2547,7 @@ class _AdminScreenState extends State<AdminScreen>
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: isAdmin ? Paleta.goiaba[100] : Paleta.anil[100],
+            backgroundColor: isAdmin ? Colors.red[100] : Colors.blue[100],
             backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                 ? NetworkImage(avatarUrl)
                 : null,
@@ -2557,7 +2556,7 @@ class _AdminScreenState extends State<AdminScreen>
                     fullName.substring(0, 1).toUpperCase(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: isAdmin ? Paleta.goiaba : Paleta.anil,
+                      color: isAdmin ? Colors.red : Colors.blue,
                     ),
                   )
                 : null,
@@ -2574,7 +2573,7 @@ class _AdminScreenState extends State<AdminScreen>
                 border: Border.all(color: Colors.white, width: 2),
                 boxShadow: [
                   BoxShadow(
-                    color: Paleta.cafe.withValues(alpha: 0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 4,
                     offset: const Offset(0, 1),
                   ),
@@ -2583,7 +2582,7 @@ class _AdminScreenState extends State<AdminScreen>
               child: Icon(
                 isAdmin ? Icons.admin_panel_settings : Icons.person,
                 size: 12,
-                color: isAdmin ? Paleta.goiaba : Paleta.anil,
+                color: isAdmin ? Colors.red : Colors.blue,
               ),
             ),
           ),
@@ -2606,7 +2605,7 @@ class _AdminScreenState extends State<AdminScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? Paleta.cafe : Paleta.po[200],
+            color: isSelected ? Colors.black : Colors.grey[200],
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -2615,7 +2614,7 @@ class _AdminScreenState extends State<AdminScreen>
               Icon(
                 icon,
                 size: 16,
-                color: isSelected ? Colors.white : Paleta.cafe,
+                color: isSelected ? Colors.white : Colors.black,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -2624,7 +2623,7 @@ class _AdminScreenState extends State<AdminScreen>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : Paleta.cafe,
+                    color: isSelected ? Colors.white : Colors.black,
                     fontWeight: isSelected
                         ? FontWeight.bold
                         : FontWeight.normal,
@@ -2643,7 +2642,7 @@ class _AdminScreenState extends State<AdminScreen>
                   border: Border.all(
                     color: isSelected
                         ? Colors.white.withValues(alpha: 0.35)
-                        : Paleta.cafe.withValues(alpha: 0.08),
+                        : Colors.black.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Text(
@@ -2651,7 +2650,7 @@ class _AdminScreenState extends State<AdminScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isSelected ? Colors.white : AppCores.cafe,
+                    color: isSelected ? Colors.white : AppCores.preto,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -2701,7 +2700,7 @@ class _AdminScreenState extends State<AdminScreen>
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: AppCores.cafe,
+                  color: AppCores.preto,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -2872,7 +2871,7 @@ class _AdminScreenState extends State<AdminScreen>
       messenger.showSnackBar(
         const SnackBar(
           content: Text('Foto do produto atualizada com sucesso!'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
       await _loadData();
@@ -2880,7 +2879,7 @@ class _AdminScreenState extends State<AdminScreen>
       messenger.showSnackBar(
         SnackBar(
           content: Text('Erro ao atualizar foto do produto: $e'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -2935,7 +2934,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Ordem das categorias salva.'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
       }
@@ -2949,7 +2948,7 @@ class _AdminScreenState extends State<AdminScreen>
             content: Text(
               'Não foi possível salvar a ordem. Atualize a lista e tente novamente.',
             ),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -3003,7 +3002,7 @@ class _AdminScreenState extends State<AdminScreen>
           title: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.uva,
+              color: Colors.purple,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
@@ -3044,23 +3043,23 @@ class _AdminScreenState extends State<AdminScreen>
                   // Campo Nome - Obrigatório
                   Container(
                     decoration: BoxDecoration(
-                      color: Paleta.uva[50],
+                      color: Colors.purple[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.uva[200]!),
+                      border: Border.all(color: Colors.purple[200]!),
                     ),
                     child: TextField(
                       controller: nomeController,
                       decoration: const InputDecoration(
                         labelText: 'Nome da Categoria',
                         labelStyle: TextStyle(
-                          color: Paleta.uva,
+                          color: Colors.purple,
                           fontWeight: FontWeight.w600,
                         ),
-                        prefixIcon: Icon(Icons.category, color: Paleta.uva),
+                        prefixIcon: Icon(Icons.category, color: Colors.purple),
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.all(16),
                         helperText: 'Obrigatório',
-                        helperStyle: TextStyle(color: Paleta.uva),
+                        helperStyle: TextStyle(color: Colors.purple),
                       ),
                     ),
                   ),
@@ -3068,9 +3067,9 @@ class _AdminScreenState extends State<AdminScreen>
                   // Campo Ícone - Opcional
                   Container(
                     decoration: BoxDecoration(
-                      color: Paleta.po[50],
+                      color: Colors.grey[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.po[300]!),
+                      border: Border.all(color: Colors.grey[300]!),
                     ),
                     child: TextField(
                       controller: iconeController,
@@ -3078,11 +3077,11 @@ class _AdminScreenState extends State<AdminScreen>
                         // Atualizar preview quando o valor mudar
                         setDialogState(() {});
                       },
-                      style: const TextStyle(color: AppCores.cafe),
+                      style: const TextStyle(color: AppCores.preto),
                       decoration: InputDecoration(
                         labelText: 'Ícone (Emoji ou asset)',
                         labelStyle: const TextStyle(
-                          color: AppCores.cafe,
+                          color: AppCores.preto,
                           fontWeight: FontWeight.w500,
                         ),
                         prefixIcon: Padding(
@@ -3116,18 +3115,18 @@ class _AdminScreenState extends State<AdminScreen>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Paleta.anil[50],
+                      color: Colors.blue[50],
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Paleta.anil[200]!),
+                      border: Border.all(color: Colors.blue[200]!),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.preview, color: Paleta.anil, size: 20),
+                        const Icon(Icons.preview, color: Colors.blue, size: 20),
                         const SizedBox(width: 8),
                         const Text(
                           'Preview:',
                           style: TextStyle(
-                            color: Paleta.anil,
+                            color: Colors.blue,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -3137,7 +3136,7 @@ class _AdminScreenState extends State<AdminScreen>
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Paleta.anil[100]!),
+                            border: Border.all(color: Colors.blue[100]!),
                           ),
                           child: CategoryIconWidget(
                             icone: iconeController.text.isEmpty
@@ -3155,23 +3154,27 @@ class _AdminScreenState extends State<AdminScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Paleta.uva[50],
+                      color: Colors.purple[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.uva[200]!),
+                      border: Border.all(color: Colors.purple[200]!),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.settings, color: Paleta.uva, size: 20),
+                            Icon(
+                              Icons.settings,
+                              color: Colors.purple,
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Configurações',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Paleta.uva,
+                                color: Colors.purple,
                               ),
                             ),
                           ],
@@ -3189,7 +3192,7 @@ class _AdminScreenState extends State<AdminScreen>
                             const Spacer(),
                             Switch(
                               value: isAtivo,
-                              activeThumbColor: Paleta.uva,
+                              activeThumbColor: Colors.purple,
                               onChanged: (value) {
                                 setDialogState(() {
                                   isAtivo = value;
@@ -3216,13 +3219,13 @@ class _AdminScreenState extends State<AdminScreen>
                 primaryAction: _buildDialogPrimaryButton(
                   label: 'Salvar alterações',
                   icon: Icons.save,
-                  backgroundColor: Paleta.uva,
+                  backgroundColor: Colors.purple,
                   onPressed: () async {
                     if (nomeController.text.trim().isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('O nome da categoria é obrigatório'),
-                          backgroundColor: Paleta.goiaba,
+                          backgroundColor: Colors.red,
                         ),
                       );
                       return;
@@ -3302,7 +3305,7 @@ class _AdminScreenState extends State<AdminScreen>
                         messenger.showSnackBar(
                           const SnackBar(
                             content: Text('Categoria atualizada com sucesso!'),
-                            backgroundColor: Paleta.folha,
+                            backgroundColor: Colors.green,
                           ),
                         );
                         _loadData();
@@ -3312,7 +3315,7 @@ class _AdminScreenState extends State<AdminScreen>
                         messenger.showSnackBar(
                           SnackBar(
                             content: Text('Erro ao atualizar categoria: $e'),
-                            backgroundColor: Paleta.goiaba,
+                            backgroundColor: Colors.red,
                           ),
                         );
                       }
@@ -3338,7 +3341,7 @@ class _AdminScreenState extends State<AdminScreen>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning, color: Paleta.goiaba, size: 48),
+            Icon(Icons.warning, color: Colors.red, size: 48),
             const SizedBox(height: 16),
             Text(
               'Tem certeza que deseja excluir este $type?',
@@ -3347,10 +3350,7 @@ class _AdminScreenState extends State<AdminScreen>
             const SizedBox(height: 8),
             Text(
               'Esta ação não pode ser desfeita!',
-              style: TextStyle(
-                color: Paleta.goiaba,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
           ],
@@ -3453,7 +3453,7 @@ class _AdminScreenState extends State<AdminScreen>
                       content: Text(
                         '${type.toUpperCase()} excluído com sucesso!',
                       ),
-                      backgroundColor: Paleta.folha,
+                      backgroundColor: Colors.green,
                     ),
                   );
                   _loadData();
@@ -3464,7 +3464,7 @@ class _AdminScreenState extends State<AdminScreen>
                   messenger.showSnackBar(
                     SnackBar(
                       content: Text('Erro ao excluir: $e'),
-                      backgroundColor: Paleta.goiaba,
+                      backgroundColor: Colors.red,
                       duration: const Duration(seconds: 5),
                     ),
                   );
@@ -3472,7 +3472,7 @@ class _AdminScreenState extends State<AdminScreen>
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -3482,7 +3482,7 @@ class _AdminScreenState extends State<AdminScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -3506,7 +3506,7 @@ class _AdminScreenState extends State<AdminScreen>
         title: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.settings, color: Paleta.po),
+            Icon(Icons.settings, color: Colors.grey),
             SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -3637,7 +3637,7 @@ class _AdminScreenState extends State<AdminScreen>
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: Paleta.po[600]),
+                Icon(icon, size: 20, color: Colors.grey[600]),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -3676,10 +3676,10 @@ class _AdminScreenState extends State<AdminScreen>
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Paleta.po[100],
+                color: Colors.grey[100],
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: Paleta.po[600]),
+              child: Icon(icon, color: Colors.grey[600]),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -3695,12 +3695,12 @@ class _AdminScreenState extends State<AdminScreen>
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Paleta.po[600], fontSize: 12),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios, size: 16, color: Paleta.po[400]),
+            Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
           ],
         ),
       ),
@@ -3729,7 +3729,7 @@ class _AdminScreenState extends State<AdminScreen>
             Text(
               'O backup será gerado em formato JSON e pode ser usado para restaurar dados em caso de necessidade.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Paleta.po),
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
@@ -3778,7 +3778,7 @@ class _AdminScreenState extends State<AdminScreen>
                       trailing: Text(
                         'Ativo',
                         style: TextStyle(
-                          color: Paleta.folha[600],
+                          color: Colors.green[600],
                           fontSize: 12,
                         ),
                       ),
@@ -3808,7 +3808,7 @@ class _AdminScreenState extends State<AdminScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.notifications_outlined, color: Paleta.caramelo),
+            const Icon(Icons.notifications_outlined, color: Colors.orange),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -3834,7 +3834,7 @@ class _AdminScreenState extends State<AdminScreen>
             Text(
               'As notificações podem ser configuradas para alertar sobre eventos importantes do sistema.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Paleta.po),
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
@@ -3957,7 +3957,7 @@ class _AdminScreenState extends State<AdminScreen>
                             content: Text(
                               'Configuração do pagamento em dinheiro atualizada!',
                             ),
-                            backgroundColor: Paleta.folha,
+                            backgroundColor: Colors.green,
                           ),
                         );
                       } catch (error) {
@@ -3966,7 +3966,7 @@ class _AdminScreenState extends State<AdminScreen>
                             content: Text(
                               'Erro ao salvar configuração: $error',
                             ),
-                            backgroundColor: Paleta.goiaba,
+                            backgroundColor: Colors.red,
                           ),
                         );
                       }
@@ -4001,11 +4001,11 @@ class _AdminScreenState extends State<AdminScreen>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? Paleta.folha : Paleta.po.shade300,
+            color: isSelected ? Colors.green : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
           ),
           color: isSelected
-              ? Paleta.folha.withValues(alpha: 0.08)
+              ? Colors.green.withValues(alpha: 0.08)
               : Colors.transparent,
         ),
         child: Row(
@@ -4013,7 +4013,7 @@ class _AdminScreenState extends State<AdminScreen>
           children: [
             Icon(
               isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: isSelected ? Paleta.folha : Paleta.po,
+              color: isSelected ? Colors.green : Colors.grey,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -4030,7 +4030,7 @@ class _AdminScreenState extends State<AdminScreen>
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Paleta.po[600], fontSize: 12),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                 ],
               ),
@@ -4067,7 +4067,7 @@ class _AdminScreenState extends State<AdminScreen>
             Text(
               'Execute essas ferramentas periodicamente para manter o sistema otimizado.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Paleta.po),
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
@@ -4104,7 +4104,7 @@ class _AdminScreenState extends State<AdminScreen>
             ),
           ],
         ),
-        backgroundColor: Paleta.folha,
+        backgroundColor: Colors.green,
       ),
     );
   }
@@ -4124,7 +4124,7 @@ class _AdminScreenState extends State<AdminScreen>
             ),
           ],
         ),
-        backgroundColor: Paleta.anil,
+        backgroundColor: Colors.blue,
       ),
     );
   }
@@ -4140,49 +4140,49 @@ class _AdminScreenState extends State<AdminScreen>
       'label': 'Pagamento Pendente',
       'value': 'pagamento_pendente',
       'icon': Icons.payments_outlined,
-      'color': Paleta.caramelo[800]!,
+      'color': Colors.orange[800]!,
     },
     {
       'label': 'Pendentes',
       'value': 'pendente',
       'icon': Icons.pending_actions,
-      'color': Paleta.caramelo,
+      'color': Colors.orange,
     },
     {
       'label': 'Confirmados',
       'value': 'confirmado',
       'icon': Icons.check_circle_outline,
-      'color': Paleta.anil,
+      'color': Colors.blue,
     },
     {
       'label': 'Em Preparo',
       'value': 'em preparo',
       'icon': Icons.kitchen,
-      'color': Paleta.caramelo,
+      'color': Colors.orange,
     },
     {
       'label': 'Saiu para Entrega',
       'value': 'saiu para entrega',
       'icon': Icons.delivery_dining,
-      'color': Paleta.uva,
+      'color': Colors.purple,
     },
     {
       'label': 'Entregues',
       'value': 'entregue',
       'icon': Icons.check_circle,
-      'color': Paleta.folha,
+      'color': Colors.green,
     },
     {
       'label': 'Testes',
       'value': 'teste',
       'icon': Icons.science,
-      'color': Paleta.uva,
+      'color': Colors.purple,
     },
     {
       'label': 'Cancelados',
       'value': 'cancelado',
       'icon': Icons.cancel,
-      'color': Paleta.goiaba,
+      'color': Colors.red,
     },
   ];
 
@@ -4256,13 +4256,13 @@ class _AdminScreenState extends State<AdminScreen>
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Paleta.po.shade100
+                                    ? Colors.grey.shade100
                                     : Colors.white,
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
                                   color: isSelected
-                                      ? Paleta.cafe
-                                      : Paleta.po.shade200,
+                                      ? Colors.black
+                                      : Colors.grey.shade200,
                                 ),
                               ),
                               child: Row(
@@ -4287,7 +4287,7 @@ class _AdminScreenState extends State<AdminScreen>
                                     const Icon(
                                       Icons.check_circle,
                                       size: 18,
-                                      color: Paleta.cafe,
+                                      color: Colors.black,
                                     ),
                                 ],
                               ),
@@ -4338,7 +4338,7 @@ class _AdminScreenState extends State<AdminScreen>
                     children: [
                       Icon(
                         Icons.receipt_long,
-                        color: Paleta.anil[700],
+                        color: Colors.blue[700],
                         size: 28,
                       ),
                       const SizedBox(width: 12),
@@ -4348,7 +4348,7 @@ class _AdminScreenState extends State<AdminScreen>
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Paleta.anil[700],
+                            color: Colors.blue[700],
                           ),
                         ),
                       ),
@@ -4375,7 +4375,9 @@ class _AdminScreenState extends State<AdminScreen>
                               fillColor: Colors.white,
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(22),
-                                borderSide: BorderSide(color: Paleta.po[300]!),
+                                borderSide: BorderSide(
+                                  color: Colors.grey[300]!,
+                                ),
                               ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -4416,7 +4418,11 @@ class _AdminScreenState extends State<AdminScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.receipt_long, size: 80, color: Paleta.po[400]),
+                      Icon(
+                        Icons.receipt_long,
+                        size: 80,
+                        color: Colors.grey[400],
+                      ),
                       const SizedBox(height: 24),
                       Text(
                         _selectedStatusFilter == null
@@ -4425,7 +4431,7 @@ class _AdminScreenState extends State<AdminScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 18,
-                          color: Paleta.po[600],
+                          color: Colors.grey[600],
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -4435,7 +4441,7 @@ class _AdminScreenState extends State<AdminScreen>
                             ? 'Os pedidos aparecerão aqui quando forem criados'
                             : 'Tente selecionar outro filtro ou aguarde novos pedidos',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 14, color: Paleta.po[500]),
+                        style: TextStyle(fontSize: 14, color: Colors.grey[500]),
                       ),
                     ],
                   ),
@@ -4539,7 +4545,7 @@ class _AdminScreenState extends State<AdminScreen>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Paleta.uva,
+                        color: Colors.purple,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Row(
@@ -4562,7 +4568,7 @@ class _AdminScreenState extends State<AdminScreen>
                     '#${pedido['id'].toString().padLeft(4, '0')}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Paleta.po[600],
+                      color: Colors.grey[600],
                     ),
                   ),
                 ],
@@ -4572,7 +4578,7 @@ class _AdminScreenState extends State<AdminScreen>
               // Cliente
               Row(
                 children: [
-                  Icon(Icons.person, color: Paleta.po[600], size: 16),
+                  Icon(Icons.person, color: Colors.grey[600], size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -4589,12 +4595,12 @@ class _AdminScreenState extends State<AdminScreen>
               // Itens
               Row(
                 children: [
-                  Icon(Icons.shopping_cart, color: Paleta.po[600], size: 16),
+                  Icon(Icons.shopping_cart, color: Colors.grey[600], size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${itens.length} item${itens.length != 1 ? 's' : ''}',
-                      style: TextStyle(color: Paleta.po[600]),
+                      style: TextStyle(color: Colors.grey[600]),
                     ),
                   ),
                 ],
@@ -4606,7 +4612,7 @@ class _AdminScreenState extends State<AdminScreen>
                 children: [
                   Icon(
                     Icons.payments_outlined,
-                    color: Paleta.folha[700],
+                    color: Colors.green[700],
                     size: 16,
                   ),
                   const SizedBox(width: 8),
@@ -4614,7 +4620,7 @@ class _AdminScreenState extends State<AdminScreen>
                     'R\$ ${total.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Paleta.folha[700],
+                      color: Colors.green[700],
                       fontSize: 16,
                     ),
                   ),
@@ -4622,7 +4628,7 @@ class _AdminScreenState extends State<AdminScreen>
                   if (dataPedido != null)
                     Text(
                       _formatDateTime(dataPedido),
-                      style: TextStyle(color: Paleta.po[600], fontSize: 12),
+                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
                     ),
                 ],
               ),
@@ -4633,14 +4639,14 @@ class _AdminScreenState extends State<AdminScreen>
                   children: [
                     Icon(
                       Icons.check_circle,
-                      color: Paleta.folha[700],
+                      color: Colors.green[700],
                       size: 16,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Entregue: ${_formatDateTime(entregueEm)}',
                       style: TextStyle(
-                        color: Paleta.folha[700],
+                        color: Colors.green[700],
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -4653,14 +4659,14 @@ class _AdminScreenState extends State<AdminScreen>
                   children: [
                     Icon(
                       Icons.local_shipping,
-                      color: Paleta.caramelo[700],
+                      color: Colors.orange[700],
                       size: 16,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Entrega: ${dataEntregaAgendada.day.toString().padLeft(2, '0')}/${dataEntregaAgendada.month.toString().padLeft(2, '0')}/${dataEntregaAgendada.year}',
                       style: TextStyle(
-                        color: Paleta.caramelo[700],
+                        color: Colors.orange[700],
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -4682,7 +4688,7 @@ class _AdminScreenState extends State<AdminScreen>
                     'assets/icons/menu/delete_button.png',
                     width: 16,
                     height: 16,
-                    color: Paleta.cafe,
+                    color: Colors.black,
                   ),
                   label: Text(
                     pedido['is_teste'] == true || status == 'teste'
@@ -4690,8 +4696,8 @@ class _AdminScreenState extends State<AdminScreen>
                         : 'Excluir Pedido',
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Paleta.goiaba,
-                    side: const BorderSide(color: Paleta.goiaba),
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
                 ),
@@ -4706,25 +4712,25 @@ class _AdminScreenState extends State<AdminScreen>
   Color _getStatusColor(String status) {
     switch (status) {
       case 'pagamento_pendente':
-        return Paleta.caramelo[800]!;
+        return Colors.orange[800]!;
       case 'pendente':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'pago':
-        return Paleta.folha;
+        return Colors.green;
       case 'confirmado':
-        return Paleta.anil;
+        return Colors.blue;
       case 'em preparo':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'saiu para entrega':
-        return Paleta.uva;
+        return Colors.purple;
       case 'entregue':
-        return Paleta.folha;
+        return Colors.green;
       case 'cancelado':
-        return Paleta.goiaba;
+        return Colors.red;
       case 'teste':
-        return Paleta.uva;
+        return Colors.purple;
       default:
-        return Paleta.po;
+        return Colors.grey;
     }
   }
 
@@ -4827,13 +4833,13 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'confirmado',
             'label': 'Confirmar',
             'icon': Icons.check_circle_outline,
-            'color': Paleta.anil,
+            'color': Colors.blue,
           },
           {
             'status': 'cancelado',
             'label': 'Cancelar',
             'icon': Icons.cancel,
-            'color': Paleta.goiaba,
+            'color': Colors.red,
           },
         ];
       case 'pago':
@@ -4842,13 +4848,13 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'confirmado',
             'label': 'Confirmar',
             'icon': Icons.check_circle_outline,
-            'color': Paleta.anil,
+            'color': Colors.blue,
           },
           {
             'status': 'cancelado',
             'label': 'Cancelar',
             'icon': Icons.cancel,
-            'color': Paleta.goiaba,
+            'color': Colors.red,
           },
         ];
       case 'confirmado':
@@ -4857,19 +4863,19 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'em preparo',
             'label': 'Em Preparo',
             'icon': Icons.kitchen,
-            'color': Paleta.caramelo,
+            'color': Colors.orange,
           },
           {
             'status': 'cancelado',
             'label': 'Cancelar',
             'icon': Icons.cancel,
-            'color': Paleta.goiaba,
+            'color': Colors.red,
           },
           {
             'status': 'pendente',
             'label': 'Voltar Pendente',
             'icon': Icons.pending_actions,
-            'color': Paleta.po,
+            'color': Colors.grey,
           },
         ];
       case 'em preparo':
@@ -4878,25 +4884,25 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'saiu para entrega',
             'label': 'Saiu para Entrega',
             'icon': Icons.delivery_dining,
-            'color': Paleta.uva,
+            'color': Colors.purple,
           },
           {
             'status': 'entregue',
             'label': 'Entregue',
             'icon': Icons.check_circle,
-            'color': Paleta.folha,
+            'color': Colors.green,
           },
           {
             'status': 'cancelado',
             'label': 'Cancelar',
             'icon': Icons.cancel,
-            'color': Paleta.goiaba,
+            'color': Colors.red,
           },
           {
             'status': 'confirmado',
             'label': 'Voltar Confirmado',
             'icon': Icons.check_circle_outline,
-            'color': Paleta.po,
+            'color': Colors.grey,
           },
         ];
       case 'saiu para entrega':
@@ -4905,19 +4911,19 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'entregue',
             'label': 'Entregue',
             'icon': Icons.check_circle,
-            'color': Paleta.folha,
+            'color': Colors.green,
           },
           {
             'status': 'em preparo',
             'label': 'Voltar Preparo',
             'icon': Icons.kitchen,
-            'color': Paleta.caramelo,
+            'color': Colors.orange,
           },
           {
             'status': 'cancelado',
             'label': 'Cancelar',
             'icon': Icons.cancel,
-            'color': Paleta.goiaba,
+            'color': Colors.red,
           },
         ];
       case 'entregue':
@@ -4926,13 +4932,13 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'saiu para entrega',
             'label': 'Voltar Entrega',
             'icon': Icons.delivery_dining,
-            'color': Paleta.uva,
+            'color': Colors.purple,
           },
           {
             'status': 'em preparo',
             'label': 'Voltar Preparo',
             'icon': Icons.kitchen,
-            'color': Paleta.caramelo,
+            'color': Colors.orange,
           },
         ];
       case 'cancelado':
@@ -4941,7 +4947,7 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'pendente',
             'label': 'Reativar',
             'icon': Icons.restore,
-            'color': Paleta.anil,
+            'color': Colors.blue,
           },
         ];
       case 'teste':
@@ -4950,7 +4956,7 @@ class _AdminScreenState extends State<AdminScreen>
             'status': 'confirmado',
             'label': 'Confirmar',
             'icon': Icons.check_circle_outline,
-            'color': Paleta.anil,
+            'color': Colors.blue,
           },
         ];
       default:
@@ -5060,7 +5066,7 @@ class _AdminScreenState extends State<AdminScreen>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Paleta.po[700],
+              color: Colors.grey[700],
             ),
           ),
           const SizedBox(height: 4),
@@ -5102,7 +5108,7 @@ class _AdminScreenState extends State<AdminScreen>
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: color,
               ),
@@ -5136,7 +5142,7 @@ class _AdminScreenState extends State<AdminScreen>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.receipt_long, color: Paleta.anil[700], size: 28),
+              Icon(Icons.receipt_long, color: Colors.blue[700], size: 28),
               const SizedBox(width: 12),
               Text('Pedido #${pedido['id'].toString().padLeft(4, '0')}'),
               const SizedBox(width: 8),
@@ -5172,7 +5178,7 @@ class _AdminScreenState extends State<AdminScreen>
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Paleta.uva,
+                    color: Colors.purple,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Text(
@@ -5206,7 +5212,7 @@ class _AdminScreenState extends State<AdminScreen>
                 telefonePedido == null || telefonePedido.isEmpty
                     ? 'Não informado'
                     : _formatPhoneBr(telefonePedido),
-                iconColor: Paleta.folha,
+                iconColor: Colors.green,
                 onTap: telefonePedido == null || telefonePedido.isEmpty
                     ? null
                     : () => _showPhoneActions(telefonePedido),
@@ -5217,38 +5223,38 @@ class _AdminScreenState extends State<AdminScreen>
                 _streetWithNumber(pedido).isEmpty
                     ? 'Não informado'
                     : _streetWithNumber(pedido),
-                iconColor: Paleta.caramelo,
+                iconColor: Colors.orange,
               ),
               if ((pedido['complemento'] ?? '').toString().isNotEmpty)
                 _buildDetailRow(
                   Icons.apartment_outlined,
                   'Complemento:',
                   pedido['complemento'].toString(),
-                  iconColor: Paleta.folha,
+                  iconColor: Colors.green,
                 ),
               _buildDetailRow(
                 Icons.location_on_outlined,
                 'Bairro:',
                 pedido['bairro'] ?? 'Não informado',
-                iconColor: Paleta.goiaba,
+                iconColor: Colors.red,
               ),
               _buildDetailRow(
                 Icons.location_city_outlined,
                 'Cidade:',
                 pedido['cidade'] ?? 'Não informado',
-                iconColor: Paleta.anil,
+                iconColor: Colors.blue,
               ),
               _buildDetailRow(
                 Icons.markunread_mailbox_outlined,
                 'CEP:',
                 pedido['cep'] ?? 'Não informado',
-                iconColor: Paleta.uva,
+                iconColor: Colors.purple,
               ),
               _buildDetailRow(
                 Icons.payments_outlined,
                 'Pagamento:',
                 _getPaymentMethodName(pedido['metodo_pagamento']),
-                iconColor: Paleta.folha,
+                iconColor: Colors.green,
               ),
 
               if (pedido['valor_troco'] != null)
@@ -5256,7 +5262,7 @@ class _AdminScreenState extends State<AdminScreen>
                   Icons.request_quote_outlined,
                   'Troco para:',
                   'R\$ ${pedido['valor_troco'].toStringAsFixed(2)}',
-                  iconColor: Paleta.caramelo[800],
+                  iconColor: Colors.orange[800],
                 ),
 
               if (pedido['observacoes'] != null &&
@@ -5273,7 +5279,7 @@ class _AdminScreenState extends State<AdminScreen>
                   Icons.event_available_outlined,
                   'Entrega Agendada:',
                   '${dataEntregaAgendada.day.toString().padLeft(2, '0')}/${dataEntregaAgendada.month.toString().padLeft(2, '0')}/${dataEntregaAgendada.year}',
-                  iconColor: Paleta.anil,
+                  iconColor: Colors.blue,
                 ),
 
               if (entregueEm != null)
@@ -5281,7 +5287,7 @@ class _AdminScreenState extends State<AdminScreen>
                   Icons.check_circle_outline,
                   'Entregue em:',
                   _formatDateTime(entregueEm),
-                  iconColor: Paleta.folha,
+                  iconColor: Colors.green,
                 ),
 
               const SizedBox(height: 16),
@@ -5309,9 +5315,9 @@ class _AdminScreenState extends State<AdminScreen>
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Paleta.po[50],
+                    color: Colors.grey[50],
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Paleta.po[200]!),
+                    border: Border.all(color: Colors.grey[200]!),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -5328,20 +5334,20 @@ class _AdminScreenState extends State<AdminScreen>
                                       imageUrl,
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, _, _) => Container(
-                                        color: Paleta.caramelo[50],
+                                        color: Colors.orange[50],
                                         child: const Icon(
                                           Icons.fastfood,
                                           size: 22,
-                                          color: Paleta.caramelo,
+                                          color: Colors.orange,
                                         ),
                                       ),
                                     )
                                   : Container(
-                                      color: Paleta.caramelo[50],
+                                      color: Colors.orange[50],
                                       child: const Icon(
                                         Icons.fastfood,
                                         size: 22,
-                                        color: Paleta.caramelo,
+                                        color: Colors.orange,
                                       ),
                                     ),
                             ),
@@ -5363,12 +5369,12 @@ class _AdminScreenState extends State<AdminScreen>
                                   tamanho.toString().isNotEmpty)
                                 _buildOrderOptionChip(
                                   tamanho.toString(),
-                                  Paleta.uva,
+                                  Colors.purple,
                                 ),
                               if (sabor != null && sabor.toString().isNotEmpty)
                                 _buildOrderOptionChip(
                                   sabor.toString(),
-                                  Paleta.caramelo,
+                                  Colors.orange,
                                 ),
                             ],
                           ),
@@ -5400,7 +5406,10 @@ class _AdminScreenState extends State<AdminScreen>
                         const SizedBox(height: 4),
                         Text(
                           'Obs: ${item['observacoes']}',
-                          style: TextStyle(color: Paleta.po[600], fontSize: 12),
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ],
@@ -5425,7 +5434,7 @@ class _AdminScreenState extends State<AdminScreen>
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Paleta.folha[700],
+                      color: Colors.green[700],
                     ),
                   ),
                 ],
@@ -5446,7 +5455,7 @@ class _AdminScreenState extends State<AdminScreen>
                   icon: const Icon(Icons.close, size: 18),
                   label: const Text('Fechar'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Paleta.goiaba,
+                    backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -5459,7 +5468,7 @@ class _AdminScreenState extends State<AdminScreen>
                   icon: const Icon(Icons.map_outlined, size: 18),
                   label: const Text('Ver no mapa'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Paleta.anil[700],
+                    backgroundColor: Colors.blue[700],
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -5485,7 +5494,7 @@ class _AdminScreenState extends State<AdminScreen>
     final valueWidget = Text(
       value,
       style: TextStyle(
-        color: onTap == null ? null : Paleta.folha[700],
+        color: onTap == null ? null : Colors.green[700],
         fontWeight: onTap == null ? null : FontWeight.w700,
         decoration: onTap == null ? null : TextDecoration.underline,
       ),
@@ -5496,7 +5505,7 @@ class _AdminScreenState extends State<AdminScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: iconColor ?? Paleta.po[700]),
+          Icon(icon, size: 18, color: iconColor ?? Colors.grey[700]),
           const SizedBox(width: 8),
           SizedBox(
             width: 80,
@@ -5617,8 +5626,8 @@ class _AdminScreenState extends State<AdminScreen>
                   label: const Text('Sim, Alterar'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: novoStatus == 'cancelado'
-                        ? Paleta.goiaba
-                        : Paleta.folha,
+                        ? Colors.red
+                        : Colors.green,
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -5697,7 +5706,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao alterar status: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -5738,7 +5747,7 @@ class _AdminScreenState extends State<AdminScreen>
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: ElevatedButton.styleFrom(backgroundColor: Paleta.goiaba),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -5807,7 +5816,7 @@ class _AdminScreenState extends State<AdminScreen>
             content: Text(
               'Pedido #${pedidoId.toString().padLeft(4, '0')} excluído com sucesso!',
             ),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
       }
@@ -5818,7 +5827,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao excluir pedido: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -5890,7 +5899,7 @@ class _AdminScreenState extends State<AdminScreen>
       builder: (dialogContext) => _buildAdminDialog(
         dialogContext,
         icon: Icons.manage_accounts,
-        iconColor: Paleta.anil,
+        iconColor: Colors.blue,
         title: 'Editar Usuário',
         maxWidth: 460,
         content: Column(
@@ -5901,7 +5910,7 @@ class _AdminScreenState extends State<AdminScreen>
             Text(
               isAdmin ? 'Administrador' : 'Cliente',
               style: TextStyle(
-                color: isAdmin ? Paleta.goiaba : Paleta.anil,
+                color: isAdmin ? Colors.red : Colors.blue,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -5912,7 +5921,7 @@ class _AdminScreenState extends State<AdminScreen>
                   child: _buildUserEditActionButton(
                     icon: Icons.photo_camera,
                     label: 'Alterar foto',
-                    color: Paleta.anil,
+                    color: Colors.blue,
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -5926,7 +5935,7 @@ class _AdminScreenState extends State<AdminScreen>
                   child: _buildUserEditActionButton(
                     icon: Icons.lock_reset,
                     label: 'Resetar senha',
-                    color: Paleta.caramelo,
+                    color: Colors.orange,
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -5942,7 +5951,7 @@ class _AdminScreenState extends State<AdminScreen>
                         ? Icons.person_outline
                         : Icons.admin_panel_settings,
                     label: isAdmin ? 'Tornar usuário' : 'Tornar admin',
-                    color: isAdmin ? Colors.blueGrey : Paleta.uva,
+                    color: isAdmin ? Colors.blueGrey : Colors.purple,
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -6008,7 +6017,7 @@ class _AdminScreenState extends State<AdminScreen>
                 messenger.showSnackBar(
                   const SnackBar(
                     content: Text('Usuário atualizado com sucesso!'),
-                    backgroundColor: Paleta.folha,
+                    backgroundColor: Colors.green,
                   ),
                 );
                 _loadData();
@@ -6016,7 +6025,7 @@ class _AdminScreenState extends State<AdminScreen>
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text('Erro ao atualizar usuário: $e'),
-                    backgroundColor: Paleta.goiaba,
+                    backgroundColor: Colors.red,
                   ),
                 );
               }
@@ -6061,7 +6070,7 @@ class _AdminScreenState extends State<AdminScreen>
       messenger.showSnackBar(
         const SnackBar(
           content: Text('Foto do usuário atualizada!'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
       _loadData();
@@ -6069,7 +6078,7 @@ class _AdminScreenState extends State<AdminScreen>
       messenger.showSnackBar(
         SnackBar(
           content: Text('Erro ao alterar foto: $e'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -6084,7 +6093,7 @@ class _AdminScreenState extends State<AdminScreen>
       builder: (dialogContext) => _buildAdminDialog(
         dialogContext,
         icon: Icons.lock_reset,
-        iconColor: Paleta.caramelo,
+        iconColor: Colors.orange,
         title: 'Resetar Senha',
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -6094,7 +6103,7 @@ class _AdminScreenState extends State<AdminScreen>
                   ? usuario['email'].toString()
                   : 'Usuário selecionado',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Paleta.po[700]),
+              style: TextStyle(color: Colors.grey[700]),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -6141,7 +6150,7 @@ class _AdminScreenState extends State<AdminScreen>
                     content: Text(
                       'As senhas devem coincidir e ter pelo menos 6 caracteres.',
                     ),
-                    backgroundColor: Paleta.goiaba,
+                    backgroundColor: Colors.red,
                   ),
                 );
                 return;
@@ -6160,14 +6169,14 @@ class _AdminScreenState extends State<AdminScreen>
                 messenger.showSnackBar(
                   const SnackBar(
                     content: Text('Senha resetada com sucesso!'),
-                    backgroundColor: Paleta.folha,
+                    backgroundColor: Colors.green,
                   ),
                 );
               } catch (e) {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text('Erro ao resetar senha: $e'),
-                    backgroundColor: Paleta.goiaba,
+                    backgroundColor: Colors.red,
                   ),
                 );
               }
@@ -6283,7 +6292,7 @@ class _AdminScreenState extends State<AdminScreen>
     required String label,
     required IconData icon,
     required VoidCallback onPressed,
-    Color backgroundColor = Paleta.cafe,
+    Color backgroundColor = Colors.black,
     Color foregroundColor = Colors.white,
   }) {
     return ElevatedButton(
@@ -6318,7 +6327,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Você não pode banir a própria conta.'),
-          backgroundColor: Paleta.caramelo,
+          backgroundColor: Colors.orange,
         ),
       );
       return;
@@ -6347,7 +6356,7 @@ class _AdminScreenState extends State<AdminScreen>
             icon: Icon(isBanned ? Icons.verified_user : Icons.block),
             label: Text(isBanned ? 'Desbanir' : 'Banir'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: isBanned ? Paleta.folha : Paleta.caramelo,
+              backgroundColor: isBanned ? Colors.green : Colors.orange,
               foregroundColor: Colors.white,
             ),
           ),
@@ -6366,7 +6375,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(isBanned ? 'Usuário desbanido!' : 'Usuário banido!'),
-          backgroundColor: isBanned ? Paleta.folha : Paleta.caramelo,
+          backgroundColor: isBanned ? Colors.green : Colors.orange,
         ),
       );
       _loadData();
@@ -6375,7 +6384,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Erro ao alterar banimento: $e'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -6386,7 +6395,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Você não pode excluir a própria conta.'),
-          backgroundColor: Paleta.caramelo,
+          backgroundColor: Colors.orange,
         ),
       );
       return;
@@ -6412,7 +6421,7 @@ class _AdminScreenState extends State<AdminScreen>
             icon: const Icon(Icons.delete),
             label: const Text('Excluir'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
           ),
@@ -6431,7 +6440,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Usuário excluído com sucesso!'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
         ),
       );
       _loadData();
@@ -6440,7 +6449,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Erro ao excluir usuário: $e'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -6451,7 +6460,7 @@ class _AdminScreenState extends State<AdminScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Você não pode remover o próprio acesso admin.'),
-          backgroundColor: Paleta.caramelo,
+          backgroundColor: Colors.orange,
         ),
       );
       return;
@@ -6474,7 +6483,7 @@ class _AdminScreenState extends State<AdminScreen>
             content: Text(
               '$userName agora é ${newRole == 'admin' ? 'administrador' : 'usuário'}',
             ),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
       }
@@ -6486,7 +6495,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao alterar role: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -6828,7 +6837,7 @@ class _UserUsageDetailsSheetState extends State<_UserUsageDetailsSheet> {
             label,
             maxLines: 2,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Paleta.po[700], fontSize: 11),
+            style: TextStyle(color: Colors.grey[700], fontSize: 11),
           ),
         ],
       ),
@@ -6888,7 +6897,7 @@ class _UserUsageDetailsSheetState extends State<_UserUsageDetailsSheet> {
                       Text(
                         email,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: Paleta.po[600]),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                   ],
                 ),
@@ -6913,14 +6922,14 @@ class _UserUsageDetailsSheetState extends State<_UserUsageDetailsSheet> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Paleta.caramelo[50],
+                        color: Colors.orange[50],
                         borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: Paleta.caramelo[200]!),
+                        border: Border.all(color: Colors.orange[200]!),
                       ),
                       child: Text(
                         _ordersError!,
                         style: TextStyle(
-                          color: Paleta.caramelo[900],
+                          color: Colors.orange[900],
                           fontSize: 12,
                         ),
                       ),
@@ -6936,37 +6945,37 @@ class _UserUsageDetailsSheetState extends State<_UserUsageDetailsSheet> {
                           'Pedidos',
                           '${_realOrders.length}',
                           Icons.receipt_long,
-                          Paleta.anil,
+                          Colors.blue,
                         ),
                         _buildMetric(
                           'Entregues',
                           '${_deliveredOrders.length}',
                           Icons.check_circle,
-                          Paleta.folha,
+                          Colors.green,
                         ),
                         _buildMetric(
                           'Total consumido',
                           CurrencyFormatter.format(_deliveredTotal),
                           Icons.payments,
-                          Paleta.folha,
+                          Colors.green,
                         ),
                         _buildMetric(
                           'Ticket médio',
                           CurrencyFormatter.format(_averageTicket),
                           Icons.analytics,
-                          Paleta.uva,
+                          Colors.purple,
                         ),
                         _buildMetric(
                           'Itens entregues',
                           '$_deliveredItems',
                           Icons.shopping_bag,
-                          Paleta.caramelo,
+                          Colors.orange,
                         ),
                         _buildMetric(
                           'Favoritos',
                           _favoritesCount?.toString() ?? '—',
                           Icons.favorite,
-                          Paleta.goiaba,
+                          Colors.red,
                         ),
                       ];
 
@@ -7028,7 +7037,7 @@ class _UserUsageDetailsSheetState extends State<_UserUsageDetailsSheet> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'A contagem de favoritos não está disponível para este acesso administrativo.',
-                        style: TextStyle(color: Paleta.po[600], fontSize: 11),
+                        style: TextStyle(color: Colors.grey[600], fontSize: 11),
                       ),
                     ),
                 ],

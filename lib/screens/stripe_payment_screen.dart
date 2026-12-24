@@ -253,7 +253,7 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
-          child: CabecalhoAmarelo(
+          child: CabecalhoTela(
             titulo: 'Pagamento com cartão',
             aoVoltar: _handlePaymentCancel,
           ),
@@ -275,7 +275,7 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 64, color: Paleta.goiaba),
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               Text(
                 _error!,
@@ -288,8 +288,8 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Tentar novamente'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppCores.amarelo,
-                  foregroundColor: AppCores.cafe,
+                  backgroundColor: AppCores.preto,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 16,
@@ -311,13 +311,13 @@ class _StripePaymentScreenState extends State<StripePaymentScreen> {
               width: 100,
               height: 100,
               decoration: const BoxDecoration(
-                color: Paleta.folha,
+                color: Colors.green,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.check, size: 64, color: Colors.white),
             ),
             const SizedBox(height: 24),
-            Text('Pagamento confirmado!', style: AppTexto.titulo(26)),
+            Text('Pagamento confirmado!', style: AppTexto.titulo(24)),
             const SizedBox(height: 8),
             const Text(
               'Redirecionando...',

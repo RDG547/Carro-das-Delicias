@@ -310,7 +310,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Perfil atualizado com sucesso!'),
-                backgroundColor: Paleta.folha,
+                backgroundColor: Colors.green,
               ),
             );
 
@@ -333,7 +333,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 content: Text(
                   'Perfil atualizado (endereço não pode ser salvo - contate o administrador)',
                 ),
-                backgroundColor: Paleta.caramelo,
+                backgroundColor: Colors.orange,
                 duration: Duration(seconds: 4),
               ),
             );
@@ -437,7 +437,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Foto de perfil atualizada com sucesso!'),
-              backgroundColor: Paleta.folha,
+              backgroundColor: Colors.green,
             ),
           );
         }
@@ -446,7 +446,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Erro ao enviar foto'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -456,7 +456,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao atualizar foto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -509,7 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Foto de perfil removida com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
       }
@@ -518,7 +518,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao remover foto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -606,17 +606,17 @@ class _ProfileScreenState extends State<ProfileScreen>
                 children: [
                   CircleAvatar(
                     radius: 44,
-                    backgroundColor: AppCores.cafe,
+                    backgroundColor: AppCores.preto,
                     child: CircleAvatar(
                       radius: 41,
-                      backgroundColor: AppCores.amarelo,
+                      backgroundColor: Colors.white,
                       backgroundImage: _selectedImage != null
                           ? FileImage(_selectedImage!)
                           : hasUploadedImage
                           ? NetworkImage(_uploadedImageUrl!)
                           : null,
                       child: _selectedImage == null && !hasUploadedImage
-                          ? Text(initial, style: AppTexto.titulo(36))
+                          ? Text(initial, style: AppTexto.titulo(32))
                           : null,
                     ),
                   ),
@@ -629,14 +629,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                           displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTexto.titulo(24),
+                          style: AppTexto.titulo(20),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           email,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTexto.corpo(15, cor: AppCores.apoio),
+                          style: AppTexto.corpo(13, cor: AppCores.apoio),
                         ),
                       ],
                     ),
@@ -665,8 +665,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                           _isUploadingImage ? 'Enviando...' : 'Confirmar',
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppCores.amarelo,
-                          foregroundColor: AppCores.cafe,
+                          backgroundColor: AppCores.preto,
+                          foregroundColor: Colors.white,
                         ),
                       ),
                     ),
@@ -703,7 +703,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         icon: const Icon(Icons.delete_outline, size: 20),
                         label: const FittedBox(child: Text('Remover foto')),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppCores.goiaba,
+                          foregroundColor: AppCores.vermelho,
                         ),
                       ),
                     ),
@@ -715,7 +715,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                   icon: const Icon(Icons.add_a_photo_outlined, size: 20),
                   label: const Text('Adicionar foto'),
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: const Size.fromHeight(44),
+                    textStyle: AppTexto.corpo(14, peso: FontWeight.w600),
                   ),
                 ),
             ],
@@ -726,17 +727,17 @@ class _ProfileScreenState extends State<ProfileScreen>
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Paleta.po[200],
+            color: Colors.grey[200],
             borderRadius: BorderRadius.circular(18),
           ),
           child: TabBar(
             controller: _tabController,
             indicator: BoxDecoration(
-              color: Paleta.cafe,
+              color: Colors.black,
               borderRadius: BorderRadius.circular(18),
             ),
             labelColor: Colors.white,
-            unselectedLabelColor: Paleta.cafe,
+            unselectedLabelColor: Colors.black,
             indicatorSize: TabBarIndicatorSize.tab,
             dividerColor: Colors.transparent,
             tabs: const [
@@ -812,7 +813,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 children: [
                   const Icon(Icons.bar_chart, size: 22),
                   SizedBox(width: 8),
-                  Text('Suas estatísticas', style: AppTexto.titulo(20)),
+                  Text('Suas estatísticas', style: AppTexto.titulo(18)),
                 ],
               ),
               const SizedBox(height: 16),
@@ -823,7 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       'Pedidos',
                       _totalPedidos.toString(),
                       Icons.shopping_cart,
-                      Paleta.anil,
+                      Colors.blue,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -832,7 +833,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       'Favoritos',
                       _totalFavoritos.toString(),
                       Icons.favorite,
-                      Paleta.goiaba,
+                      Colors.red,
                     ),
                   ),
                 ],
@@ -867,7 +868,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   Expanded(
                     child: Text(
                       'Informações pessoais',
-                      style: AppTexto.titulo(20),
+                      style: AppTexto.titulo(18),
                     ),
                   ),
                   IconButton(
@@ -999,8 +1000,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                   child: AnimatedButton(
                     text: 'Salvar Alterações',
                     onPressed: _updateProfile,
-                    backgroundColor: AppCores.amarelo,
-                    textColor: AppCores.cafe,
+                    backgroundColor: AppCores.preto,
+                    textColor: Colors.white,
                     icon: Icons.save_rounded,
                   ),
                 ),
@@ -1010,7 +1011,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   child: TextButton(
                     onPressed: _cancelEditing,
                     style: TextButton.styleFrom(
-                      foregroundColor: AppCores.cafe,
+                      foregroundColor: AppCores.preto,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -1051,15 +1052,15 @@ class _ProfileScreenState extends State<ProfileScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppCores.amareloClaro,
+        color: AppCores.cinza,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
           Icon(icon, color: color, size: 30),
           const SizedBox(height: 6),
-          Text(value, style: AppTexto.titulo(32)),
-          Text(title, style: AppTexto.corpo(15)),
+          Text(value, style: AppTexto.titulo(24)),
+          Text(title, style: AppTexto.corpo(14)),
         ],
       ),
     );

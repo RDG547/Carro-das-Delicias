@@ -173,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          backgroundColor: Paleta.caramelo,
+          backgroundColor: Colors.orange,
           action: SnackBarAction(
             label: 'Tentar novamente',
             textColor: Colors.white,
@@ -316,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
           action: SnackBarAction(
             label: 'Tentar novamente',
             textColor: Colors.white,
@@ -807,7 +807,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ],
               ),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               action: SnackBarAction(
                 label: 'Tentar novamente',
                 textColor: Colors.white,
@@ -846,7 +846,7 @@ class _HomeScreenState extends State<HomeScreen>
         content: Text(
           'Produto indisponível no momento. Aguarde a disponibilidade.',
         ),
-        backgroundColor: Paleta.caramelo,
+        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -1059,7 +1059,7 @@ class _HomeScreenState extends State<HomeScreen>
           itemBuilder: (_, index) => SizedBox(
             width: produtos.length == 1
                 ? largura - 32
-                : (largura * .84).clamp(270.0, 400.0),
+                : (largura * .56).clamp(210.0, 300.0),
             child: _buildProductCard(
               produtos[index],
               formato: FormatoCartao.destaque,
@@ -1096,10 +1096,10 @@ class _HomeScreenState extends State<HomeScreen>
     autocorrect: false,
     enableSuggestions: false,
     textInputAction: TextInputAction.search,
-    style: AppTexto.corpo(16),
+    style: AppTexto.corpo(14),
     decoration: InputDecoration(
       hintText: 'Bolo, rocambole, empada...',
-      prefixIcon: const Icon(Icons.search_rounded, color: AppCores.cafe),
+      prefixIcon: const Icon(Icons.search_rounded, color: AppCores.preto),
       contentPadding: const EdgeInsets.symmetric(vertical: 14),
       suffixIcon: ValueListenableBuilder<String>(
         valueListenable: _searchQueryNotifier,
@@ -1116,7 +1116,7 @@ class _HomeScreenState extends State<HomeScreen>
       ),
       border: _bordaBusca(Colors.transparent),
       enabledBorder: _bordaBusca(Colors.transparent),
-      focusedBorder: _bordaBusca(AppCores.cafe),
+      focusedBorder: _bordaBusca(AppCores.preto),
     ),
   );
 
@@ -1189,7 +1189,7 @@ class _HomeScreenState extends State<HomeScreen>
             const SizedBox(width: 5),
             Text(
               ordem == ProductSortOption.latest ? 'Últimos' : 'A a Z',
-              style: AppTexto.corpo(14, peso: FontWeight.w700),
+              style: AppTexto.corpo(12, peso: FontWeight.w700),
             ),
           ],
         ),
@@ -1208,7 +1208,7 @@ class _HomeScreenState extends State<HomeScreen>
               ? Icons.search_off_rounded
               : Icons.bakery_dining_outlined,
           size: 60,
-          color: _isOfflineMode ? AppCores.goiaba : AppCores.amareloEscuro,
+          color: _isOfflineMode ? AppCores.vermelho : AppCores.apoio,
         ),
         const SizedBox(height: 14),
         Text(
@@ -1217,7 +1217,7 @@ class _HomeScreenState extends State<HomeScreen>
               : _searchQuery.isNotEmpty
               ? 'Nenhum produto encontrado'
               : 'Nenhum produto nesta categoria',
-          style: AppTexto.titulo(22),
+          style: AppTexto.titulo(18),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 6),
@@ -1227,7 +1227,7 @@ class _HomeScreenState extends State<HomeScreen>
               : _searchQuery.isNotEmpty
               ? 'Tente buscar por outro termo'
               : 'Produtos serão adicionados em breve!',
-          style: AppTexto.corpo(15, cor: AppCores.apoio),
+          style: AppTexto.corpo(14, cor: AppCores.apoio),
           textAlign: TextAlign.center,
         ),
         if (_isOfflineMode) ...[
@@ -1304,7 +1304,7 @@ class _HomeScreenState extends State<HomeScreen>
                   height:
                       MediaQuery.paddingOf(context).top +
                       BaseScreen.alturaCabecalho,
-                  child: CabecalhoAmarelo(
+                  child: CabecalhoTela(
                     titulo: 'Carro das Delícias',
                     acoes: [_buildMenu()],
                   ),
@@ -1332,8 +1332,8 @@ class _HomeScreenState extends State<HomeScreen>
                     onRefresh: _refreshData,
                     displacement: 60,
                     edgeOffset: MediaQuery.paddingOf(context).top + 120,
-                    backgroundColor: AppCores.cafe,
-                    color: AppCores.amarelo,
+                    backgroundColor: AppCores.preto,
+                    color: Colors.white,
                     child: CustomScrollView(
                       key: const PageStorageKey<String>('homeScrollView'),
                       controller: _scrollController,
@@ -1440,7 +1440,7 @@ class _HomeScreenState extends State<HomeScreen>
           content: const Text('Faça login para interagir com produtos'),
           action: SnackBarAction(
             label: 'Login',
-            textColor: Paleta.folha,
+            textColor: Colors.green,
             onPressed: () {
               Navigator.pushNamedAndRemoveUntil(
                 context,
@@ -1471,7 +1471,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao abrir detalhes do produto: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -1496,7 +1496,7 @@ class _HomeScreenState extends State<HomeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Paleta.po[300],
+                  color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1510,7 +1510,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Paleta.anil),
+                leading: const Icon(Icons.edit, color: Colors.blue),
                 title: const Text('Editar Produto'),
                 onTap: () {
                   Navigator.pop(context, 'edit');
@@ -1522,7 +1522,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Paleta.goiaba,
+                  color: Colors.red,
                 ),
                 title: const Text('Excluir Produto'),
                 onTap: () {
@@ -1610,7 +1610,7 @@ class _HomeScreenState extends State<HomeScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -1620,7 +1620,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -1647,7 +1647,7 @@ class _HomeScreenState extends State<HomeScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto excluído com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
 
@@ -1662,7 +1662,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir produto: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -1677,11 +1677,11 @@ class _HomeScreenState extends State<HomeScreen>
         return AlertDialog(
           title: const Text(
             'O que deseja adicionar?',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Paleta.cafe),
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
           ),
           content: const Text(
             'Selecione uma opção para adicionar ao aplicativo:',
-            style: TextStyle(color: Paleta.po),
+            style: TextStyle(color: Colors.grey),
           ),
           actions: [
             TextButton(
@@ -1698,12 +1698,12 @@ class _HomeScreenState extends State<HomeScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.fastfood, color: Paleta.caramelo[600]),
+                  Icon(Icons.fastfood, color: Colors.orange[600]),
                   const SizedBox(width: 8),
                   const Text(
                     'Produto',
                     style: TextStyle(
-                      color: Paleta.cafe,
+                      color: Colors.black,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1734,7 +1734,7 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Text(
                       'Categoria',
                       style: TextStyle(
-                        color: Paleta.cafe,
+                        color: Colors.black,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1789,7 +1789,7 @@ class _HomeScreenState extends State<HomeScreen>
     AppSnackBar.showBottom(
       context,
       duration: const Duration(seconds: 1),
-      backgroundColor: wasFavorite ? Paleta.po.shade700 : Paleta.goiaba,
+      backgroundColor: wasFavorite ? Colors.grey.shade700 : Colors.red,
       avoidAdminFab: !widget.isGuestMode && _isAdmin,
       content: Row(
         children: [
@@ -1841,7 +1841,7 @@ class _HomeScreenState extends State<HomeScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Paleta.goiaba),
+          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -1883,7 +1883,7 @@ class _HomeScreenState extends State<HomeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Paleta.po[300],
+                  color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1923,7 +1923,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit, color: Paleta.anil),
+                leading: const Icon(Icons.edit, color: Colors.blue),
                 title: const Text('Editar Categoria'),
                 onTap: () {
                   Navigator.pop(context);
@@ -1936,7 +1936,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 24,
                   height: 24,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 title: const Text('Excluir Categoria'),
                 onTap: () {
@@ -1972,7 +1972,7 @@ class _HomeScreenState extends State<HomeScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Paleta.uva, Paleta.uva],
+                colors: [Colors.purple, Colors.purple],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -2012,23 +2012,23 @@ class _HomeScreenState extends State<HomeScreen>
                   // Campo Nome - Obrigatório
                   Container(
                     decoration: BoxDecoration(
-                      color: Paleta.uva[50],
+                      color: Colors.purple[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.uva[200]!),
+                      border: Border.all(color: Colors.purple[200]!),
                     ),
                     child: TextField(
                       controller: nomeController,
                       decoration: const InputDecoration(
                         labelText: 'Nome da Categoria',
                         labelStyle: TextStyle(
-                          color: Paleta.uva,
+                          color: Colors.purple,
                           fontWeight: FontWeight.w600,
                         ),
-                        prefixIcon: Icon(Icons.category, color: Paleta.uva),
+                        prefixIcon: Icon(Icons.category, color: Colors.purple),
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.all(16),
                         helperText: 'Obrigatório',
-                        helperStyle: TextStyle(color: Paleta.uva),
+                        helperStyle: TextStyle(color: Colors.purple),
                       ),
                     ),
                   ),
@@ -2036,9 +2036,9 @@ class _HomeScreenState extends State<HomeScreen>
                   // Campo Ícone - Opcional
                   Container(
                     decoration: BoxDecoration(
-                      color: Paleta.po[50],
+                      color: Colors.grey[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.po[300]!),
+                      border: Border.all(color: Colors.grey[300]!),
                     ),
                     child: TextField(
                       controller: iconeController,
@@ -2046,11 +2046,11 @@ class _HomeScreenState extends State<HomeScreen>
                         // Atualizar preview quando o valor mudar
                         setDialogState(() {});
                       },
-                      style: const TextStyle(color: AppCores.cafe),
+                      style: const TextStyle(color: AppCores.preto),
                       decoration: InputDecoration(
                         labelText: 'Ícone (Emoji ou asset)',
                         labelStyle: const TextStyle(
-                          color: AppCores.cafe,
+                          color: AppCores.preto,
                           fontWeight: FontWeight.w500,
                         ),
                         prefixIcon: Padding(
@@ -2084,18 +2084,18 @@ class _HomeScreenState extends State<HomeScreen>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Paleta.anil[50],
+                      color: Colors.blue[50],
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Paleta.anil[200]!),
+                      border: Border.all(color: Colors.blue[200]!),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.preview, color: Paleta.anil, size: 20),
+                        const Icon(Icons.preview, color: Colors.blue, size: 20),
                         const SizedBox(width: 8),
                         const Text(
                           'Preview:',
                           style: TextStyle(
-                            color: Paleta.anil,
+                            color: Colors.blue,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -2105,7 +2105,7 @@ class _HomeScreenState extends State<HomeScreen>
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Paleta.anil[100]!),
+                            border: Border.all(color: Colors.blue[100]!),
                           ),
                           child: CategoryIconWidget(
                             icone: iconeController.text.isEmpty
@@ -2123,23 +2123,27 @@ class _HomeScreenState extends State<HomeScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Paleta.uva[50],
+                      color: Colors.purple[50],
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Paleta.uva[200]!),
+                      border: Border.all(color: Colors.purple[200]!),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.settings, color: Paleta.uva, size: 20),
+                            Icon(
+                              Icons.settings,
+                              color: Colors.purple,
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Configurações',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Paleta.uva,
+                                color: Colors.purple,
                               ),
                             ),
                           ],
@@ -2157,7 +2161,7 @@ class _HomeScreenState extends State<HomeScreen>
                             const Spacer(),
                             Switch(
                               value: isAtivo,
-                              activeThumbColor: Paleta.uva,
+                              activeThumbColor: Colors.purple,
                               onChanged: (value) {
                                 setDialogState(() {
                                   isAtivo = value;
@@ -2194,7 +2198,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(width: 4),
                         const Text(
                           'Cancelar',
-                          style: TextStyle(color: Paleta.po),
+                          style: TextStyle(color: Colors.grey),
                         ),
                       ],
                     ),
@@ -2208,7 +2212,7 @@ class _HomeScreenState extends State<HomeScreen>
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('O nome da categoria é obrigatório'),
-                            backgroundColor: Paleta.goiaba,
+                            backgroundColor: Colors.red,
                           ),
                         );
                         return;
@@ -2295,7 +2299,7 @@ class _HomeScreenState extends State<HomeScreen>
                               content: Text(
                                 'Categoria atualizada com sucesso!',
                               ),
-                              backgroundColor: Paleta.folha,
+                              backgroundColor: Colors.green,
                             ),
                           );
                           _refreshData();
@@ -2305,14 +2309,14 @@ class _HomeScreenState extends State<HomeScreen>
                           messenger.showSnackBar(
                             SnackBar(
                               content: Text('Erro ao atualizar categoria: $e'),
-                              backgroundColor: Paleta.goiaba,
+                              backgroundColor: Colors.red,
                             ),
                           );
                         }
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Paleta.uva,
+                      backgroundColor: Colors.purple,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -2360,7 +2364,7 @@ class _HomeScreenState extends State<HomeScreen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
             child: Row(
@@ -2370,7 +2374,7 @@ class _HomeScreenState extends State<HomeScreen>
                   'assets/icons/menu/delete_button.png',
                   width: 18,
                   height: 18,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 const SizedBox(width: 4),
                 const Text('Excluir'),
@@ -2450,7 +2454,7 @@ class _HomeScreenState extends State<HomeScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Categoria excluída com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
         // Resetar categoria selecionada se era a que foi excluída
@@ -2468,7 +2472,7 @@ class _HomeScreenState extends State<HomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Erro ao excluir categoria: $e'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
               duration: const Duration(seconds: 5),
             ),
           );
@@ -2508,20 +2512,20 @@ class _BotaoCategoria extends StatelessWidget {
       },
       onLongPress: aoSegurar,
       child: SizedBox(
-        width: 84,
+        width: 74,
         child: Column(
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              width: 66,
-              height: 66,
+              width: 54,
+              height: 54,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selecionada ? AppCores.amarelo : Colors.white,
-                borderRadius: BorderRadius.circular(selecionada ? 33 : 22),
+                color: selecionada ? AppCores.preto : Colors.white,
+                borderRadius: BorderRadius.circular(selecionada ? 27 : 18),
                 border: Border.all(
-                  color: selecionada ? AppCores.cafe : AppCores.linha,
+                  color: selecionada ? AppCores.preto : AppCores.linha,
                   width: selecionada ? 2 : 1,
                 ),
               ),
@@ -2534,8 +2538,8 @@ class _BotaoCategoria extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: AppTexto.corpo(
-                13,
-                peso: selecionada ? FontWeight.w800 : FontWeight.w600,
+                12,
+                peso: selecionada ? FontWeight.w700 : FontWeight.w500,
                 altura: 1.2,
               ),
             ),

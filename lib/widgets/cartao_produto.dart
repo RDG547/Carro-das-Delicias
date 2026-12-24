@@ -78,12 +78,12 @@ class CartaoProduto extends StatelessWidget {
   /// Altura do cartão de grade para uma largura, já com o texto ampliado.
   static double alturaGrade(BuildContext context, double largura) {
     final texto = MediaQuery.textScalerOf(context).scale(100) / 100;
-    return (largura - 16) * .84 + 90 + 96 * texto;
+    return (largura - 16) * .78 + 78 + 80 * texto;
   }
 
   static double alturaDestaque(BuildContext context) {
     final texto = MediaQuery.textScalerOf(context).scale(100) / 100;
-    return 176 + 88 + 74 * texto;
+    return 138 + 80 + 66 * texto;
   }
 
   bool get _disponivel => produto['ativo'] != false;
@@ -93,7 +93,7 @@ class CartaoProduto extends StatelessWidget {
     final cartao = Material(
       color: AppCores.cartao,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         side: const BorderSide(color: AppCores.linha),
       ),
       clipBehavior: Clip.antiAlias,
@@ -123,11 +123,11 @@ class CartaoProduto extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _nome(15, linhas: 2, reserva: true),
+            _nome(14, linhas: 2, reserva: true),
             const SizedBox(height: 3),
             _sabores(),
             const SizedBox(height: 5),
-            _preco(21),
+            _preco(16),
           ],
         ),
       ),
@@ -140,7 +140,7 @@ class CartaoProduto extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(child: _foto()),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Column(
@@ -150,26 +150,20 @@ class CartaoProduto extends StatelessWidget {
               produto['nome']?.toString() ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTexto.titulo(20).copyWith(decoration: _risco),
+              style: AppTexto.titulo(16).copyWith(decoration: _risco),
             ),
             const SizedBox(height: 4),
             _sabores(),
           ],
         ),
       ),
-      const SizedBox(height: 10),
-      Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: _preco(25),
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(width: 172, child: _acoes()),
-        ],
+      const SizedBox(height: 4),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: _preco(18),
       ),
+      const SizedBox(height: 8),
+      _acoes(),
     ],
   );
 
@@ -207,12 +201,7 @@ class CartaoProduto extends StatelessWidget {
       n > 1 ? ProductVariantUtils.flavorCountLabel(n) : categoria,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTexto.corpo(
-        13,
-        cor: n > 1 ? Paleta.caramelo : AppCores.apoio,
-        peso: n > 1 ? FontWeight.w700 : FontWeight.w500,
-        altura: 1.2,
-      ),
+      style: AppTexto.corpo(12, cor: AppCores.apoio, altura: 1.2),
     );
   }
 
@@ -221,7 +210,7 @@ class CartaoProduto extends StatelessWidget {
     if (preco.atual == null) {
       return Text(
         'Sem preço',
-        style: AppTexto.corpo(15, cor: AppCores.apoio, peso: FontWeight.w700),
+        style: AppTexto.corpo(14, cor: AppCores.apoio, peso: FontWeight.w600),
       );
     }
     return FittedBox(
@@ -235,15 +224,12 @@ class CartaoProduto extends StatelessWidget {
               padding: const EdgeInsets.only(right: 5, bottom: 2),
               child: Text(
                 'a partir de',
-                style: AppTexto.corpo(12.5, cor: AppCores.apoio, altura: 1),
+                style: AppTexto.corpo(11, cor: AppCores.apoio, altura: 1),
               ),
             ),
           Text(
             CurrencyFormatter.format(preco.atual),
-            style: AppTexto.titulo(
-              tamanho,
-              cor: preco.desconto == null ? AppCores.cafe : AppCores.goiaba,
-            ),
+            style: AppTexto.titulo(tamanho),
           ),
           if (preco.anterior != null)
             Padding(
@@ -251,7 +237,7 @@ class CartaoProduto extends StatelessWidget {
               child: Text(
                 CurrencyFormatter.format(preco.anterior),
                 style: AppTexto.corpo(
-                  13,
+                  12,
                   cor: AppCores.apoio,
                   altura: 1,
                 ).copyWith(decoration: TextDecoration.lineThrough),
@@ -282,7 +268,7 @@ class CartaoProduto extends StatelessWidget {
         ProductPhotoTap(
           images: fotos,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(19),
+            borderRadius: BorderRadius.circular(13),
             child: fotos.isEmpty
                 ? semFoto
                 : Image.network(
@@ -294,7 +280,7 @@ class CartaoProduto extends StatelessWidget {
                     frameBuilder: (_, filho, quadro, imediato) => imediato
                         ? filho
                         : ColoredBox(
-                            color: Paleta.po[100]!,
+                            color: Colors.grey[100]!,
                             child: AnimatedOpacity(
                               opacity: quadro == null ? 0 : 1,
                               duration: const Duration(milliseconds: 320),
@@ -315,8 +301,7 @@ class CartaoProduto extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Etiqueta(
                   etiqueta,
-                  fundo: desconto != null ? AppCores.goiaba : AppCores.amarelo,
-                  cor: desconto != null ? Colors.white : AppCores.cafe,
+                  fundo: desconto != null ? AppCores.vermelho : AppCores.preto,
                 ),
               ),
             ),
@@ -336,17 +321,17 @@ class CartaoProduto extends StatelessWidget {
       if (aoComprar != null)
         Expanded(
           child: SizedBox(
-            height: 44,
+            height: 36,
             child: ElevatedButton(
               onPressed: aoComprar,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppCores.amarelo,
-                foregroundColor: AppCores.cafe,
+                backgroundColor: AppCores.preto,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                textStyle: AppTexto.corpo(15, peso: FontWeight.w800),
+                textStyle: AppTexto.corpo(12, peso: FontWeight.w700),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -358,27 +343,28 @@ class CartaoProduto extends StatelessWidget {
       if (aoComprar != null && aoCarrinho != null) const SizedBox(width: 6),
       if (aoCarrinho != null)
         SizedBox(
-          width: 46,
-          height: 44,
+          width: 42,
+          height: 36,
           child: IconButton(
             tooltip: 'Adicionar ao carrinho',
             onPressed: aoCarrinho,
             style: IconButton.styleFrom(
-              backgroundColor: AppCores.cafe,
-              foregroundColor: AppCores.amarelo,
+              backgroundColor: Colors.white,
+              foregroundColor: AppCores.preto,
+              side: const BorderSide(color: AppCores.preto),
               padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-            icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
+            icon: const Icon(Icons.add_shopping_cart_rounded, size: 17),
           ),
         ),
     ],
   );
 }
 
-/// Quadro amarelo com o ícone da categoria, para produto ainda sem foto.
+/// Quadro cinza com o ícone da categoria, para produto ainda sem foto.
 class SemFoto extends StatelessWidget {
   const SemFoto({super.key, required this.produto, this.icone = 58});
 
@@ -387,7 +373,7 @@ class SemFoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppCores.amareloClaro,
+    color: AppCores.cinza,
     child: Center(
       child: CategoryIconWidget(
         icone: produto['categoria_icone']?.toString() ?? '🍰',
@@ -402,8 +388,8 @@ class Etiqueta extends StatelessWidget {
   const Etiqueta(
     this.texto, {
     super.key,
-    this.fundo = AppCores.amarelo,
-    this.cor = AppCores.cafe,
+    this.fundo = AppCores.preto,
+    this.cor = Colors.white,
   });
 
   final String texto;
@@ -412,14 +398,14 @@ class Etiqueta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: fundo,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Text(
       texto,
-      style: AppTexto.corpo(12.5, cor: cor, peso: FontWeight.w800, altura: 1),
+      style: AppTexto.corpo(11, cor: cor, peso: FontWeight.w700, altura: 1.1),
     ),
   );
 }
@@ -440,9 +426,9 @@ class BotaoFavorito extends StatelessWidget {
     onPressed: aoTocar,
     style: IconButton.styleFrom(
       backgroundColor: Colors.white,
-      foregroundColor: favorito ? AppCores.goiaba : AppCores.cafe,
-      fixedSize: const Size(36, 36),
-      minimumSize: const Size(36, 36),
+      foregroundColor: favorito ? AppCores.vermelho : AppCores.preto,
+      fixedSize: const Size(32, 32),
+      minimumSize: const Size(32, 32),
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
@@ -452,7 +438,7 @@ class BotaoFavorito extends StatelessWidget {
       child: Icon(
         favorito ? Icons.favorite_rounded : Icons.favorite_border_rounded,
         key: ValueKey(favorito),
-        size: 20,
+        size: 18,
       ),
     ),
   );
@@ -470,7 +456,7 @@ class TituloSecao extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),
     child: Row(
       children: [
-        Expanded(child: Text(texto, style: AppTexto.titulo(23))),
+        Expanded(child: Text(texto, style: AppTexto.titulo(20))),
         ?direita,
       ],
     ),

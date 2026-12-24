@@ -191,7 +191,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('✅ Código PIX copiado!'),
-          backgroundColor: Paleta.folha,
+          backgroundColor: Colors.green,
           duration: Duration(seconds: 2),
         ),
       );
@@ -213,7 +213,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(BaseScreen.alturaCabecalho),
-          child: CabecalhoAmarelo(
+          child: CabecalhoTela(
             titulo: 'Pagamento Pix',
             aoVoltar: () => Navigator.of(context).maybePop(),
           ),
@@ -235,7 +235,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 64, color: Paleta.goiaba),
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               Text(
                 _error!,
@@ -248,8 +248,8 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Tentar novamente'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppCores.amarelo,
-                  foregroundColor: AppCores.cafe,
+                  backgroundColor: AppCores.preto,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 16,
@@ -271,13 +271,13 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: Paleta.folha,
+                color: Colors.green,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.check, size: 64, color: Colors.white),
             ),
             const SizedBox(height: 24),
-            Text('Pagamento confirmado!', style: AppTexto.titulo(26)),
+            Text('Pagamento confirmado!', style: AppTexto.titulo(24)),
             const SizedBox(height: 8),
             const Text(
               'Redirecionando...',
@@ -296,7 +296,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
           // Valor
           Text(
             'R\$ ${widget.amount.toStringAsFixed(2).replaceAll('.', ',')}',
-            style: AppTexto.titulo(42),
+            style: AppTexto.titulo(32),
           ),
           const SizedBox(height: 8),
           Text(
@@ -316,7 +316,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                    color: Paleta.cafe.withValues(alpha: 0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -334,13 +334,13 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
               width: 250,
               height: 250,
               decoration: BoxDecoration(
-                color: Paleta.po.shade200,
+                color: Colors.grey.shade200,
                 borderRadius: BorderRadius.circular(22),
               ),
               child: const Center(
                 child: Text(
                   'Código PIX não disponível',
-                  style: TextStyle(color: Paleta.po),
+                  style: TextStyle(color: Colors.grey),
                 ),
               ),
             ),
@@ -351,7 +351,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppCores.amareloClaro,
+              color: AppCores.cinza,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
@@ -359,10 +359,10 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.qr_code_scanner, color: AppCores.cafe),
+                    const Icon(Icons.qr_code_scanner, color: AppCores.preto),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text('Como pagar', style: AppTexto.titulo(18)),
+                      child: Text('Como pagar', style: AppTexto.titulo(16)),
                     ),
                   ],
                 ),
@@ -372,7 +372,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                   '2. Escolha pagar via Pix\n'
                   '3. Escaneie o QR Code acima\n'
                   '4. Confirme o pagamento',
-                  style: TextStyle(fontSize: 15.5, height: 1.5),
+                  style: TextStyle(fontSize: 14, height: 1.5),
                 ),
               ],
             ),
@@ -388,21 +388,25 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Paleta.po.shade300),
+                border: Border.all(color: Colors.grey.shade300),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.qr_code, color: Paleta.po.shade700, size: 20),
+                      Icon(
+                        Icons.qr_code,
+                        color: Colors.grey.shade700,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Código PIX:',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Paleta.po.shade700,
+                          color: Colors.grey.shade700,
                         ),
                       ),
                     ],
@@ -411,9 +415,9 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                   SelectableText(
                     _pixCode!,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 12,
                       fontFamily: 'monospace',
-                      color: Paleta.po.shade800,
+                      color: Colors.grey.shade800,
                     ),
                   ),
                 ],
@@ -427,9 +431,9 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.caramelo.shade50,
+              color: Colors.orange.shade50,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.caramelo.shade200),
+              border: Border.all(color: Colors.orange.shade200),
             ),
             child: Row(
               children: [
@@ -439,7 +443,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Paleta.caramelo.shade700,
+                      Colors.orange.shade700,
                     ),
                   ),
                 ),
@@ -449,7 +453,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                     'Aguardando pagamento...',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Paleta.caramelo.shade700,
+                      color: Colors.orange.shade700,
                     ),
                   ),
                 ),
@@ -468,8 +472,8 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                 icon: const Icon(Icons.copy),
                 label: const Text('Copiar Código PIX'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppCores.amarelo,
-                  foregroundColor: AppCores.cafe,
+                  backgroundColor: AppCores.preto,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -510,7 +514,7 @@ class _AbacatePayPaymentScreenState extends State<AbacatePayPaymentScreen> {
                   height: 18,
                 ),
                 const SizedBox(width: 4),
-                const Text('Cancelar', style: TextStyle(color: Paleta.goiaba)),
+                const Text('Cancelar', style: TextStyle(color: Colors.red)),
               ],
             ),
           ),

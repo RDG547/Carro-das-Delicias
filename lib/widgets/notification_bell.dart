@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/notification_service.dart';
-import '../theme/app_theme.dart';
 
 class NotificationBell extends StatefulWidget {
   const NotificationBell({super.key});
@@ -101,15 +100,15 @@ class _NotificationBellState extends State<NotificationBell> {
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'order':
-        return Paleta.anil;
+        return Colors.blue;
       case 'success':
-        return Paleta.folha;
+        return Colors.green;
       case 'warning':
-        return Paleta.caramelo;
+        return Colors.orange;
       case 'info':
-        return Paleta.anil;
+        return Colors.blue;
       default:
-        return Paleta.po;
+        return Colors.grey;
     }
   }
 
@@ -146,7 +145,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 padding: const EdgeInsets.all(4),
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                 decoration: BoxDecoration(
-                  color: Paleta.goiaba,
+                  color: Colors.red,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: Colors.white, width: 1.5),
                 ),
@@ -174,7 +173,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
-                  color: Paleta.cafe,
+                  color: Colors.black,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -192,7 +191,7 @@ class _NotificationBellState extends State<NotificationBell> {
                       icon: const Icon(Icons.check_circle_outline, size: 16),
                       label: const Text(
                         'Marcar lidas',
-                        style: TextStyle(fontSize: 13.5),
+                        style: TextStyle(fontSize: 12),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -231,7 +230,7 @@ class _NotificationBellState extends State<NotificationBell> {
                               ElevatedButton(
                                 onPressed: () => Navigator.pop(context, true),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Paleta.goiaba,
+                                  backgroundColor: Colors.red,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
@@ -269,15 +268,13 @@ class _NotificationBellState extends State<NotificationBell> {
                         'assets/icons/menu/delete_button.png',
                         width: 16,
                         height: 16,
-                        color: Paleta.goiaba,
+                        color: Colors.red,
                       ),
                       label: const Text(
                         'Limpar tudo',
-                        style: TextStyle(fontSize: 13.5),
+                        style: TextStyle(fontSize: 12),
                       ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Paleta.goiaba,
-                      ),
+                      style: TextButton.styleFrom(foregroundColor: Colors.red),
                     ),
                 ],
               ),
@@ -298,12 +295,12 @@ class _NotificationBellState extends State<NotificationBell> {
                     Icon(
                       Icons.notifications_off_outlined,
                       size: 48,
-                      color: Paleta.po,
+                      color: Colors.grey,
                     ),
                     SizedBox(height: 8),
                     Text(
                       'Nenhuma notificação',
-                      style: TextStyle(color: Paleta.po),
+                      style: TextStyle(color: Colors.grey),
                     ),
                   ],
                 ),
@@ -330,8 +327,10 @@ class _NotificationBellState extends State<NotificationBell> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isRead ? null : Paleta.anil.withValues(alpha: 0.05),
-                  border: Border(bottom: BorderSide(color: Paleta.po.shade200)),
+                  color: isRead ? null : Colors.blue.withValues(alpha: 0.05),
+                  border: Border(
+                    bottom: BorderSide(color: Colors.grey.shade200),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +364,7 @@ class _NotificationBellState extends State<NotificationBell> {
                                         ? FontWeight.normal
                                         : FontWeight.bold,
                                     fontSize: 14,
-                                    color: Paleta.cafe,
+                                    color: Colors.black,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -377,7 +376,7 @@ class _NotificationBellState extends State<NotificationBell> {
                                   height: 8,
                                   margin: const EdgeInsets.only(left: 4),
                                   decoration: const BoxDecoration(
-                                    color: Paleta.anil,
+                                    color: Colors.blue,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -387,8 +386,8 @@ class _NotificationBellState extends State<NotificationBell> {
                           Text(
                             notification['message'] ?? '',
                             style: TextStyle(
-                              fontSize: 13.5,
-                              color: Paleta.po[700],
+                              fontSize: 12,
+                              color: Colors.grey[700],
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -398,8 +397,8 @@ class _NotificationBellState extends State<NotificationBell> {
                             Text(
                               timeAgo,
                               style: TextStyle(
-                                fontSize: 13,
-                                color: Paleta.po[500],
+                                fontSize: 11,
+                                color: Colors.grey[500],
                               ),
                             ),
                           ],

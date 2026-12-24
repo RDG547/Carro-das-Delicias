@@ -11,7 +11,6 @@ import 'form_dialogs.dart'; // Para usar CurrencyInputFormatter
 import 'category_icon_widget.dart';
 import 'flavor_icon_widget.dart';
 import 'product_form_dialog_shell.dart';
-import '../theme/app_theme.dart';
 
 class EditProductDialog extends StatefulWidget {
   final Map<String, dynamic> produto;
@@ -328,11 +327,11 @@ class _EditProductDialogState extends State<EditProductDialog> {
         height: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Paleta.po[100],
+          color: Colors.grey[100],
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Paleta.po[300]!),
+          border: Border.all(color: Colors.grey[300]!),
         ),
-        child: Icon(Icons.image_outlined, color: Paleta.po[500], size: 22),
+        child: Icon(Icons.image_outlined, color: Colors.grey[500], size: 22),
       );
     }
 
@@ -364,7 +363,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Paleta.anil[200]!),
+            border: Border.all(color: Colors.blue[200]!),
           ),
           child: Row(
             children: [
@@ -372,7 +371,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                 FlavorIconWidget(icon: selectedIcon, size: 28),
                 const SizedBox(width: 8),
               ] else ...[
-                Icon(Icons.image_search_outlined, color: Paleta.anil[700]),
+                Icon(Icons.image_search_outlined, color: Colors.blue[700]),
                 const SizedBox(width: 8),
               ],
               Expanded(
@@ -382,7 +381,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       : 'Selecionar icone',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Paleta.anil[800],
+                    color: Colors.blue[800],
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -392,7 +391,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                 isOpen
                     ? Icons.keyboard_arrow_up_rounded
                     : Icons.keyboard_arrow_down_rounded,
-                color: Paleta.anil[700],
+                color: Colors.blue[700],
               ),
             ],
           ),
@@ -400,7 +399,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       },
       itemBuilder: (context, icon, isSelected) {
         return Container(
-          color: isSelected ? Paleta.anil[50] : Colors.white,
+          color: isSelected ? Colors.blue[50] : Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
@@ -411,13 +410,13 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   FlavorIconAssets.labelFor(icon),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Paleta.po[900],
+                    color: Colors.grey[900],
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),
               if (isSelected)
-                Icon(Icons.check_rounded, color: Paleta.anil[700], size: 20),
+                Icon(Icons.check_rounded, color: Colors.blue[700], size: 20),
             ],
           ),
         );
@@ -545,7 +544,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Nome do produto é obrigatório'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
       return;
@@ -555,7 +554,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Selecione uma categoria'),
-          backgroundColor: Paleta.goiaba,
+          backgroundColor: Colors.red,
         ),
       );
       return;
@@ -567,7 +566,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Preço é obrigatório'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
         return;
@@ -583,7 +582,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('O desconto deve ser menor que o preço'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
           return;
@@ -595,7 +594,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Adicione pelo menos um tamanho'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
         return;
@@ -606,7 +605,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Todos os tamanhos devem ter um nome'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
           return;
@@ -615,7 +614,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Todos os tamanhos devem ter um preço'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
           return;
@@ -637,7 +636,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                 content: Text(
                   'O desconto (R\$ ${desconto.toStringAsFixed(2)}) deve ser menor que todos os preços',
                 ),
-                backgroundColor: Paleta.goiaba,
+                backgroundColor: Colors.red,
               ),
             );
             return;
@@ -651,7 +650,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Adicione pelo menos um sabor'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
         return;
@@ -664,7 +663,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Todos os sabores devem ter um nome'),
-              backgroundColor: Paleta.goiaba,
+              backgroundColor: Colors.red,
             ),
           );
           return;
@@ -844,7 +843,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Produto atualizado com sucesso!'),
-              backgroundColor: Paleta.folha,
+              backgroundColor: Colors.green,
             ),
           );
           CatalogSyncService.instance.notifyCatalogChanged();
@@ -894,7 +893,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Produto atualizado com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
           ),
         );
         CatalogSyncService.instance.notifyCatalogChanged();
@@ -905,7 +904,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao atualizar produto: $e'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -923,7 +922,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       title: const ProductFormDialogHeader(
         title: 'Editar Produto',
         icon: Icons.edit,
-        color: Paleta.anil,
+        color: Colors.blue,
       ),
       body: Column(
         mainAxisSize: MainAxisSize.min,
@@ -935,13 +934,13 @@ class _EditProductDialogState extends State<EditProductDialog> {
             autocorrect: false,
             decoration: productDialogInputDecoration(
               labelText: 'Nome do Produto *',
-              borderColor: Paleta.anil[200]!,
-              fillColor: Paleta.anil[50]!,
+              borderColor: Colors.blue[200]!,
+              fillColor: Colors.blue[50]!,
               labelStyle: const TextStyle(
-                color: Paleta.anil,
+                color: Colors.blue,
                 fontWeight: FontWeight.w600,
               ),
-              prefixIcon: const Icon(Icons.shopping_bag, color: Paleta.anil),
+              prefixIcon: const Icon(Icons.shopping_bag, color: Colors.blue),
             ),
           ),
           const SizedBox(height: 16),
@@ -953,8 +952,8 @@ class _EditProductDialogState extends State<EditProductDialog> {
             autocorrect: false,
             decoration: productDialogInputDecoration(
               labelText: 'Descrição',
-              borderColor: Paleta.po[300]!,
-              fillColor: Paleta.po[50]!,
+              borderColor: Colors.grey[300]!,
+              fillColor: Colors.grey[50]!,
               prefixIcon: const Icon(Icons.description),
             ),
           ),
@@ -968,18 +967,20 @@ class _EditProductDialogState extends State<EditProductDialog> {
               inputFormatters: [CurrencyInputFormatter()],
               decoration: productDialogInputDecoration(
                 labelText: 'Preço *',
-                borderColor: Paleta.anil[200]!,
-                fillColor: Paleta.anil[50]!,
+                borderColor: Colors.blue[200]!,
+                fillColor: Colors.blue[50]!,
                 labelStyle: const TextStyle(
-                  color: Paleta.anil,
+                  color: Colors.blue,
                   fontWeight: FontWeight.w600,
                 ),
                 prefixIcon: const Icon(
                   Icons.payments_outlined,
-                  color: Paleta.anil,
+                  color: Colors.blue,
                 ),
                 hintText: 'R\$ 0,00',
-                hintStyle: TextStyle(color: Paleta.po.withValues(alpha: 0.28)),
+                hintStyle: TextStyle(
+                  color: Colors.grey.withValues(alpha: 0.28),
+                ),
               ),
             ),
           const SizedBox(height: 16),
@@ -990,13 +991,13 @@ class _EditProductDialogState extends State<EditProductDialog> {
             isExpanded: true,
             decoration: productDialogInputDecoration(
               labelText: 'Categoria *',
-              borderColor: Paleta.anil[200]!,
-              fillColor: Paleta.anil[50]!,
+              borderColor: Colors.blue[200]!,
+              fillColor: Colors.blue[50]!,
               labelStyle: const TextStyle(
-                color: Paleta.anil,
+                color: Colors.blue,
                 fontWeight: FontWeight.w600,
               ),
-              prefixIcon: const Icon(Icons.category, color: Paleta.anil),
+              prefixIcon: const Icon(Icons.category, color: Colors.blue),
             ),
             items: widget.categorias.map((categoria) {
               return DropdownMenuItem<String>(
@@ -1031,9 +1032,9 @@ class _EditProductDialogState extends State<EditProductDialog> {
           // Upload de Imagens (Múltiplas)
           Container(
             decoration: BoxDecoration(
-              color: Paleta.po[50],
+              color: Colors.grey[50],
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.po[300]!),
+              border: Border.all(color: Colors.grey[300]!),
             ),
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -1054,7 +1055,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                     if (_productImages.isNotEmpty)
                       Text(
                         '${_productImages.length} ${_productImages.length == 1 ? "imagem" : "imagens"}',
-                        style: TextStyle(fontSize: 12, color: Paleta.po[600]),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                   ],
                 ),
@@ -1063,7 +1064,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   _hasMultipleFlavors
                       ? 'Arraste para reordenar. A primeira imagem será a principal. Atribua fotos aos sabores aqui.'
                       : 'Arraste para reordenar. A primeira imagem será a principal.',
-                  style: TextStyle(fontSize: 12, color: Paleta.po[600]),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 16),
 
@@ -1087,7 +1088,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: index == 0 ? Paleta.anil : Paleta.po[300]!,
+                            color: index == 0 ? Colors.blue : Colors.grey[300]!,
                             width: index == 0 ? 2 : 1,
                           ),
                         ),
@@ -1106,10 +1107,10 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                       Container(
                                         width: 40,
                                         height: 120,
-                                        color: Paleta.po[100],
+                                        color: Colors.grey[100],
                                         child: const Icon(
                                           Icons.drag_indicator,
-                                          color: Paleta.po,
+                                          color: Colors.grey,
                                         ),
                                       ),
                                       // Imagem
@@ -1125,11 +1126,11 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                               (context, error, stackTrace) {
                                                 return Container(
                                                   height: 120,
-                                                  color: Paleta.po[200],
+                                                  color: Colors.grey[200],
                                                   child: const Center(
                                                     child: Icon(
                                                       Icons.error,
-                                                      color: Paleta.goiaba,
+                                                      color: Colors.red,
                                                     ),
                                                   ),
                                                 );
@@ -1151,7 +1152,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Paleta.anil,
+                                        color: Colors.blue,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: const Text(
@@ -1212,7 +1213,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                         scaffoldMessenger.showSnackBar(
                                           const SnackBar(
                                             content: Text('Imagem removida!'),
-                                            backgroundColor: Paleta.caramelo,
+                                            backgroundColor: Colors.orange,
                                           ),
                                         );
                                       }
@@ -1220,7 +1221,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                     child: Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
-                                        color: Paleta.goiaba,
+                                        color: Colors.red,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: const Icon(
@@ -1345,7 +1346,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                   content: Text(
                                     '${uploadedUrls.length} ${uploadedUrls.length == 1 ? "imagem adicionada" : "imagens adicionadas"}!',
                                   ),
-                                  backgroundColor: Paleta.folha,
+                                  backgroundColor: Colors.green,
                                 ),
                               );
                             }
@@ -1358,7 +1359,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                               : 'Adicionar Mais',
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Paleta.anil,
+                          backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -1395,7 +1396,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                               scaffoldMessenger.showSnackBar(
                                 const SnackBar(
                                   content: Text('Imagem adicionada!'),
-                                  backgroundColor: Paleta.folha,
+                                  backgroundColor: Colors.green,
                                 ),
                               );
                             }
@@ -1409,7 +1410,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                         icon: const Icon(Icons.camera_alt),
                         label: const Text('Tirar Foto'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Paleta.folha,
+                          backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -1428,9 +1429,9 @@ class _EditProductDialogState extends State<EditProductDialog> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.anil[50],
+              color: Colors.blue[50],
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.anil[100]!),
+              border: Border.all(color: Colors.blue[100]!),
             ),
             child: Column(
               children: [
@@ -1438,7 +1439,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   children: [
                     Icon(
                       _isDisponivel ? Icons.check_circle : Icons.cancel,
-                      color: _isDisponivel ? Paleta.anil : Paleta.goiaba,
+                      color: _isDisponivel ? Colors.blue : Colors.red,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -1452,7 +1453,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                     ),
                     Switch(
                       value: _isDisponivel,
-                      activeThumbColor: Paleta.anil,
+                      activeThumbColor: Colors.blue,
                       onChanged: (value) {
                         setState(() {
                           _isDisponivel = value;
@@ -1466,7 +1467,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   children: [
                     Icon(
                       _isMaisVendido ? Icons.star : Icons.star_border,
-                      color: _isMaisVendido ? Paleta.caramelo : Paleta.po,
+                      color: _isMaisVendido ? Colors.orange : Colors.grey,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -1480,7 +1481,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                     ),
                     Switch(
                       value: _isMaisVendido,
-                      activeThumbColor: Paleta.caramelo,
+                      activeThumbColor: Colors.orange,
                       onChanged: (value) {
                         setState(() {
                           _isMaisVendido = value;
@@ -1494,7 +1495,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   children: [
                     Icon(
                       _isNovidade ? Icons.fiber_new : Icons.fiber_new_outlined,
-                      color: _isNovidade ? Paleta.caramelo : Paleta.po,
+                      color: _isNovidade ? Colors.orange : Colors.grey,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -1508,7 +1509,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                     ),
                     Switch(
                       value: _isNovidade,
-                      activeThumbColor: Paleta.caramelo,
+                      activeThumbColor: Colors.orange,
                       onChanged: (value) {
                         setState(() {
                           _isNovidade = value;
@@ -1526,15 +1527,15 @@ class _EditProductDialogState extends State<EditProductDialog> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.caramelo[50],
+              color: Colors.orange[50],
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.caramelo[100]!),
+              border: Border.all(color: Colors.orange[100]!),
             ),
             child: Row(
               children: [
                 Icon(
                   _isPromocao ? Icons.discount : Icons.discount_outlined,
-                  color: _isPromocao ? Paleta.caramelo : Paleta.po,
+                  color: _isPromocao ? Colors.orange : Colors.grey,
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1551,14 +1552,14 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       SizedBox(height: 4),
                       Text(
                         'Ative para definir preço anterior e preço com desconto',
-                        style: TextStyle(fontSize: 12, color: Paleta.po),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
                 ),
                 Switch(
                   value: _isPromocao,
-                  activeThumbColor: Paleta.caramelo,
+                  activeThumbColor: Colors.orange,
                   onChanged: (value) {
                     setState(() {
                       _isPromocao = value;
@@ -1578,23 +1579,23 @@ class _EditProductDialogState extends State<EditProductDialog> {
               inputFormatters: [CurrencyInputFormatter()],
               decoration: productDialogInputDecoration(
                 labelText: 'Valor do Desconto (em R\$)',
-                borderColor: Paleta.anil[200]!,
-                fillColor: Paleta.anil[50]!,
+                borderColor: Colors.blue[200]!,
+                fillColor: Colors.blue[50]!,
                 labelStyle: const TextStyle(
-                  color: Paleta.anil,
+                  color: Colors.blue,
                   fontWeight: FontWeight.w600,
                 ),
                 hintText: _hasMultipleSizes
                     ? 'Ex: R\$ 5,00'
                     : 'Valor a ser deduzido do preço',
                 hintStyle: const TextStyle(fontSize: 12),
-                prefixIcon: const Icon(Icons.local_offer, color: Paleta.anil),
+                prefixIcon: const Icon(Icons.local_offer, color: Colors.blue),
                 helperText: _hasMultipleSizes
                     ? 'Este valor será deduzido automaticamente de todos os preços'
                     : null,
                 helperStyle: TextStyle(
                   fontSize: 12,
-                  color: Paleta.anil[700],
+                  color: Colors.blue[700],
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -1606,9 +1607,9 @@ class _EditProductDialogState extends State<EditProductDialog> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.uva[50],
+              color: Colors.purple[50],
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.uva[100]!),
+              border: Border.all(color: Colors.purple[100]!),
             ),
             child: Row(
               children: [
@@ -1616,7 +1617,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                   _hasMultipleSizes
                       ? Icons.format_size
                       : Icons.format_size_outlined,
-                  color: _hasMultipleSizes ? Paleta.uva : Paleta.po,
+                  color: _hasMultipleSizes ? Colors.purple : Colors.grey,
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1633,14 +1634,14 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       SizedBox(height: 4),
                       Text(
                         'Ative para diferentes tamanhos com preços variados',
-                        style: TextStyle(fontSize: 12, color: Paleta.po),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
                 ),
                 Switch(
                   value: _hasMultipleSizes,
-                  activeThumbColor: Paleta.uva,
+                  activeThumbColor: Colors.purple,
                   onChanged: (value) {
                     setState(() {
                       _hasMultipleSizes = value;
@@ -1666,23 +1667,23 @@ class _EditProductDialogState extends State<EditProductDialog> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Paleta.uva[50],
+                color: Colors.purple[50],
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Paleta.uva[200]!),
+                border: Border.all(color: Colors.purple[200]!),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.format_size, color: Paleta.uva, size: 20),
+                      Icon(Icons.format_size, color: Colors.purple, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Tamanhos e Preços',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Paleta.uva,
+                          color: Colors.purple,
                         ),
                       ),
                     ],
@@ -1697,7 +1698,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Paleta.uva[100]!),
+                        border: Border.all(color: Colors.purple[100]!),
                       ),
                       child: Row(
                         children: [
@@ -1724,7 +1725,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                 labelText: 'Preço',
                                 hintText: 'R\$ 0,00',
                                 hintStyle: TextStyle(
-                                  color: Paleta.po.withValues(alpha: 0.28),
+                                  color: Colors.grey.withValues(alpha: 0.28),
                                 ),
                                 contentPadding: EdgeInsets.all(12),
                               ),
@@ -1737,7 +1738,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                               'assets/icons/menu/delete_button.png',
                               width: 20,
                               height: 20,
-                              color: Paleta.goiaba,
+                              color: Colors.red,
                             ),
                           ),
                         ],
@@ -1756,8 +1757,8 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       ),
                       label: const Text('Adicionar Tamanho'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Paleta.uva,
-                        side: BorderSide(color: Paleta.uva[200]!),
+                        foregroundColor: Colors.purple,
+                        side: BorderSide(color: Colors.purple[200]!),
                       ),
                     ),
                   ),
@@ -1771,15 +1772,15 @@ class _EditProductDialogState extends State<EditProductDialog> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Paleta.anil[50],
+              color: Colors.blue[50],
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Paleta.anil[100]!),
+              border: Border.all(color: Colors.blue[100]!),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.tune,
-                  color: _hasMultipleFlavors ? Paleta.anil : Paleta.po,
+                  color: _hasMultipleFlavors ? Colors.blue : Colors.grey,
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1796,14 +1797,14 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       SizedBox(height: 4),
                       Text(
                         'Ative para agrupar sabores e fotos específicas',
-                        style: TextStyle(fontSize: 12, color: Paleta.po),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
                 ),
                 Switch(
                   value: _hasMultipleFlavors,
-                  activeThumbColor: Paleta.anil,
+                  activeThumbColor: Colors.blue,
                   onChanged: (value) {
                     setState(() {
                       _hasMultipleFlavors = value;
@@ -1829,16 +1830,16 @@ class _EditProductDialogState extends State<EditProductDialog> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Paleta.anil[50],
+                color: Colors.blue[50],
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Paleta.anil[200]!),
+                border: Border.all(color: Colors.blue[200]!),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.tune, color: Paleta.anil, size: 20),
+                      const Icon(Icons.tune, color: Colors.blue, size: 20),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
@@ -1846,7 +1847,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Paleta.anil,
+                            color: Colors.blue,
                           ),
                         ),
                       ),
@@ -1862,7 +1863,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Paleta.anil[100]!),
+                        border: Border.all(color: Colors.blue[100]!),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1875,7 +1876,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                 child: Text(
                                   'Sabor ${index + 1}',
                                   style: TextStyle(
-                                    color: Paleta.anil[800],
+                                    color: Colors.blue[800],
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -1886,7 +1887,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                   'assets/icons/menu/delete_button.png',
                                   width: 20,
                                   height: 20,
-                                  color: Paleta.goiaba,
+                                  color: Colors.red,
                                 ),
                               ),
                             ],
@@ -1931,10 +1932,9 @@ class _EditProductDialogState extends State<EditProductDialog> {
                               icon: const Icon(Icons.upload, size: 16),
                               label: const Text('Enviar icone'),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: Paleta.anil,
+                                foregroundColor: Colors.blue,
                                 visualDensity: VisualDensity.compact,
                                 textStyle: const TextStyle(
-                                  fontFamily: 'Figtree',
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1942,7 +1942,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                   horizontal: 10,
                                   vertical: 10,
                                 ),
-                                side: BorderSide(color: Paleta.anil[200]!),
+                                side: BorderSide(color: Colors.blue[200]!),
                               ),
                             ),
                           ),
@@ -1956,8 +1956,8 @@ class _EditProductDialogState extends State<EditProductDialog> {
                                 icon: const Icon(Icons.close, size: 18),
                                 label: const Text('Remover icone'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: Paleta.goiaba,
-                                  side: BorderSide(color: Paleta.goiaba[200]!),
+                                  foregroundColor: Colors.red,
+                                  side: BorderSide(color: Colors.red[200]!),
                                 ),
                               ),
                             ),
@@ -1966,7 +1966,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                           Text(
                             'As fotos deste sabor são vinculadas na seção Imagens do Produto.',
                             style: TextStyle(
-                              color: Paleta.po[600],
+                              color: Colors.grey[600],
                               fontSize: 12,
                             ),
                           ),
@@ -1986,7 +1986,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
                       ),
                       label: const Text('Adicionar'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Paleta.anil,
+                        backgroundColor: Colors.blue,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -2004,7 +2004,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       actions: ProductFormDialogActions(
         onSubmit: _updateProduct,
         submitLabel: 'Salvar alterações',
-        color: Paleta.anil,
+        color: Colors.blue,
         submitIcon: Icons.save,
       ),
     );

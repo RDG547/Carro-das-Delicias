@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 — 24/12/2026
+
+- Aplicativo de volta ao preto e branco da logo, com a fonte e os tamanhos de letra e de botões de antes da 1.1.0.
+- Kombi toda branca, lisa como a da logo.
+- Vermelho, verde e as demais cores ficam só onde avisam algo: desconto, erro, confirmação e situação do pedido.
+- Nome comprido na saudação do início não corta mais em celulares estreitos ou com a letra ampliada.
+- Botão OK do mapa de entrega legível sobre a barra preta.
+
+A organização das telas da 1.1.0 continua: início com a Kombi, página do produto, etapas do pedido e telas vazias.
+
 ## 1.1.0 — 23/12/2026
 
 ### Visual novo

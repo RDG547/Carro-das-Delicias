@@ -188,8 +188,8 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        backgroundColor: AppCores.amarelo,
-        body: KombiCarregando(),
+        backgroundColor: AppCores.preto,
+        body: KombiCarregando(cor: Colors.white),
       );
     }
 

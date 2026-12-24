@@ -18,18 +18,18 @@ class ScrollDownIndicator extends StatelessWidget {
       },
       child: Center(
         child: Container(
-          width: 36,
-          height: 36,
+          width: 30,
+          height: 30,
           decoration: const BoxDecoration(
-            color: AppCores.amarelo,
+            color: AppCores.preto,
             shape: BoxShape.circle,
             boxShadow: AppCores.sombra,
           ),
           child: const Icon(
             Icons.keyboard_arrow_down_rounded,
             semanticLabel: 'Role para baixo',
-            color: AppCores.cafe,
-            size: 26,
+            color: Colors.white,
+            size: 22,
           ),
         ),
       ),

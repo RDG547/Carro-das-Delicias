@@ -38,7 +38,7 @@ class ProductCarousel extends StatefulWidget {
     super.key,
     required this.items,
     required this.title,
-    this.titleColor = Paleta.cafe,
+    this.titleColor = Colors.black,
     this.backgroundColor = Colors.white,
     this.onItemTap,
   });
@@ -116,18 +116,18 @@ class _ProductCarouselState extends State<ProductCarousel> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
                         gradient: LinearGradient(
-                          colors: [Colors.white, Paleta.po[50]!],
+                          colors: [Colors.white, Colors.grey[50]!],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Paleta.cafe.withValues(alpha: 0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
                         ],
-                        border: Border.all(color: Paleta.po[200]!, width: 1),
+                        border: Border.all(color: Colors.grey[200]!, width: 1),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(22),
@@ -144,10 +144,10 @@ class _ProductCarouselState extends State<ProductCarousel> {
                                     width: 50,
                                     height: 50,
                                     decoration: BoxDecoration(
-                                      color: Paleta.caramelo[100],
+                                      color: Colors.orange[100],
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
-                                        color: Paleta.caramelo[200]!,
+                                        color: Colors.orange[200]!,
                                       ),
                                     ),
                                     child: itemImages.isNotEmpty
@@ -234,7 +234,7 @@ class _ProductCarouselState extends State<ProductCarousel> {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
-                                        color: AppCores.cafe,
+                                        color: AppCores.preto,
                                       ),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -250,7 +250,7 @@ class _ProductCarouselState extends State<ProductCarousel> {
                                       ),
                                       decoration: BoxDecoration(
                                         gradient: const LinearGradient(
-                                          colors: [Paleta.folha, Paleta.folha],
+                                          colors: [Colors.green, Colors.green],
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                         ),
@@ -280,7 +280,7 @@ class _ProductCarouselState extends State<ProductCarousel> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Paleta.goiaba,
+                                    color: Colors.red,
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: const Text(
@@ -304,7 +304,7 @@ class _ProductCarouselState extends State<ProductCarousel> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Paleta.caramelo,
+                                    color: Colors.orange,
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: const Text(
@@ -341,8 +341,8 @@ class _ProductCarouselState extends State<ProductCarousel> {
                     height: 6,
                     decoration: BoxDecoration(
                       color: _currentIndex == index
-                          ? Paleta.cafe
-                          : Paleta.po[400],
+                          ? Colors.black
+                          : Colors.grey[400],
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),

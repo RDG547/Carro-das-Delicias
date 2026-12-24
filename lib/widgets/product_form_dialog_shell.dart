@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
 class ProductFormDialogHeader extends StatelessWidget {
   const ProductFormDialogHeader({
     super.key,
     required this.title,
     required this.icon,
-    this.color = Paleta.folha,
+    this.color = Colors.green,
   });
   final String title;
   final IconData icon;
@@ -51,7 +50,7 @@ class ProductFormDialogActions extends StatelessWidget {
     required this.onSubmit,
     required this.submitLabel,
     required this.submitIcon,
-    this.color = Paleta.folha,
+    this.color = Colors.green,
   });
   final VoidCallback onSubmit;
   final String submitLabel;
@@ -74,7 +73,7 @@ class ProductFormDialogActions extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               style: TextButton.styleFrom(
-                foregroundColor: Paleta.po,
+                foregroundColor: Colors.grey,
                 padding: padding,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(

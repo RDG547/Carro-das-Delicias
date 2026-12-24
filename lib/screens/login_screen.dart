@@ -87,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erro ao entrar como visitante: $error'),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Login realizado com sucesso!'),
-            backgroundColor: Paleta.folha,
+            backgroundColor: Colors.green,
             duration: Duration(seconds: 1),
           ),
         );
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromAuthException(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -152,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromObject(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                   ? 'Conclua o login na janela segura do Google.'
                   : 'Login com Google realizado.',
             ),
-            backgroundColor: Paleta.cafe,
+            backgroundColor: Colors.black,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -189,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromAuthException(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -198,7 +198,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthErrorMessages.fromObject(error)),
-            backgroundColor: Paleta.goiaba,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -384,19 +384,19 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                                                 child:
                                                     CircularProgressIndicator(
                                                       strokeWidth: 2,
-                                                      color: Paleta.po,
+                                                      color: Colors.grey,
                                                     ),
                                               )
                                             : const Icon(
                                                 Icons.visibility,
-                                                color: AppCores.cafe,
+                                                color: AppCores.preto,
                                               ),
                                         label: Text(
                                           isGuestLoading
                                               ? 'Entrando...'
                                               : 'Entrar como Visitante',
                                           style: const TextStyle(
-                                            color: AppCores.cafe,
+                                            color: AppCores.preto,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
@@ -434,7 +434,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                                   children: [
                                     Text(
                                       'Não tem uma conta?',
-                                      style: TextStyle(color: Paleta.po[600]),
+                                      style: TextStyle(color: Colors.grey[600]),
                                     ),
                                     TextButton(
                                       onPressed: () {
@@ -446,7 +446,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                                       child: const Text(
                                         'Cadastre-se',
                                         style: TextStyle(
-                                          color: Paleta.cafe,
+                                          color: Colors.black,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

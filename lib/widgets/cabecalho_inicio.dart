@@ -25,9 +25,9 @@ class CabecalhoInicio extends SliverPersistentHeaderDelegate {
   final Widget busca;
   final VoidCallback aoRastrear;
 
-  static const _barra = 60.0, _busca = 52.0, _queda = 16.0;
+  static const _barra = 48.0, _busca = 48.0, _queda = 14.0;
 
-  double get _cena => 96 + 32 * escala;
+  double get _cena => 52 + 40 * escala;
 
   @override
   double get maxExtent => topo + _barra + _cena + _busca + 10 + _queda;
@@ -51,7 +51,7 @@ class CabecalhoInicio extends SliverPersistentHeaderDelegate {
     return ClipPath(
       clipper: const FormaKombi(queda: _queda),
       child: ColoredBox(
-        color: AppCores.amarelo,
+        color: AppCores.preto,
         child: Stack(
           children: [
             Positioned(
@@ -76,7 +76,7 @@ class CabecalhoInicio extends SliverPersistentHeaderDelegate {
               right: 0,
               top: 0,
               child: ColoredBox(
-                color: AppCores.amarelo,
+                color: AppCores.preto,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20, topo, 8, 0),
                   child: SizedBox(
@@ -89,7 +89,7 @@ class CabecalhoInicio extends SliverPersistentHeaderDelegate {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               'Carro das Delícias',
-                              style: AppTexto.titulo(24),
+                              style: AppTexto.titulo(18, cor: Colors.white),
                             ),
                           ),
                         ),
@@ -128,7 +128,7 @@ class _Cena extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final largura = MediaQuery.sizeOf(context).width;
-    final kombi = min(largura * .40, 172.0);
+    final kombi = min(largura * .36, 150.0);
 
     return ValueListenableBuilder<bool>(
       valueListenable: kombiOnlineStatus,
@@ -139,11 +139,11 @@ class _Cena extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 11,
-            child: Container(height: 3, color: AppCores.cafe),
+            child: Container(height: 2, color: Colors.white),
           ),
           Positioned(
             right: 12 - avanco * 120,
-            bottom: 9,
+            bottom: 11,
             child: Kombi(largura: kombi, rodando: naRua),
           ),
           Positioned(
@@ -155,32 +155,32 @@ class _Cena extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  saudacao,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTexto.titulo(25),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    saudacao,
+                    maxLines: 1,
+                    style: AppTexto.titulo(20, cor: Colors.white),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Semantics(
                   button: true,
                   child: Material(
-                    color: naRua ? AppCores.cafe : const Color(0x1F1E1511),
+                    color: naRua ? Colors.white : const Color(0x33FFFFFF),
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
                       onTap: aoRastrear,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(11, 8, 12, 8),
+                        padding: const EdgeInsets.fromLTRB(10, 6, 11, 6),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.circle,
                               size: 9,
-                              color: naRua
-                                  ? const Color(0xFF6FE39A)
-                                  : AppCores.apoio,
+                              color: naRua ? Colors.green : Colors.white,
                             ),
                             const SizedBox(width: 7),
                             Flexible(
@@ -189,8 +189,8 @@ class _Cena extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTexto.corpo(
-                                  13.5,
-                                  cor: naRua ? Colors.white : AppCores.cafe,
+                                  12,
+                                  cor: naRua ? AppCores.preto : Colors.white,
                                   peso: FontWeight.w700,
                                   altura: 1.15,
                                 ),

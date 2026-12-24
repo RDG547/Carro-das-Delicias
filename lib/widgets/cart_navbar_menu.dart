@@ -236,7 +236,7 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
                     children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Carrinho', style: AppTexto.titulo(23)),
+                        child: Text('Carrinho', style: AppTexto.titulo(18)),
                       ),
                       Text(
                         _cartService.isEmpty
@@ -244,7 +244,7 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
                             : '${_cartService.totalItems} ${_cartService.totalItems == 1 ? 'item' : 'itens'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTexto.corpo(14, cor: AppCores.apoio),
+                        style: AppTexto.corpo(12, cor: AppCores.apoio),
                       ),
                     ],
                   ),
@@ -288,12 +288,12 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
         children: [
           const Kombi(largura: 130),
           const SizedBox(height: 14),
-          Text('Seu carrinho está vazio', style: AppTexto.titulo(19)),
+          Text('Seu carrinho está vazio', style: AppTexto.titulo(15)),
           const SizedBox(height: 4),
           Text(
             'Adicione produtos para montar seu pedido.',
             textAlign: TextAlign.center,
-            style: AppTexto.corpo(15, cor: AppCores.apoio),
+            style: AppTexto.corpo(12, cor: AppCores.apoio),
           ),
         ],
       ),
@@ -307,7 +307,7 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Paleta.cafe.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 12,
             offset: const Offset(0, -4),
           ),
@@ -318,25 +318,25 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
         children: [
           Row(
             children: [
-              Text('Total', style: AppTexto.corpo(16, peso: FontWeight.w800)),
+              Text('Total', style: AppTexto.corpo(15, peso: FontWeight.w800)),
               const Spacer(),
               Text(
                 CurrencyFormatter.format(_cartService.total),
-                style: AppTexto.titulo(25),
+                style: AppTexto.titulo(17),
               ),
             ],
           ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            height: 54,
+            height: 46,
             child: ElevatedButton.icon(
               onPressed: _goToCheckout,
               icon: const Icon(Icons.payment_rounded),
               label: const Text('Finalizar pedido'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppCores.amarelo,
-                foregroundColor: AppCores.cafe,
+                backgroundColor: AppCores.preto,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -377,15 +377,14 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
             overflow: TextOverflow.ellipsis,
           ),
           style: OutlinedButton.styleFrom(
-            foregroundColor: Paleta.cafe,
+            foregroundColor: Colors.black,
             textStyle: const TextStyle(
-              fontFamily: 'Figtree',
-              fontSize: 14,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
-            minimumSize: const Size(0, 42),
+            minimumSize: const Size(0, 34),
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            side: BorderSide(color: Paleta.po.shade300),
+            side: BorderSide(color: Colors.grey.shade300),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),
@@ -402,8 +401,8 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
             constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             padding: EdgeInsets.zero,
             style: IconButton.styleFrom(
-              backgroundColor: Paleta.goiaba[50],
-              foregroundColor: Paleta.goiaba[700],
+              backgroundColor: Colors.red[50],
+              foregroundColor: Colors.red[700],
             ),
             visualDensity: VisualDensity.compact,
           ),
@@ -434,7 +433,7 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
   Widget _buildClearCartConfirmation() {
     return Positioned.fill(
       child: Material(
-        color: Paleta.cafe.withValues(alpha: 0.45),
+        color: Colors.black.withValues(alpha: 0.45),
         child: InkWell(
           onTap: () => _setClearConfirmationVisible(false),
           child: Center(
@@ -467,7 +466,7 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
                   ElevatedButton(
                     onPressed: _clearCartAfterConfirmation,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Paleta.goiaba,
+                      backgroundColor: Colors.red,
                       foregroundColor: Colors.white,
                     ),
                     child: Row(
@@ -505,7 +504,7 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
       decoration: BoxDecoration(
-        color: Paleta.goiaba,
+        color: Colors.red,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white, width: 1.5),
       ),
