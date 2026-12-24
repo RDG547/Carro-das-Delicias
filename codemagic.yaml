@@ -37,7 +37,8 @@ workflows:
           [ -f "$CM_BUILD_DIR/assets/sounds/.gitkeep" ] || touch "$CM_BUILD_DIR/assets/sounds/.gitkeep"
       - name: Prepare release notes
         script: |
-          NOTES=$(git log -1 --pretty=%s | cut -c1-500)
+          # Usa o último commit que mexeu no app; os de configuração não viram nota.
+          NOTES=$(git log -1 --no-merges --pretty=%s -- lib assets android pubspec.yaml | cut -c1-500)
           if [ -z "$NOTES" ]; then
             NOTES="Melhorias e correções."
           fi
@@ -70,7 +71,7 @@ workflows:
         submit_as_draft: false
       email:
         recipients:
-          - rdg547@example.com
+          - rodrigotavaresvieira12@gmail.com
         notify:
           success: true
           failure: true
@@ -125,7 +126,7 @@ workflows:
     publishing:
       email:
         recipients:
-          - rdg547@example.com
+          - rodrigotavaresvieira12@gmail.com
         notify:
           success: true
           failure: true
