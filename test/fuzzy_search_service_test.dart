@@ -64,4 +64,82 @@ void main() {
   test('busca vazia mantém a ordem original', () {
     expect(FuzzySearchService.searchProducts(products, '   '), products);
   });
+
+  group('ordem dos resultados', () {
+    List<String> buscar(String texto, List<String> nomes) => [
+      for (final produto in FuzzySearchService.searchProducts([
+        for (final nome in nomes) {'nome': nome, 'categoria_nome': 'Bolos'},
+      ], texto))
+        produto['nome'] as String,
+    ];
+    const bolos = [
+      'Bolo de Nozes, Aveia e Banana',
+      'Bolo Piscina de Chocolate',
+      'Bolo de Maracujá',
+      'Bolo de Chocolate c/ Brigadeiro',
+      'Bolo Churros',
+      'Bolo de Fubá c/ Goiabada',
+      'Bolo de Fubá Cremoso',
+      'Bolo de Aipim c/Coco',
+      'Bolo de Cenoura c/ Chocolate',
+    ];
+
+    test('"bolo de" segue de A a Z pela palavra seguinte', () {
+      expect(buscar('bolo de ', bolos), [
+        'Bolo de Aipim c/Coco',
+        'Bolo de Cenoura c/ Chocolate',
+        'Bolo de Chocolate c/ Brigadeiro',
+        'Bolo de Fubá c/ Goiabada',
+        'Bolo de Fubá Cremoso',
+        'Bolo de Maracujá',
+        'Bolo de Nozes, Aveia e Banana',
+        // Não começam com "bolo de".
+        'Bolo Churros',
+        'Bolo Piscina de Chocolate',
+      ]);
+    });
+
+    test('a ordem se mantém a cada letra digitada', () {
+      for (final texto in ['b', 'bo', 'bolo', 'bolo d', 'bolo de', 'BOLO DE']) {
+        final nomes = buscar(texto, bolos);
+        expect(
+          nomes.indexOf('Bolo de Chocolate c/ Brigadeiro'),
+          lessThan(nomes.indexOf('Bolo de Nozes, Aveia e Banana')),
+          reason: texto,
+        );
+      }
+      expect(buscar('bolo de c', bolos).take(2), [
+        'Bolo de Cenoura c/ Chocolate',
+        'Bolo de Chocolate c/ Brigadeiro',
+      ]);
+    });
+
+    test('nome vem antes de categoria e de descrição', () {
+      final nomes = [
+        for (final produto in FuzzySearchService.searchProducts([
+          {'nome': 'Ambrosia', 'descricao': 'Acompanha pavê'},
+          {'nome': 'Banoffee', 'categoria_nome': 'Pavê'},
+          {'nome': 'Taça de Pavê'},
+          {'nome': 'Pavê de Morango'},
+          {'nome': 'Pavê'},
+        ], 'pave'))
+          produto['nome'],
+      ];
+      expect(nomes, [
+        'Pavê',
+        'Pavê de Morango',
+        'Taça de Pavê',
+        'Banoffee',
+        'Ambrosia',
+      ]);
+    });
+
+    test('acento não joga o nome para o fim', () {
+      expect(buscar('bolo', ['Bolo Ótimo', 'Bolo Zebra', 'Bolo Nuvem']), [
+        'Bolo Nuvem',
+        'Bolo Ótimo',
+        'Bolo Zebra',
+      ]);
+    });
+  });
 }

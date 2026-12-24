@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 — 24/12/2026
+
+- Usar localização e Selecionar no mapa preenchem rua, número, bairro, cidade e CEP nos campos certos. O complemento é só de quem digita: fica como está na mesma rua e é limpo quando a rua muda.
+- O número não é mais misturado com o de uma rua vizinha. Quando o mapa não encontra a rua, o que já estava escrito fica e aparece um aviso.
+- Busca em ordem alfabética: primeiro os nomes que começam com o que foi digitado, depois os que contêm as palavras. "Bolo de" mostra Chocolate antes de Nozes.
+- O teclado não abre mais sozinho na busca depois de pôr um produto no carrinho.
+
 ## 1.2.1 — 24/12/2026
 
 - Corrigido o mapa de Selecionar no mapa, que voltava para o ponto inicial assim que era arrastado (defeito da 1.2.0).

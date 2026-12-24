@@ -24,6 +24,7 @@ import '../widgets/d_plus_one_info_dialog.dart';
 import '../widgets/category_icon_widget.dart';
 import '../widgets/scroll_down_indicator.dart';
 import '../theme/app_theme.dart';
+import '../utils/endereco_do_mapa.dart';
 import '../widgets/cartao_produto.dart';
 import 'selecionar_no_mapa_screen.dart';
 import '../widgets/aviso_vazio.dart';
@@ -601,11 +602,9 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         latitude: latitude,
         longitude: longitude,
       );
-      if (reverseAddress?.hasStreetAddress == true) {
-        _applyReverseAddress(reverseAddress!);
-      }
-
       if (!mounted) return;
+      final achouRua = reverseAddress?.rua != null;
+      if (achouRua) _aplicarEnderecoDoMapa(reverseAddress!);
 
       final validation = DeliveryAddressValidation(
         atende: areaResult.atende,
@@ -624,8 +623,17 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
       if (!validation.atende) {
         await _showDeliveryAreaUnavailableDialog(validation);
-      } else if (reverseAddress?.hasStreetAddress == true &&
-          _numeroController.text.trim().isEmpty) {
+      } else if (!achouRua) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Não encontramos o nome da rua deste ponto. '
+              'Confira o endereço antes de continuar.',
+            ),
+            backgroundColor: AppCores.laranja,
+          ),
+        );
+      } else if (_numeroController.text.trim().isEmpty) {
         _focusMissingAddressNumber();
       }
     } catch (error) {
@@ -710,29 +718,23 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     );
   }
 
-  void _applyReverseAddress(DeliveryReverseAddress address) {
+  void _aplicarEnderecoDoMapa(EnderecoDoMapa endereco) {
+    final campos = endereco.aplicarEm((
+      rua: _enderecoController.text,
+      numero: _numeroController.text,
+      complemento: _complementoController.text,
+      bairro: _bairroController.text,
+      cidade: _cidadeController.text,
+      cep: _cepController.text,
+    ));
     _isApplyingLocationAddress = true;
     try {
-      final existingNumber = _numeroController.text.trim();
-      final rawStreet = address.endereco?.trim() ?? '';
-      final parsedAddress = rawStreet.isEmpty
-          ? (street: '', number: '')
-          : _splitStreetAndNumber(rawStreet);
-      final rawNumber = address.numero?.trim() ?? '';
-      final resolvedNumber = rawNumber.isNotEmpty
-          ? rawNumber
-          : parsedAddress.number;
-
-      _enderecoController.text = parsedAddress.street;
-      if (existingNumber.isEmpty) {
-        _numeroController.text = resolvedNumber;
-      }
-      _complementoController.text = address.complemento?.trim() ?? '';
-      _bairroController.text = address.bairro?.trim() ?? '';
-      _cidadeController.text = address.cidade?.trim() ?? '';
-      _cepController.text = address.cep?.trim().isNotEmpty == true
-          ? _formatCep(address.cep!.trim())
-          : '';
+      _enderecoController.text = campos.rua;
+      _numeroController.text = campos.numero;
+      _complementoController.text = campos.complemento;
+      _bairroController.text = campos.bairro;
+      _cidadeController.text = campos.cidade;
+      _cepController.text = campos.cep;
     } finally {
       _isApplyingLocationAddress = false;
       _deliveryAreaDebounce?.cancel();

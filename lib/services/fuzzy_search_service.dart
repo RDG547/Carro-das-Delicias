@@ -1,5 +1,6 @@
 /// Busca por palavras, prefixos e pequenos erros, exigindo todos os termos.
 class FuzzySearchService {
+  static const _prefixo = 0.94;
   static const _stopWords = {
     'de',
     'da',
@@ -67,17 +68,9 @@ class FuzzySearchService {
     return previous[b.length];
   }
 
-  static bool isSubsequence(String query, String text) {
-    var index = 0;
-    for (var i = 0; i < text.length && index < query.length; i++) {
-      if (text[i] == query[index]) index++;
-    }
-    return index == query.length;
-  }
-
   static double _wordScore(String term, String word) {
     if (word == term) return 1;
-    if (word.startsWith(term)) return 0.94;
+    if (word.startsWith(term)) return _prefixo;
     if (term.length < 4 || word.length < 4) return 0;
     final maxDistance = term.length >= 7 ? 2 : 1;
     if ((word.length - term.length).abs() > maxDistance) return 0;
@@ -95,68 +88,76 @@ class FuzzySearchService {
     return best;
   }
 
-  static double calculateRelevance(String query, String text) {
-    if (query.trim().isEmpty) return 1;
-    final terms = _terms(query), words = _words(text);
-    if (terms.isEmpty || words.isEmpty) return 0;
-    var total = 0.0;
-    for (final term in terms) {
-      final score = _bestWordScore(term, words);
-      if (score == 0) return 0;
-      total += score;
+  /// Ordem alfabética sem diferenciar maiúsculas nem acentos.
+  static int compararNomes(dynamic a, dynamic b) =>
+      normalize('${a ?? ''}').compareTo(normalize('${b ?? ''}'));
+
+  /// O quanto o produto combina com a busca: 5 é o nome exato e 0 é só a
+  /// descrição. Nulo quando algum termo não aparece.
+  static int? _faixa(
+    List<String> termos,
+    String busca,
+    String nome,
+    String categoria,
+    String descricao,
+  ) {
+    final nomeLimpo = normalize(nome);
+    if (nomeLimpo == busca) return 5;
+    if (nomeLimpo.startsWith(busca)) return 4;
+
+    final doNome = _words(nome);
+    final daCategoria = _words(categoria), daDescricao = _words(descricao);
+    var faixa = 3;
+    for (final termo in termos) {
+      final nota = _bestWordScore(termo, doNome);
+      final doTermo = nota >= _prefixo
+          ? 3
+          : nota > 0
+          ? 2
+          : _bestWordScore(termo, daCategoria) > 0
+          ? 1
+          : _bestWordScore(termo, daDescricao) > 0
+          ? 0
+          : null;
+      if (doTermo == null) return null;
+      if (doTermo < faixa) faixa = doTermo;
     }
-    final normalizedText = normalize(text), normalizedQuery = normalize(query);
-    if (normalizedText == normalizedQuery) return 1;
-    if (normalizedText.startsWith(normalizedQuery)) return 0.98;
-    return total / terms.length * 0.92;
+    return faixa;
   }
 
+  /// Produtos que combinam com a busca. Os que combinam igualmente seguem a
+  /// ordem alfabética: em "bolo de", Chocolate vem antes de Nozes.
   static List<Map<String, dynamic>> searchProducts(
     List<Map<String, dynamic>> products,
     String query,
   ) {
-    if (query.trim().isEmpty) return List.of(products);
-    final terms = _terms(query);
-    if (terms.isEmpty) return List.of(products);
-    final scored =
-        <({Map<String, dynamic> product, double score, int index})>[];
-    for (var index = 0; index < products.length; index++) {
-      final product = products[index];
-      final name = product['nome']?.toString() ?? '';
-      final nameWords = _words(name);
-      final description = _words(product['descricao']?.toString() ?? '');
-      final category = _words(
-        product['categoria_nome']?.toString() ??
-            (product['categorias'] is Map
-                ? product['categorias']['nome']?.toString()
-                : null) ??
-            '',
-      );
-      var total = 0.0;
-      var matches = true;
-      for (final term in terms) {
-        final nameMatch = _bestWordScore(term, nameWords);
-        final categoryMatch = _bestWordScore(term, category) * 0.55;
-        final descriptionMatch = _bestWordScore(term, description) * 0.45;
-        var best = nameMatch > categoryMatch ? nameMatch : categoryMatch;
-        if (descriptionMatch > best) best = descriptionMatch;
-        if (best == 0) {
-          matches = false;
-          break;
-        }
-        total += best;
-      }
-      if (!matches) continue;
-      final nameScore = calculateRelevance(query, name);
-      final score = nameScore > 0
-          ? 0.6 + nameScore * 0.4
-          : total / terms.length * 0.55;
-      scored.add((product: product, score: score, index: index));
-    }
-    scored.sort((a, b) {
-      final relevance = b.score.compareTo(a.score);
-      return relevance != 0 ? relevance : a.index.compareTo(b.index);
+    final busca = normalize(query);
+    if (busca.isEmpty) return List.of(products);
+    final termos = _terms(query);
+
+    final achados = <({Map<String, dynamic> produto, int faixa, String nome})>[
+      for (final produto in products)
+        if (_faixa(
+              termos,
+              busca,
+              produto['nome']?.toString() ?? '',
+              produto['categoria_nome']?.toString() ??
+                  (produto['categorias'] is Map
+                      ? '${produto['categorias']['nome'] ?? ''}'
+                      : ''),
+              produto['descricao']?.toString() ?? '',
+            )
+            case final faixa?)
+          (
+            produto: produto,
+            faixa: faixa,
+            nome: normalize(produto['nome']?.toString() ?? ''),
+          ),
+    ];
+    achados.sort((a, b) {
+      final faixa = b.faixa.compareTo(a.faixa);
+      return faixa != 0 ? faixa : a.nome.compareTo(b.nome);
     });
-    return scored.map((entry) => entry.product).toList();
+    return [for (final achado in achados) achado.produto];
   }
 }
