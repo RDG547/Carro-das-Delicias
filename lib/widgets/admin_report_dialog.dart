@@ -1,6 +1,8 @@
 import 'report_export_actions.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -200,7 +202,7 @@ class _AdminReportDialogState extends State<AdminReportDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   '$count registros • ${report?.generatedLabel ?? ''}',
-                  style: const TextStyle(color: Colors.grey),
+                  style: const TextStyle(color: AppCores.apoio),
                 ),
               ),
               const SizedBox(height: 8),

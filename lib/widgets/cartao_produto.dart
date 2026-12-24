@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 import '../utils/product_variant_utils.dart';
 import 'category_icon_widget.dart';
+import 'efeitos.dart';
 import 'product_image_viewer.dart';
 
 /// Preço que aparece no cartão: menor tamanho disponível e o desconto, se houver.
@@ -132,7 +133,7 @@ class CartaoProduto extends StatelessWidget {
         ),
       ),
     );
-    if (_disponivel) return cartao;
+    if (_disponivel) return Toque(child: cartao);
     return ColorFiltered(
       colorFilter: const ColorFilter.matrix(_cinza),
       child: Opacity(opacity: .8, child: cartao),
@@ -301,7 +302,7 @@ class CartaoProduto extends StatelessWidget {
             ),
           Text(
             CurrencyFormatter.format(preco.atual),
-            style: AppTexto.titulo(tamanho),
+            style: AppTexto.titulo(tamanho, cor: AppCores.verde),
           ),
           if (preco.anterior != null)
             Padding(

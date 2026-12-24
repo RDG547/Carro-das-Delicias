@@ -117,6 +117,20 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
     );
   }
 
+  TextSpan _nomeComPreco(String nome, double? preco) => TextSpan(
+    text: nome,
+    children: [
+      if (preco != null)
+        TextSpan(
+          text: '  ${CurrencyFormatter.format(preco)}',
+          style: const TextStyle(
+            color: AppCores.verde,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+    ],
+  );
+
   Widget _buildHeader(BuildContext context) {
     final title = _sizes.isNotEmpty && _flavors.isNotEmpty
         ? 'Escolha as opções'
@@ -280,9 +294,7 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
             final name =
                 ProductVariantUtils.optionName(_selectedSize) ?? 'Tamanho';
             final price = ProductVariantUtils.toDouble(_selectedSize?['preco']);
-            final label = price == null
-                ? name
-                : '$name - ${CurrencyFormatter.format(price)}';
+            final label = _nomeComPreco(name, price);
 
             return InputDecorator(
               isFocused: isOpen,
@@ -295,15 +307,13 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                       : Icons.keyboard_arrow_down_rounded,
                 ),
               ),
-              child: Text(label, overflow: TextOverflow.ellipsis),
+              child: Text.rich(label, overflow: TextOverflow.ellipsis),
             );
           },
           itemBuilder: (context, size, isSelected) {
             final name = ProductVariantUtils.optionName(size) ?? 'Tamanho';
             final price = ProductVariantUtils.toDouble(size['preco']);
-            final label = price == null
-                ? name
-                : '$name - ${CurrencyFormatter.format(price)}';
+            final label = _nomeComPreco(name, price);
 
             return Container(
               color: isSelected ? Colors.orange[50] : Colors.white,
@@ -312,7 +322,9 @@ class _SizeSelectorDialogState extends State<SizeSelectorDialog> {
                 children: [
                   const Icon(Icons.format_size, size: 20),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                    child: Text.rich(label, overflow: TextOverflow.ellipsis),
+                  ),
                   if (isSelected)
                     Icon(
                       Icons.check_rounded,

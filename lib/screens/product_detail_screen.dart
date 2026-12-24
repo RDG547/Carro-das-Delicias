@@ -1,8 +1,10 @@
+import '../widgets/efeitos.dart';
 import '../widgets/product_image_viewer.dart';
 import '../utils/product_links.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/cart_service.dart';
@@ -451,17 +453,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildProductHeader(),
-                      const SizedBox(height: 16),
-                      _buildPriceAndQuantity(),
-                      const SizedBox(height: 24),
-                      _buildSizeSelector(),
-                      _buildFlavorSection(),
-                      _buildDescription(),
-                      const SizedBox(height: 24),
-                      _buildItemObservationsField(),
-                      const SizedBox(height: 28),
-                      _buildSimilarProducts(),
+                      for (final (i, bloco) in [
+                        _buildProductHeader(),
+                        const SizedBox(height: 16),
+                        _buildPriceAndQuantity(),
+                        const SizedBox(height: 24),
+                        _buildSizeSelector(),
+                        _buildFlavorSection(),
+                        _buildDescription(),
+                        const SizedBox(height: 24),
+                        _buildItemObservationsField(),
+                        const SizedBox(height: 28),
+                        _buildSimilarProducts(),
+                      ].indexed)
+                        Entrada(
+                          key: ValueKey('bloco-$i'),
+                          atraso: Duration(milliseconds: 90 + 35 * i),
+                          child: bloco,
+                        ),
                     ],
                   ),
                 ),
@@ -504,13 +513,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           width: double.infinity,
           height: double.infinity,
           color: Colors.grey[100],
-          child: Image.network(
-            imagens[0],
-            fit: BoxFit.cover,
-            cacheWidth: 1200,
-            filterQuality: FilterQuality.medium,
-            errorBuilder: (context, error, stackTrace) =>
-                _buildPlaceholderImage(),
+          // A foto chega de perto, também ao trocar de sabor.
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey(imagens[0]),
+            tween: Tween(begin: 1.14, end: 1),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeOutCubic,
+            builder: (_, escala, foto) => ClipRect(
+              child: Transform.scale(scale: escala, child: foto),
+            ),
+            child: Image.network(
+              imagens[0],
+              fit: BoxFit.cover,
+              cacheWidth: 1200,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildPlaceholderImage(),
+            ),
           ),
         ),
       );
@@ -640,21 +659,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }) => Semantics(
     button: true,
     selected: selecionada,
-    child: Material(
-      color: selecionada ? AppCores.cinza : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: selecionada ? AppCores.preto : AppCores.linha,
-          width: selecionada ? 2 : 1.2,
+    child: AnimatedScale(
+      scale: selecionada ? 1.04 : 1,
+      duration: const Duration(milliseconds: 460),
+      curve: Curves.elasticOut,
+      child: Material(
+        color: selecionada ? AppCores.cinza : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: selecionada ? AppCores.preto : AppCores.linha,
+            width: selecionada ? 2 : 1.2,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: aoTocar,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: child,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            aoTocar();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: child,
+          ),
         ),
       ),
     ),
@@ -691,7 +718,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         CurrencyFormatter.format(
                           ProductVariantUtils.toDouble(tamanho['preco']) ?? 0.0,
                         ),
-                        style: AppTexto.corpo(13),
+                        style: AppTexto.corpo(
+                          13,
+                          cor: AppCores.verde,
+                          peso: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -902,12 +933,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  preco.atual == null
-                      ? 'Sem preço'
-                      : CurrencyFormatter.format(preco.atual),
-                  style: AppTexto.titulo(22),
-                ),
+                child: preco.atual == null
+                    ? Text('Sem preço', style: AppTexto.titulo(22))
+                    : PrecoAnimado(
+                        preco.atual!,
+                        style: AppTexto.titulo(22, cor: AppCores.verde),
+                      ),
               ),
               if (preco.anterior != null)
                 Row(
@@ -973,10 +1004,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
           SizedBox(
             width: 42,
-            child: Text(
-              '$_quantidade',
-              textAlign: TextAlign.center,
-              style: AppTexto.titulo(18),
+            child: Center(
+              child: NumeroAnimado(_quantidade, style: AppTexto.titulo(18)),
             ),
           ),
           _buildQuantityButton(
@@ -1261,11 +1290,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
-                          child: Text(
-                            CurrencyFormatter.format(
-                              precoUnitario * _quantidade,
+                          child: PrecoAnimado(
+                            precoUnitario * _quantidade,
+                            style: AppTexto.titulo(
+                              18,
+                              cor: AppCores.verdeClaro,
                             ),
-                            style: AppTexto.titulo(18, cor: Colors.white),
                           ),
                         ),
                       ),

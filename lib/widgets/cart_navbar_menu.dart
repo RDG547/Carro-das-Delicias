@@ -6,11 +6,12 @@ import 'package:flutter/material.dart';
 import '../screens/checkout_screen.dart';
 import '../services/cart_service.dart';
 import '../services/main_navigation_service.dart';
-import '../utils/constants.dart';
 import 'cart_item_card.dart';
 import 'main_navigation_provider.dart';
 import '../theme/app_theme.dart';
+import 'efeitos.dart';
 import 'kombi.dart';
+import 'limpar_carrinho_modal.dart';
 
 class CartNavbarMenu extends StatefulWidget {
   const CartNavbarMenu({super.key});
@@ -207,16 +208,19 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
   Widget build(BuildContext context) {
     final totalItems = _cartService.totalItems;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Icon(
-          _isMenuOpen ? Icons.shopping_cart : Icons.shopping_cart_outlined,
-          size: 25,
-        ),
-        if (totalItems > 0)
-          Positioned(right: -8, top: -8, child: _Badge(count: totalItems)),
-      ],
+    return PuloAoPousar(
+      child: Stack(
+        key: Efeitos.alvoCarrinho,
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            _isMenuOpen ? Icons.shopping_cart : Icons.shopping_cart_outlined,
+            size: 25,
+          ),
+          if (totalItems > 0)
+            Positioned(right: -8, top: -8, child: _Badge(count: totalItems)),
+        ],
+      ),
     );
   }
 
@@ -320,9 +324,9 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
             children: [
               Text('Total', style: AppTexto.corpo(15, peso: FontWeight.w800)),
               const Spacer(),
-              Text(
-                CurrencyFormatter.format(_cartService.total),
-                style: AppTexto.titulo(17),
+              PrecoAnimado(
+                _cartService.total,
+                style: AppTexto.titulo(17, cor: AppCores.verde),
               ),
             ],
           ),
@@ -439,51 +443,9 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
           child: Center(
             child: InkWell(
               onTap: () {},
-              child: AlertDialog(
-                title: const Text(
-                  'Limpar carrinho',
-                  textAlign: TextAlign.center,
-                ),
-                content: const Text(
-                  'Tem certeza que deseja remover todos os itens do carrinho?',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => _setClearConfirmationVisible(false),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/icons/menu/cancel_button.png',
-                          width: 18,
-                          height: 18,
-                        ),
-                        const SizedBox(width: 4),
-                        const Text('Cancelar'),
-                      ],
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: _clearCartAfterConfirmation,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/icons/menu/delete_button.png',
-                          width: 18,
-                          height: 18,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        const Text('Limpar'),
-                      ],
-                    ),
-                  ),
-                ],
+              child: LimparCarrinhoModal(
+                aoCancelar: () => _setClearConfirmationVisible(false),
+                aoLimpar: _clearCartAfterConfirmation,
               ),
             ),
           ),
@@ -508,14 +470,21 @@ class _Badge extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white, width: 1.5),
       ),
-      child: Text(
-        count > 99 ? '99+' : count.toString(),
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 9,
-          fontWeight: FontWeight.bold,
-          height: 1,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        switchInCurve: Curves.easeOutBack,
+        transitionBuilder: (filho, a) =>
+            ScaleTransition(scale: a, child: filho),
+        child: Text(
+          count > 99 ? '99+' : count.toString(),
+          key: ValueKey(count),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            height: 1,
+          ),
         ),
       ),
     );

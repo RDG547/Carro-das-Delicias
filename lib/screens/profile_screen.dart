@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:io';
+import '../widgets/foto_perfil.dart';
 import '../widgets/base_screen.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/aviso_vazio.dart';
@@ -604,21 +605,19 @@ class _ProfileScreenState extends State<ProfileScreen>
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 44,
-                    backgroundColor: AppCores.preto,
-                    child: CircleAvatar(
-                      radius: 41,
-                      backgroundColor: Colors.white,
-                      backgroundImage: _selectedImage != null
-                          ? FileImage(_selectedImage!)
-                          : hasUploadedImage
-                          ? NetworkImage(_uploadedImageUrl!)
-                          : null,
-                      child: _selectedImage == null && !hasUploadedImage
-                          ? Text(initial, style: AppTexto.titulo(32))
-                          : null,
-                    ),
+                  FotoPerfil(
+                    imagem: _selectedImage != null
+                        ? FileImage(_selectedImage!)
+                        : hasUploadedImage
+                        ? NetworkImage(_uploadedImageUrl!)
+                        : null,
+                    inicial: initial,
+                    enviando: _isUploadingImage,
+                    escolhida: _selectedImage != null,
+                    aoTrocar: _selectProfileImage,
+                    aoRemover: hasUploadedImage ? _removeProfileImage : null,
+                    aoConfirmar: _uploadProfileImage,
+                    aoCancelar: _discardSelectedProfileImage,
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -643,82 +642,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              if (_selectedImage != null)
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _isUploadingImage
-                            ? null
-                            : _uploadProfileImage,
-                        icon: _isUploadingImage
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.check_rounded, size: 20),
-                        label: Text(
-                          _isUploadingImage ? 'Enviando...' : 'Confirmar',
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppCores.preto,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isUploadingImage
-                            ? null
-                            : _discardSelectedProfileImage,
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        label: const Text('Cancelar'),
-                      ),
-                    ),
-                  ],
-                )
-              else if (hasUploadedImage)
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isUploadingImage
-                            ? null
-                            : _selectProfileImage,
-                        icon: const Icon(Icons.cameraswitch_outlined, size: 20),
-                        label: const FittedBox(child: Text('Trocar foto')),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isUploadingImage
-                            ? null
-                            : _removeProfileImage,
-                        icon: const Icon(Icons.delete_outline, size: 20),
-                        label: const FittedBox(child: Text('Remover foto')),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppCores.vermelho,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                OutlinedButton.icon(
-                  onPressed: _isUploadingImage ? null : _selectProfileImage,
-                  icon: const Icon(Icons.add_a_photo_outlined, size: 20),
-                  label: const Text('Adicionar foto'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    textStyle: AppTexto.corpo(14, peso: FontWeight.w600),
-                  ),
-                ),
             ],
           ),
         ),

@@ -8,6 +8,16 @@ class EtapasPedido extends StatelessWidget {
 
   final int etapa;
 
+  /// Etapa da situação do pedido; nula quando ela não faz parte do caminho.
+  static int? da(String situacao) => switch (situacao.toLowerCase()) {
+    'pendente' => 0,
+    'pago' || 'confirmado' => 1,
+    'em preparo' => 2,
+    'saiu para entrega' => 3,
+    'entregue' => 4,
+    _ => null,
+  };
+
   static const nomes = ['Confirmado', 'Em preparo', 'A caminho', 'Entregue'];
 
   @override

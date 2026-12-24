@@ -8,6 +8,7 @@ import '../utils/constants.dart';
 import '../theme/app_theme.dart';
 import 'cartao_produto.dart';
 import 'category_icon_widget.dart';
+import 'efeitos.dart';
 
 class CartItemCard extends StatelessWidget {
   final CartItem item;
@@ -57,9 +58,9 @@ class CartItemCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Text(
-                    CurrencyFormatter.format(item.subtotal),
-                    style: AppTexto.titulo(16),
+                  child: PrecoAnimado(
+                    item.subtotal,
+                    style: AppTexto.titulo(16, cor: AppCores.verde),
                   ),
                 ),
               ),
@@ -121,9 +122,21 @@ class CartItemCard extends StatelessWidget {
           Etiqueta(opcao, fundo: AppCores.cinza, cor: AppCores.preto),
         ],
         const SizedBox(height: 5),
-        Text(
-          '${CurrencyFormatter.format(item.preco)} cada',
-          style: AppTexto.corpo(12, cor: AppCores.apoio),
+        Text.rich(
+          TextSpan(
+            text: CurrencyFormatter.format(item.preco),
+            style: AppTexto.corpo(
+              12,
+              cor: AppCores.verde,
+              peso: FontWeight.w700,
+            ),
+            children: [
+              TextSpan(
+                text: ' cada',
+                style: AppTexto.corpo(12, cor: AppCores.apoio),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -157,10 +170,8 @@ class CartItemCard extends StatelessWidget {
         ),
         SizedBox(
           width: 42,
-          child: Text(
-            item.quantidade.toString(),
-            textAlign: TextAlign.center,
-            style: AppTexto.titulo(14),
+          child: Center(
+            child: NumeroAnimado(item.quantidade, style: AppTexto.titulo(14)),
           ),
         ),
         _buildQuantityButton(

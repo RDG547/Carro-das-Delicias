@@ -62,7 +62,11 @@ class CatalogSyncService extends ChangeNotifier with WidgetsBindingObserver {
         _retry?.cancel();
         final delay = (2 << _retryCount.clamp(0, 4)).clamp(2, 30);
         _retryCount++;
-        _retry = Timer(Duration(seconds: delay), () => unawaited(_connect()));
+        _retry = Timer(Duration(seconds: delay), () {
+          // Sem tempo real, o cardápio é buscado a cada nova tentativa.
+          if (_retryCount > 1) notifyCatalogChanged();
+          unawaited(_connect());
+        });
       }
     });
   }

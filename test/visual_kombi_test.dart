@@ -142,9 +142,12 @@ void main() {
                   escala: texto,
                   saudacao: 'Boa tarde, Maria Guilhermina!',
                   menu: const SizedBox(width: 48),
-                  busca: const TextField(),
                   aoRastrear: () => rastreou++,
                 ),
+              ),
+              const SliverPersistentHeader(
+                pinned: true,
+                delegate: BuscaFixa(busca: TextField()),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 1200)),
             ],

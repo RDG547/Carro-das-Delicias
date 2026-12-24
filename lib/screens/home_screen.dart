@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../widgets/efeitos.dart';
 import '../widgets/base_screen.dart';
 import '../widgets/cabecalho_inicio.dart';
 import '../widgets/cartao_produto.dart';
@@ -346,6 +347,7 @@ class _HomeScreenState extends State<HomeScreen>
     // Configurar volume máximo
     _audioPlayer.setVolume(1.0);
     _searchController.addListener(_onSearchChanged);
+    _searchFocusNode.addListener(_subirBusca);
 
     // Invalidar cache quando categoria muda
     _selectedCategoryNotifier.addListener(_onCategoryChanged);
@@ -1061,7 +1063,12 @@ class _HomeScreenState extends State<HomeScreen>
             width: produtos.length == 1
                 ? largura - 32
                 : (largura * .56).clamp(210.0, 300.0),
-            child: _buildProductCard(produtos[index]),
+            child: Entrada(
+              key: ValueKey('faixa-${produtos[index]['id']}'),
+              chave: 'faixa-${produtos[index]['id']}',
+              atraso: Duration(milliseconds: 70 * min(index, 3)),
+              child: _buildProductCard(produtos[index]),
+            ),
           ),
         ),
       ),
@@ -1092,6 +1099,8 @@ class _HomeScreenState extends State<HomeScreen>
                 },
               ),
       ),
+      filled: true,
+      fillColor: AppCores.cinza,
       border: _bordaBusca(Colors.transparent),
       enabledBorder: _bordaBusca(Colors.transparent),
       focusedBorder: _bordaBusca(AppCores.preto),
@@ -1103,10 +1112,12 @@ class _HomeScreenState extends State<HomeScreen>
     borderSide: BorderSide(color: cor, width: 2),
   );
 
+  double get _alturaCategorias =>
+      72 + 24 * MediaQuery.textScalerOf(context).scale(100) / 100;
+
   Widget _buildCategorias() {
-    final escala = MediaQuery.textScalerOf(context).scale(100) / 100;
     return SizedBox(
-      height: 78 + 24 * escala,
+      height: _alturaCategorias,
       child: ValueListenableBuilder<String>(
         valueListenable: _selectedCategoryNotifier,
         builder: (context, selecionada, _) {
@@ -1233,18 +1244,42 @@ class _HomeScreenState extends State<HomeScreen>
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final produto = produtos[index];
-            return AnimatedProductCard(
+            return Entrada(
               key: ValueKey('produto-${produto['id']}'),
-              produto: produto,
-              onTap: widget.isGuestMode ? () => _onProductTap(produto) : null,
-              onProductDeleted: _refreshData,
-              isAdmin: _isAdmin,
+              chave: 'lista-${produto['id']}',
+              child: AnimatedProductCard(
+                produto: produto,
+                onTap: widget.isGuestMode ? () => _onProductTap(produto) : null,
+                onProductDeleted: _refreshData,
+                isAdmin: _isAdmin,
+              ),
             );
           },
         ),
       );
     },
   );
+
+  CabecalhoInicio _cabecalho() => CabecalhoInicio(
+    topo: MediaQuery.paddingOf(context).top,
+    escala: MediaQuery.textScalerOf(context).scale(100) / 100,
+    saudacao: _saudacao,
+    menu: _buildMenu(),
+    aoRastrear: _openTracking,
+  );
+
+  /// Ao tocar na busca, ela sobe para o topo e sobra espaço para o resultado
+  /// acima do teclado.
+  void _subirBusca() {
+    if (!_searchFocusNode.hasFocus || !_scrollController.hasClients) return;
+    final alvo = _cabecalho().recuo + 10 + _alturaCategorias;
+    if (_scrollController.offset >= alvo) return;
+    _scrollController.animateTo(
+      min(alvo, _scrollController.position.maxScrollExtent),
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   Widget _buildMenu() => AppMenu(
     key: _menuKey,
@@ -1274,13 +1309,24 @@ class _HomeScreenState extends State<HomeScreen>
       child: _isLoading
           ? Column(
               children: [
-                SizedBox(
-                  height:
-                      MediaQuery.paddingOf(context).top +
-                      BaseScreen.alturaCabecalho,
-                  child: CabecalhoTela(
-                    titulo: 'Carro das Delícias',
-                    acoes: [_buildMenu()],
+                ColoredBox(
+                  color: AppCores.preto,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      MediaQuery.paddingOf(context).top,
+                      8,
+                      0,
+                    ),
+                    child: SizedBox(
+                      height: BaseScreen.alturaCabecalho,
+                      child: Row(
+                        children: [
+                          Expanded(child: Saudacao(_saudacao)),
+                          _buildMenu(),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const Expanded(
@@ -1315,20 +1361,15 @@ class _HomeScreenState extends State<HomeScreen>
                       slivers: [
                         SliverPersistentHeader(
                           pinned: true,
-                          delegate: CabecalhoInicio(
-                            topo: MediaQuery.paddingOf(context).top,
-                            escala:
-                                MediaQuery.textScalerOf(context).scale(100) /
-                                100,
-                            saudacao: _saudacao,
-                            menu: _buildMenu(),
-                            busca: _buildBusca(),
-                            aoRastrear: _openTracking,
-                          ),
+                          delegate: _cabecalho(),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 10)),
                         SliverToBoxAdapter(child: _buildCategorias()),
-                        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: BuscaFixa(busca: _buildBusca()),
+                        ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 14)),
                         ListenableBuilder(
                           listenable: Listenable.merge([
                             _searchQueryNotifier,
@@ -2500,7 +2541,12 @@ class _BotaoCategoria extends StatelessWidget {
                   width: selecionada ? 2 : 1,
                 ),
               ),
-              child: icone,
+              child: AnimatedScale(
+                scale: selecionada ? 1.14 : 1,
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.elasticOut,
+                child: icone,
+              ),
             ),
             const SizedBox(height: 7),
             Text(

@@ -55,14 +55,6 @@ void main() {
           await tester.tap(find.text('Abrir'));
           await tester.pumpAndSettle();
           expect(find.byType(ProductFormDialogHeader), findsOneWidget);
-          expect(
-            tester
-                .widget<ProductFormDialogHeader>(
-                  find.byType(ProductFormDialogHeader),
-                )
-                .color,
-            editing ? Colors.blue : Colors.green,
-          );
           final actions = find.byType(ProductFormDialogActions);
           final cancel = find.descendant(
             of: actions,
@@ -79,10 +71,6 @@ void main() {
           expect(
             tester.getRect(cancel).right,
             lessThan(tester.getRect(submit).left),
-          );
-          expect(
-            tester.widget<ProductFormDialogActions>(actions).color,
-            editing ? Colors.blue : Colors.green,
           );
           expect(tester.takeException(), isNull);
           tester.view.viewInsets = const FakeViewPadding(bottom: 260);

@@ -1,16 +1,24 @@
-import '../widgets/tracking_info_sheet.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:async';
+
 import '../services/delivery_geofence_service.dart';
+import '../utils/mapa_3d.dart';
 import '../utils/tracking_camera_state.dart';
+import '../utils/trajeto_kombi.dart';
 import '../services/location_tracking_service.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/main_navigation_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/aviso_vazio.dart';
 import '../widgets/base_screen.dart';
+import '../widgets/efeitos.dart';
+import '../widgets/kombi.dart';
+import '../widgets/tracking_info_sheet.dart';
 
 class KombiTrackingScreen extends StatefulWidget {
   const KombiTrackingScreen({super.key});
@@ -20,16 +28,26 @@ class KombiTrackingScreen extends StatefulWidget {
 }
 
 class _KombiTrackingScreenState extends State<KombiTrackingScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   static const double _bottomNavbarHeight = 88.0;
   static const double _bottomNavbarGap = 20.0;
-  static const double _myLocationZoomCenterOffset = 26.0;
 
   MapboxMap? _mapboxMap;
   PointAnnotationManager? _pointAnnotationManager;
   final LocationTrackingService _trackingService = LocationTrackingService();
   StreamSubscription? _locationSubscription;
+
+  final _trajeto = TrajetoKombi();
+  late final Ticker _andar;
+  PointAnnotation? _marcador;
+  final _desenhos = <String>{};
+  bool _estiloPreparado = false;
+  bool _desenhando = false;
+  bool _desenharDeNovo = false;
+  double _giro = 0;
+  double _inclinacao = TrackingCameraState.defaultPitch;
   Timer? _locationReconnectTimer;
+  Timer? _relogio;
 
   Point? _kombiLocation;
   bool _isOnline = false;
@@ -47,13 +65,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
   String? _selectedAdminId;
   final Map<String, String> _vendorNames = {};
 
-  // Controlador para o top sheet arrastável (invertido)
   bool _isSheetExpanded = false;
-  double get _sheetCollapsedHeight => 60.0;
-  double get _sheetExpandedHeight {
-    final onlineCount = _allKombis.where(_isKombiOnline).length;
-    return onlineCount > 1 ? 340.0 : 280.0;
-  }
 
   bool _isKombiOnline(Map<String, dynamic> kombi) {
     return LocationTrackingService.isKombiRecentlyOnline(kombi);
@@ -63,6 +75,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _andar = createTicker(_passo);
 
     kombiOnlineStatus.addListener(_onKombiStatusChanged);
 
@@ -71,6 +84,32 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     });
     _loadInitialLocation();
     _subscribeToLocationUpdates();
+    // A Kombi que parou de mandar a posição sai do mapa mesmo sem aviso novo.
+    _relogio = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted || _selectedAdminId == null) return;
+      final online = _allKombis.any(_isKombiOnline);
+      online ? setState(() {}) : _semKombi();
+    });
+  }
+
+  void _semKombi() {
+    _andar.stop();
+    _trajeto.esquecer();
+    setState(() {
+      _isOnline = false;
+      _kombiLocation = null;
+      _largarMapa();
+      _cameraState.reset();
+      _selectedAdminId = null;
+    });
+  }
+
+  void _largarMapa() {
+    _mapboxMap = null;
+    _pointAnnotationManager = null;
+    _marcador = null;
+    _estiloPreparado = false;
+    _desenhos.clear();
   }
 
   void _onKombiStatusChanged() {
@@ -80,15 +119,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     if (!mounted) return;
 
     if (!kombiOnlineStatus.value) {
-      setState(() {
-        _isOnline = false;
-        _kombiLocation = null;
-        _mapboxMap = null;
-        _pointAnnotationManager = null;
-        _cameraState.reset();
-        _selectedAdminId = null;
-      });
-      unawaited(_clearMarker());
+      _semKombi();
     } else if (_selectedAdminId == null || _kombiLocation == null) {
       unawaited(_loadInitialLocation());
     }
@@ -134,6 +165,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     final kombis = await _trackingService.getAllOnlineKombis();
     if (kombis.isNotEmpty && mounted) {
       await _loadVendorNames(kombis);
+      if (!mounted) return;
       setState(() => _allKombis = kombis);
       final selected =
           kombis.where((k) => k['admin_id'] == _selectedAdminId).firstOrNull ??
@@ -141,16 +173,8 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
       final id = selected['admin_id'] as String;
       _selectKombi(id, recenter: _selectedAdminId != id || _mapboxMap == null);
     } else if (mounted) {
-      setState(() {
-        _allKombis = [];
-        _isOnline = false;
-        _kombiLocation = null;
-        _mapboxMap = null;
-        _pointAnnotationManager = null;
-        _cameraState.reset();
-        _selectedAdminId = null;
-      });
-      await _clearMarker();
+      _allKombis = [];
+      _semKombi();
     }
   }
 
@@ -160,6 +184,8 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     kombiOnlineStatus.removeListener(_onKombiStatusChanged);
     _locationSubscription?.cancel();
     _locationReconnectTimer?.cancel();
+    _relogio?.cancel();
+    _andar.dispose();
     super.dispose();
   }
 
@@ -191,15 +217,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
         setState(() => _allKombis = allData);
 
         if (onlineKombis.isEmpty) {
-          setState(() {
-            _isOnline = false;
-            _kombiLocation = null;
-            _mapboxMap = null;
-            _pointAnnotationManager = null;
-            _cameraState.reset();
-            _selectedAdminId = null;
-          });
-          _clearMarker();
+          _semKombi();
           return;
         }
 
@@ -216,19 +234,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
         final selected = onlineKombis.firstWhere(
           (k) => k['admin_id'] == _selectedAdminId,
         );
-        final latitude = selected['latitude'] as double?;
-        final longitude = selected['longitude'] as double?;
-
-        if (latitude != null && longitude != null) {
-          setState(() {
-            _kombiLocation = Point(coordinates: Position(longitude, latitude));
-            _isOnline = true;
-            _lastUpdate = DateTime.now();
-          });
-          _updateMarker();
-          _animateToLocation();
-          _reverseGeocode(latitude, longitude);
-        }
+        _receber(selected);
       },
       onError: (error) {
         if (mounted) {
@@ -255,6 +261,7 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     final newNames = await _trackingService.getVendorNames(adminIds);
     if (mounted) {
       setState(() => _vendorNames.addAll(newNames));
+      unawaited(_desenhar());
     }
   }
 
@@ -265,66 +272,133 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     );
     if (kombi.isEmpty) return;
 
-    final latitude = kombi['latitude'] as double?;
-    final longitude = kombi['longitude'] as double?;
-    final isOnline = _isKombiOnline(kombi);
-
-    final selectionChanged = _selectedAdminId != adminId;
-    setState(() {
-      _selectedAdminId = adminId;
-      _isOnline = isOnline;
-      if (latitude != null && longitude != null) {
-        _kombiLocation = Point(coordinates: Position(longitude, latitude));
-        _lastUpdate = DateTime.now();
-      } else {
-        _kombiLocation = null;
-        _mapboxMap = null;
-        _pointAnnotationManager = null;
-        _cameraState.reset();
-      }
-      if (selectionChanged) {
+    if (_selectedAdminId != adminId) {
+      _trajeto.esquecer();
+      setState(() {
+        _selectedAdminId = adminId;
         _currentAddress = null;
         _lastGeocodeKey = null;
         _addressRequestId++;
         _isLoadingAddress = false;
-      }
-    });
+      });
+    }
+    _receber(kombi, recenter: recenter);
+  }
 
-    if (latitude != null && longitude != null) {
-      _updateMarker();
-      _animateToLocation(recenter: recenter);
-      _reverseGeocode(latitude, longitude);
+  /// Nova posição da Kombi escolhida: ela anda até lá, e o mapa vai junto.
+  void _receber(Map<String, dynamic> kombi, {bool recenter = false}) {
+    final latitude = (kombi['latitude'] as num?)?.toDouble();
+    final longitude = (kombi['longitude'] as num?)?.toDouble();
+    if (latitude == null || longitude == null) return _semKombi();
+
+    final agora = DateTime.now();
+    _trajeto.ir((lat: latitude, lng: longitude), agora);
+    setState(() {
+      _kombiLocation = Point(coordinates: Position(longitude, latitude));
+      _isOnline = _isKombiOnline(kombi);
+      _lastUpdate = DateTime.tryParse('${kombi['updated_at']}') ?? agora;
+    });
+    if (_trajeto.andando(agora) && !_andar.isActive) _andar.start();
+    unawaited(_desenhar());
+    unawaited(_animateToLocation(recenter: recenter));
+    unawaited(_reverseGeocode(latitude, longitude));
+  }
+
+  void _passo(Duration _) {
+    if (!_trajeto.andando(DateTime.now())) _andar.stop();
+    unawaited(_desenhar());
+  }
+
+  /// Põe a Kombi no mapa, na posição e no ângulo deste instante.
+  Future<void> _desenhar() async {
+    if (_desenhando) {
+      _desenharDeNovo = true;
+      return;
+    }
+    _desenhando = true;
+    try {
+      do {
+        _desenharDeNovo = false;
+        await _atualizarMarcador();
+      } while (mounted && _desenharDeNovo);
+    } catch (erro) {
+      debugPrint('Kombi não desenhada: $erro');
+    } finally {
+      _desenhando = false;
     }
   }
 
-  Future<void> _updateMarker() async {
-    if (_kombiLocation == null || _pointAnnotationManager == null) return;
+  Future<void> _atualizarMarcador() async {
+    final mapa = _mapboxMap, camada = _pointAnnotationManager;
+    final agora = DateTime.now(), ponto = _trajeto.em(agora);
+    if (mapa == null || camada == null || ponto == null) return;
 
-    debugPrint(
-      '📍 Atualizando marcador na posição: ${_kombiLocation!.coordinates.lng}, ${_kombiLocation!.coordinates.lat}',
+    final desenho = TrajetoKombi.desenho(
+      _trajeto.rumoEm(agora),
+      _giro,
+      _inclinacao,
     );
+    final imagem = 'kombi-$desenho';
+    if (!_desenhos.contains(imagem)) {
+      final dados = await rootBundle.load(
+        'assets/images/kombi3d/$desenho.webp',
+      );
+      if (!identical(_mapboxMap, mapa)) return;
+      await mapa.style.addStyleImage(
+        imagem,
+        2.7,
+        MbxImage(
+          width: 264,
+          height: 240,
+          data: dados.buffer.asUint8List(
+            dados.offsetInBytes,
+            dados.lengthInBytes,
+          ),
+        ),
+        false,
+        const [],
+        const [],
+        null,
+      );
+      if (!identical(_mapboxMap, mapa)) return;
+      _desenhos.add(imagem);
+    }
 
-    // Remove marcador anterior
-    await _clearMarker();
-
-    // Cria novo marcador com ícone de carrinho/kombi
-    final pointAnnotationOptions = PointAnnotationOptions(
-      geometry: _kombiLocation!,
-      iconImage: 'car', // Ícone padrão do Mapbox para veículo
-      iconSize: 1.5,
-      iconColor: 0xFFFF6B35, // Cor laranja vibrante
-      iconRotate: 0.0,
-      iconAnchor: IconAnchor.CENTER,
-      textField: _vendorNames[_selectedAdminId] ?? 'Kombi',
-      textSize: 12.0,
-      textColor: 0xFF000000,
-      textOffset: [0.0, 2.0],
-      textHaloColor: 0xFFFFFFFF,
-      textHaloWidth: 1.5,
-    );
-
-    await _pointAnnotationManager?.create(pointAnnotationOptions);
-    debugPrint('✅ Marcador criado com sucesso');
+    final local = Point(coordinates: Position(ponto.lng, ponto.lat));
+    // De longe a Kombi diminui, mas continua fácil de achar.
+    final tamanho = (.55 + ((_currentZoom - 11) / 5).clamp(0.0, 1.0) * .45);
+    final nome = _vendorNames[_selectedAdminId] ?? 'Kombi';
+    final marcador = _marcador;
+    if (marcador == null) {
+      final novo = await camada.create(
+        PointAnnotationOptions(
+          geometry: local,
+          iconImage: imagem,
+          iconSize: tamanho,
+          // As rodas ficam em cima do ponto, e não o meio da Kombi.
+          iconOffset: const [0, -10],
+          iconEmissiveStrength: 1,
+          iconOcclusionOpacity: 1,
+          textField: nome,
+          textAnchor: TextAnchor.TOP,
+          textOffset: const [0, 2.6],
+          textSize: 13,
+          textColor: Colors.black.toARGB32(),
+          textHaloColor: Colors.white.toARGB32(),
+          textHaloWidth: 2,
+          textEmissiveStrength: 1,
+          textOcclusionOpacity: 1,
+        ),
+      );
+      if (identical(_pointAnnotationManager, camada)) _marcador = novo;
+      return;
+    }
+    marcador
+      ..geometry = local
+      ..iconImage = imagem
+      ..iconSize = tamanho
+      ..textField = nome;
+    await camada.update(marcador);
   }
 
   Future<void> _reverseGeocode(double latitude, double longitude) async {
@@ -360,12 +434,6 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     }
   }
 
-  Future<void> _clearMarker() async {
-    if (_pointAnnotationManager != null) {
-      await _pointAnnotationManager!.deleteAll();
-    }
-  }
-
   Future<void> _animateToLocation({bool recenter = false}) async {
     final map = _mapboxMap;
     final location = _kombiLocation;
@@ -374,10 +442,14 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
         ? _cameraState.recenter(location)
         : _cameraState.locationChanged(location);
     if (camera == null) return;
-    await map.flyTo(
-      camera,
-      MapAnimationOptions(duration: recenter ? 900 : 500),
-    );
+    recenter
+        ? await map.flyTo(camera, MapAnimationOptions(duration: 900))
+        : await map.easeTo(
+            camera,
+            MapAnimationOptions(
+              duration: _trajeto.tempo.inMilliseconds.clamp(500, 4500),
+            ),
+          );
   }
 
   Future<void> _zoomIn() => _changeZoom(1);
@@ -403,16 +475,12 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
   }
 
   String _formatLastUpdate() {
-    if (_lastUpdate == null) return 'Nunca';
-
-    final diff = DateTime.now().difference(_lastUpdate!);
-    if (diff.inSeconds < 60) {
-      return 'Agora mesmo';
-    } else if (diff.inMinutes < 60) {
-      return 'Há ${diff.inMinutes} min';
-    } else {
-      return 'Há ${diff.inHours}h';
-    }
+    final ultima = _lastUpdate;
+    if (ultima == null) return 'Aguardando a posição';
+    final diff = DateTime.now().difference(ultima);
+    if (diff.inSeconds < 40) return 'Posição ao vivo';
+    if (diff.inMinutes < 1) return 'Atualizado há menos de 1 min';
+    return 'Atualizado há ${diff.inMinutes} min';
   }
 
   void _onMapCreated(MapboxMap map) async {
@@ -430,15 +498,44 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
         simultaneousRotateAndPinchToZoomEnabled: true,
       ),
     );
-    if (!mounted || !identical(_mapboxMap, map)) return;
+    await map.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
+    await map.compass.updateSettings(CompassSettings(enabled: false));
+    // O estilo guardado no celular pode ficar pronto antes do aviso.
+    if (await map.style.isStyleLoaded()) await _estiloPronto();
+  }
+
+  Future<void> _estiloPronto() async {
+    final map = _mapboxMap;
+    if (!mounted || map == null || _estiloPreparado) return;
+    _estiloPreparado = true;
+    await Mapa3D.preparar(map);
     final manager = await map.annotations.createPointAnnotationManager();
     if (!mounted || !identical(_mapboxMap, map)) return;
-    _pointAnnotationManager = manager;
-    _currentZoom = (await map.getCameraState()).zoom;
+    await manager.setIconAllowOverlap(true);
+    await manager.setTextOptional(true);
     if (!mounted || !identical(_mapboxMap, map)) return;
-    await _updateMarker();
+    _pointAnnotationManager = manager;
     // O viewport inicial já posicionou a câmera. Não sobrescreve um gesto
     // que possa ter ocorrido enquanto o mapa e o marcador carregavam.
+    await _desenhar();
+  }
+
+  void _cameraMudou(CameraChangedEventData event) {
+    final camera = event.cameraState;
+    final mudou =
+        (camera.bearing - _giro).abs() > .5 ||
+        (camera.pitch - _inclinacao).abs() > 1 ||
+        (camera.zoom - _currentZoom).abs() > .02;
+    _currentZoom = camera.zoom;
+    if (!mudou) return;
+    _giro = camera.bearing;
+    _inclinacao = camera.pitch;
+    unawaited(_desenhar());
+  }
+
+  void _gesto() {
+    if (!_cameraState.following) return;
+    setState(_cameraState.userGesture);
   }
 
   @override
@@ -446,9 +543,10 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
     final mapControlsBottom = _mapControlsBottomInset(context);
     final sheetTop =
         MediaQuery.paddingOf(context).top + BaseScreen.alturaCabecalho;
-    final sheetHeight =
-        (MediaQuery.sizeOf(context).height - sheetTop - mapControlsBottom - 12)
-            .clamp(_sheetCollapsedHeight, _sheetExpandedHeight);
+    final alturaDetalhes =
+        (MediaQuery.sizeOf(context).height - sheetTop - mapControlsBottom - 230)
+            .clamp(80.0, 320.0);
+    final location = _kombiLocation;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -462,373 +560,224 @@ class _KombiTrackingScreenState extends State<KombiTrackingScreen>
           acoes: [AppMenu(isGuestMode: false, isAdmin: _isAdmin)],
         ),
       ),
-      body: Stack(
-        children: [
-          // Mapa Mapbox com gestos nativos habilitados
-          _kombiLocation != null
-              ? MapWidget(
+      body: location == null
+          ? Padding(
+              padding: EdgeInsets.only(top: sheetTop),
+              child: const AvisoVazio(
+                titulo: 'Nenhuma Kombi na rua agora',
+                texto:
+                    'Quando uma Kombi sair e compartilhar a localização, '
+                    'ela aparece aqui sozinha.',
+              ),
+            )
+          : Stack(
+              children: [
+                MapWidget(
                   key: const ValueKey('mapbox-map'),
-                  styleUri: MapboxStyles.MAPBOX_STREETS,
+                  styleUri: Mapa3D.estilo,
                   onMapCreated: _onMapCreated,
-                  viewport: _cameraState.initialViewport(_kombiLocation!),
-                  onCameraChangeListener: (event) {
-                    _currentZoom = event.cameraState.zoom;
-                  },
-                  onScrollListener: (_) => _cameraState.userGesture(),
-                  onZoomListener: (_) => _cameraState.userGesture(),
-                )
-              : Container(
-                  color: AppCores.fundo,
-                  padding: EdgeInsets.only(top: sheetTop),
-                  child: const AvisoVazio(
-                    titulo: 'Nenhuma Kombi na rua agora',
-                    texto:
-                        'Quando uma Kombi sair e compartilhar a localização, '
-                        'você acompanha por aqui.',
+                  onStyleLoadedListener: (_) => _estiloPronto(),
+                  viewport: _cameraState.initialViewport(location),
+                  onCameraChangeListener: _cameraMudou,
+                  onScrollListener: (_) => _gesto(),
+                  onZoomListener: (_) => _gesto(),
+                ),
+                Positioned(
+                  right: 16,
+                  bottom: mapControlsBottom,
+                  child: ControlesDoMapa(
+                    seguindo: _cameraState.following,
+                    aoAproximar: _zoomIn,
+                    aoAfastar: _zoomOut,
+                    aoCentralizar: () {
+                      _animateToLocation(recenter: true);
+                      setState(() {});
+                    },
                   ),
                 ),
-
-          // Controles de zoom (lado esquerdo) - responsivo à navbar
-          if (_kombiLocation != null)
-            Positioned(
-              left: 16,
-              bottom: mapControlsBottom,
-              child: Column(
-                children: [
-                  // Botão Zoom In (+)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _zoomIn,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.add,
-                            color: Colors.grey[800],
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                    ),
+                Positioned(
+                  top: sheetTop + 12,
+                  left: 16,
+                  right: 16,
+                  child: TrackingInfoSheet(
+                    expanded: _isSheetExpanded,
+                    maxHeight: alturaDetalhes,
+                    onChanged: (expanded) =>
+                        setState(() => _isSheetExpanded = expanded),
+                    resumo: _resumo(),
+                    child: _detalhes(),
                   ),
-                  const SizedBox(height: 1),
-                  // Botão Zoom Out (-)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _zoomOut,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.remove,
-                            color: Colors.grey[800],
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+    );
+  }
 
-          // Botão "Minha localização" - responsivo à navbar
-          if (_kombiLocation != null)
-            Positioned(
-              right: 16,
-              bottom: mapControlsBottom + _myLocationZoomCenterOffset,
-              child: FloatingActionButton(
-                mini: true,
-                backgroundColor: Colors.white,
-                onPressed: () => _animateToLocation(recenter: true),
-                child: Icon(Icons.my_location, color: Colors.grey[800]),
-              ),
+  Widget _resumo() => Row(
+    children: [
+      LuzAoVivo(acesa: _isOnline, tamanho: 13),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _isOnline ? 'Kombi na rua' : 'Kombi parada',
+              style: AppTexto.titulo(16),
             ),
-
-          // Card de informações superior expansível
-          Positioned(
-            top: sheetTop,
-            left: 16, // Margem lateral esquerda
-            right: 16, // Margem lateral direita
-            child: TrackingInfoSheet(
-              expanded: _isSheetExpanded,
-              expandedHeight: sheetHeight,
-              onChanged: (expanded) =>
-                  setState(() => _isSheetExpanded = expanded),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Seletor de Kombis (quando há mais de uma online)
-                  if (_allKombis.where(_isKombiOnline).length > 1) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Selecione uma Kombi:',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey[700],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: _allKombis.where(_isKombiOnline).map((
-                                kombi,
-                              ) {
-                                final adminId = kombi['admin_id'] as String;
-                                final isSelected = adminId == _selectedAdminId;
-                                final vendorName =
-                                    _vendorNames[adminId] ?? 'Vendedor';
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: ChoiceChip(
-                                    label: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: const BoxDecoration(
-                                            color: Colors.green,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(vendorName),
-                                      ],
-                                    ),
-                                    selected: isSelected,
-                                    selectedColor: Colors.orange[100],
-                                    backgroundColor: Colors.grey[100],
-                                    labelStyle: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: isSelected
-                                          ? Colors.orange[900]
-                                          : Colors.grey[800],
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                      side: BorderSide(
-                                        color: isSelected
-                                            ? Colors.orange
-                                            : Colors.grey[300]!,
-                                      ),
-                                    ),
-                                    onSelected: (_) => _selectKombi(adminId),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-
-                  // Status badge centralizado
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 8,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _isOnline ? Colors.green[50] : Colors.grey[100],
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _isOnline
-                              ? Colors.green[300]!
-                              : Colors.grey[300]!,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: _isOnline ? Colors.green : Colors.grey,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            _isOnline
-                                ? '${_vendorNames[_selectedAdminId] ?? 'KOMBI'} - ONLINE'
-                                : 'KOMBI OFFLINE',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: _isOnline
-                                  ? Colors.green[800]
-                                  : Colors.grey[800],
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Informações principais (se online)
-                  if (_isOnline && _kombiLocation != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Endereço completo
-                          if (_currentAddress != null || _isLoadingAddress) ...[
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.blue[50],
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.blue[200]!),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.location_on,
-                                        size: 20,
-                                        color: Colors.blue[700],
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'Localização Atual',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.blue[900],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  if (_isLoadingAddress)
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.blue[700],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'Obtendo endereço...',
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: Colors.grey[600],
-                                            fontStyle: FontStyle.italic,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  else if (_currentAddress != null)
-                                    Text(
-                                      _currentAddress!,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.grey[800],
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          // Última atualização
-                          if (_lastUpdate != null)
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[50],
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.grey[200]!),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.access_time,
-                                    size: 20,
-                                    color: Colors.grey[600],
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Última atualização: ${_formatLastUpdate()}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.grey[700],
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+            Text(
+              _currentAddress ?? 'Buscando o endereço...',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTexto.corpo(13, cor: AppCores.apoio),
             ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _detalhes() {
+    final online = _allKombis.where(_isKombiOnline).toList();
+    final vendedor = _vendorNames[_selectedAdminId];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (online.length > 1) ...[
+            Text(
+              'Escolha uma Kombi',
+              style: AppTexto.corpo(13, peso: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final kombi in online)
+                  if (kombi['admin_id'] as String case final id)
+                    ChoiceChip(
+                      label: Text(_vendorNames[id] ?? 'Vendedor'),
+                      selected: id == _selectedAdminId,
+                      onSelected: (_) => _selectKombi(id),
+                    ),
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
+          if (vendedor != null) _linha(Icons.person_rounded, vendedor),
+          _linha(
+            Icons.location_on_rounded,
+            _isLoadingAddress && _currentAddress == null
+                ? 'Buscando o endereço...'
+                : _currentAddress ?? 'Endereço não disponível',
           ),
+          _linha(Icons.schedule_rounded, _formatLastUpdate()),
         ],
       ),
     );
   }
+
+  Widget _linha(IconData icone, String texto) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icone, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(texto, style: AppTexto.corpo(14, altura: 1.4))),
+      ],
+    ),
+  );
+}
+
+/// Botões do mapa: aproximar, afastar e voltar para a Kombi.
+class ControlesDoMapa extends StatelessWidget {
+  const ControlesDoMapa({
+    super.key,
+    required this.seguindo,
+    required this.aoAproximar,
+    required this.aoAfastar,
+    required this.aoCentralizar,
+  });
+
+  final bool seguindo;
+  final VoidCallback aoAproximar, aoAfastar, aoCentralizar;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Material(
+        color: Colors.white,
+        elevation: 6,
+        shadowColor: Colors.black38,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            IconButton(
+              tooltip: 'Aproximar',
+              onPressed: aoAproximar,
+              icon: const Icon(Icons.add_rounded),
+            ),
+            const SizedBox(width: 30, child: Divider(height: 1)),
+            IconButton(
+              tooltip: 'Afastar',
+              onPressed: aoAfastar,
+              icon: const Icon(Icons.remove_rounded),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Toque(
+        child: Material(
+          color: seguindo ? Colors.white : AppCores.preto,
+          elevation: 6,
+          shadowColor: Colors.black38,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: aoCentralizar,
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                height: 48,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.my_location_rounded,
+                      semanticLabel: 'Centralizar na Kombi',
+                      color: seguindo ? AppCores.preto : Colors.white,
+                    ),
+                    if (!seguindo) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        'Ver a Kombi',
+                        style: AppTexto.corpo(
+                          14,
+                          cor: Colors.white,
+                          peso: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    const SizedBox(width: 12),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
