@@ -40,7 +40,34 @@ class PrecoProduto {
       : ((anterior! - atual!) / anterior! * 100).toInt();
 }
 
-enum FormatoCartao { grade, destaque }
+/// Etiquetas do produto, cada uma com a sua cor e o seu ícone.
+enum TipoEtiqueta {
+  indisponivel('Indisponível', Icons.block_rounded, AppCores.apoio),
+  desconto('OFERTA', Icons.sell_rounded, AppCores.vermelho),
+  maisVendido(
+    'Mais vendido',
+    Icons.local_fire_department_rounded,
+    AppCores.laranja,
+  ),
+  novo('Novo', Icons.auto_awesome_rounded, AppCores.azul);
+
+  const TipoEtiqueta(this.texto, this.icone, this.cor);
+
+  final String texto;
+  final IconData icone;
+  final Color cor;
+
+  static List<TipoEtiqueta> de(Map<String, dynamic> produto) => [
+    if (produto['ativo'] == false) indisponivel,
+    if ((PrecoProduto.de(produto).desconto ?? 0) > 0) desconto,
+    if (produto['mais_vendido'] == true) maisVendido,
+    if (produto['novidade'] == true) novo,
+  ];
+}
+
+/// [lista] ocupa a linha inteira do cardápio; [destaque] vai nas faixas que
+/// correm para o lado.
+enum FormatoCartao { lista, destaque }
 
 /// Cartão de produto usado em todas as vitrines do app. Só desenha: quem usa
 /// decide o que cada toque faz.
@@ -54,8 +81,9 @@ class CartaoProduto extends StatelessWidget {
     this.aoCarrinho,
     this.aoFavoritar,
     this.favorito = false,
-    this.formato = FormatoCartao.grade,
+    this.formato = FormatoCartao.lista,
     this.rotuloComprar = 'Comprar',
+    this.iconeComprar = Icons.shopping_bag,
   });
 
   final Map<String, dynamic> produto;
@@ -67,6 +95,7 @@ class CartaoProduto extends StatelessWidget {
   final bool favorito;
   final FormatoCartao formato;
   final String rotuloComprar;
+  final IconData iconeComprar;
 
   static const _cinza = <double>[
     0.2126, 0.7152, 0.0722, 0, 0, //
@@ -75,18 +104,15 @@ class CartaoProduto extends StatelessWidget {
     0, 0, 0, 1, 0,
   ];
 
-  /// Altura do cartão de grade para uma largura, já com o texto ampliado.
-  static double alturaGrade(BuildContext context, double largura) {
-    final texto = MediaQuery.textScalerOf(context).scale(100) / 100;
-    return (largura - 16) * .78 + 78 + 80 * texto;
-  }
-
+  /// Altura do cartão de destaque, já com o texto ampliado.
   static double alturaDestaque(BuildContext context) {
     final texto = MediaQuery.textScalerOf(context).scale(100) / 100;
-    return 138 + 80 + 66 * texto;
+    return 138 + 80 + 90 * texto;
   }
 
   bool get _disponivel => produto['ativo'] != false;
+  bool get _coracaoNaFoto =>
+      aoFavoritar != null && formato == FormatoCartao.destaque;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +128,7 @@ class CartaoProduto extends StatelessWidget {
         onLongPress: aoSegurar,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: formato == FormatoCartao.destaque ? _destaque() : _grade(),
+          child: formato == FormatoCartao.destaque ? _destaque() : _lista(),
         ),
       ),
     );
@@ -113,25 +139,55 @@ class CartaoProduto extends StatelessWidget {
     );
   }
 
-  Widget _grade() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _lista() => Column(
     children: [
-      Expanded(child: _foto()),
-      const SizedBox(height: 10),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _nome(14, linhas: 2, reserva: true),
-            const SizedBox(height: 3),
-            _sabores(),
-            const SizedBox(height: 5),
-            _preco(16),
-          ],
-        ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox.square(dimension: 108, child: _foto()),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_etiquetas.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Wrap(
+                                  spacing: 5,
+                                  runSpacing: 5,
+                                  children: _etiquetas,
+                                ),
+                              ),
+                            _nome(linhas: 3),
+                            const SizedBox(height: 4),
+                            _sabores(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (aoFavoritar != null)
+                      BotaoFavorito(favorito: favorito, aoTocar: aoFavoritar!),
+                  ],
+                ),
+                _descricao(linhas: 3),
+                const SizedBox(height: 6),
+                _preco(18),
+              ],
+            ),
+          ),
+        ],
       ),
-      const SizedBox(height: 9),
+      const SizedBox(height: 10),
       _acoes(),
     ],
   );
@@ -146,62 +202,78 @@ class CartaoProduto extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              produto['nome']?.toString() ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTexto.titulo(16).copyWith(decoration: _risco),
-            ),
+            _nome(linhas: 1),
             const SizedBox(height: 4),
             _sabores(),
+            _descricao(linhas: 2),
+            const SizedBox(height: 4),
+            _preco(18),
           ],
         ),
-      ),
-      const SizedBox(height: 4),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: _preco(18),
       ),
       const SizedBox(height: 8),
       _acoes(),
     ],
   );
 
+  List<Widget> get _etiquetas {
+    final desconto = PrecoProduto.de(produto).desconto;
+    return [
+      for (final tipo in TipoEtiqueta.de(produto))
+        Etiqueta.tipo(
+          tipo,
+          texto: tipo == TipoEtiqueta.desconto ? '$desconto% OFF' : null,
+        ),
+    ];
+  }
+
   TextDecoration get _risco =>
       _disponivel ? TextDecoration.none : TextDecoration.lineThrough;
 
-  Widget _nome(double tamanho, {required int linhas, bool reserva = false}) {
-    final estilo = AppTexto.corpo(
-      tamanho,
-      peso: FontWeight.w700,
-      altura: 1.2,
-    ).copyWith(decoration: _risco);
-    final nome = Text(
-      produto['nome']?.toString() ?? 'Produto sem nome',
-      maxLines: linhas,
-      overflow: TextOverflow.ellipsis,
-      style: estilo,
-    );
-    if (!reserva) return nome;
-    // Segura a altura de duas linhas para os preços ficarem alinhados.
-    return Stack(
-      children: [
-        ExcludeSemantics(
-          child: Opacity(opacity: 0, child: Text('\n', style: estilo)),
-        ),
-        nome,
-      ],
+  Widget _nome({required int linhas}) => Text(
+    produto['nome']?.toString() ?? 'Produto sem nome',
+    maxLines: linhas,
+    overflow: TextOverflow.ellipsis,
+    style: AppTexto.titulo(16).copyWith(decoration: _risco),
+  );
+
+  Widget _descricao({required int linhas}) {
+    final texto = produto['descricao']?.toString().trim() ?? '';
+    if (texto.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        texto,
+        maxLines: linhas,
+        overflow: TextOverflow.ellipsis,
+        style: AppTexto.corpo(12, cor: AppCores.apoio),
+      ),
     );
   }
 
   Widget _sabores() {
     final n = ProductVariantUtils.extractFlavors(produto['sabores']).length;
     final categoria = produto['categoria_nome']?.toString() ?? '';
-    return Text(
-      n > 1 ? ProductVariantUtils.flavorCountLabel(n) : categoria,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTexto.corpo(12, cor: AppCores.apoio, altura: 1.2),
+    return Row(
+      children: [
+        CategoryIconWidget(
+          icone: produto['categoria_icone']?.toString() ?? '🍰',
+          categoryName: categoria,
+          size: 14,
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            [
+              if (categoria.isNotEmpty) categoria,
+              if (n > 1) '$n sabores',
+            ].join(', '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTexto.corpo(12, peso: FontWeight.w500, altura: 1.2),
+          ),
+        ),
+      ],
     );
   }
 
@@ -250,16 +322,6 @@ class CartaoProduto extends StatelessWidget {
 
   Widget _foto() {
     final fotos = ProductVariantUtils.productImages(produto);
-    final desconto = PrecoProduto.de(produto).desconto;
-    final etiqueta = !_disponivel
-        ? 'Indisponível'
-        : desconto != null && desconto > 0
-        ? '-$desconto%'
-        : produto['novidade'] == true
-        ? 'Novo'
-        : produto['mais_vendido'] == true
-        ? 'Mais vendido'
-        : null;
     final semFoto = SemFoto(produto: produto);
 
     return Stack(
@@ -274,7 +336,7 @@ class CartaoProduto extends StatelessWidget {
                 : Image.network(
                     fotos.first,
                     fit: BoxFit.cover,
-                    cacheWidth: formato == FormatoCartao.destaque ? 960 : 560,
+                    cacheWidth: formato == FormatoCartao.destaque ? 960 : 480,
                     filterQuality: FilterQuality.medium,
                     errorBuilder: (_, _, _) => semFoto,
                     frameBuilder: (_, filho, quadro, imediato) => imediato
@@ -290,23 +352,23 @@ class CartaoProduto extends StatelessWidget {
                   ),
           ),
         ),
-        if (etiqueta != null)
+        if (formato == FormatoCartao.destaque)
           Positioned(
-            left: 8,
-            top: 8,
-            right: aoFavoritar != null ? 52 : 8,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Etiqueta(
-                  etiqueta,
-                  fundo: desconto != null ? AppCores.vermelho : AppCores.preto,
-                ),
-              ),
+            left: 6,
+            top: 6,
+            right: _coracaoNaFoto ? 44 : 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final etiqueta in _etiquetas)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: etiqueta),
+                  ),
+              ],
             ),
           ),
-        if (aoFavoritar != null)
+        if (_coracaoNaFoto)
           Positioned(
             right: 2,
             top: 2,
@@ -316,52 +378,84 @@ class CartaoProduto extends StatelessWidget {
     );
   }
 
-  Widget _acoes() => Row(
-    children: [
-      if (aoComprar != null)
-        Expanded(
-          child: SizedBox(
-            height: 36,
-            child: ElevatedButton(
-              onPressed: aoComprar,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppCores.preto,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+  Widget _acoes() {
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    final texto = AppTexto.corpo(12, peso: FontWeight.w700);
+    const respiro = EdgeInsets.symmetric(horizontal: 6);
+    Widget rotulo(IconData icone, String texto) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icone, size: 16),
+          const SizedBox(width: 6),
+          Text(texto),
+        ],
+      ),
+    );
+
+    return SizedBox(
+      height: 36,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (aoComprar != null)
+            Expanded(
+              child: ElevatedButton(
+                onPressed: aoComprar,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppCores.preto,
+                  foregroundColor: Colors.white,
+                  padding: respiro,
+                  shape: forma,
+                  textStyle: texto,
                 ),
-                textStyle: AppTexto.corpo(12, peso: FontWeight.w700),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(rotuloComprar),
+                child: rotulo(iconeComprar, rotuloComprar),
               ),
             ),
-          ),
-        ),
-      if (aoComprar != null && aoCarrinho != null) const SizedBox(width: 6),
-      if (aoCarrinho != null)
-        SizedBox(
-          width: 42,
-          height: 36,
-          child: IconButton(
-            tooltip: 'Adicionar ao carrinho',
-            onPressed: aoCarrinho,
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppCores.preto,
-              side: const BorderSide(color: AppCores.preto),
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            icon: const Icon(Icons.add_shopping_cart_rounded, size: 17),
-          ),
-        ),
-    ],
-  );
+          if (aoComprar != null && aoCarrinho != null) const SizedBox(width: 8),
+          if (aoCarrinho != null)
+            formato == FormatoCartao.lista
+                ? Expanded(
+                    child: OutlinedButton(
+                      onPressed: aoCarrinho,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: AppCores.preto),
+                        padding: respiro,
+                        shape: forma,
+                        textStyle: texto,
+                      ),
+                      child: rotulo(
+                        Icons.add_shopping_cart_rounded,
+                        'Carrinho',
+                      ),
+                    ),
+                  )
+                : SizedBox(
+                    width: 42,
+                    child: IconButton(
+                      tooltip: 'Adicionar ao carrinho',
+                      onPressed: aoCarrinho,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppCores.preto,
+                        side: const BorderSide(color: AppCores.preto),
+                        padding: EdgeInsets.zero,
+                        shape: forma,
+                      ),
+                      icon: const Icon(
+                        Icons.add_shopping_cart_rounded,
+                        size: 17,
+                      ),
+                    ),
+                  ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Quadro cinza com o ícone da categoria, para produto ainda sem foto.
@@ -388,24 +482,48 @@ class Etiqueta extends StatelessWidget {
   const Etiqueta(
     this.texto, {
     super.key,
+    this.icone,
     this.fundo = AppCores.preto,
     this.cor = Colors.white,
   });
 
+  Etiqueta.tipo(TipoEtiqueta tipo, {super.key, String? texto})
+    : texto = texto ?? tipo.texto,
+      icone = tipo.icone,
+      fundo = tipo.cor,
+      cor = Colors.white;
+
   final String texto;
+  final IconData? icone;
   final Color fundo;
   final Color cor;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: EdgeInsets.fromLTRB(icone == null ? 8 : 6, 4, 8, 4),
     decoration: BoxDecoration(
       color: fundo,
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Text(
-      texto,
-      style: AppTexto.corpo(11, cor: cor, peso: FontWeight.w700, altura: 1.1),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icone != null) ...[
+          Icon(icone, size: 13, color: cor),
+          const SizedBox(width: 3),
+        ],
+        Flexible(
+          child: Text(
+            texto,
+            style: AppTexto.corpo(
+              11,
+              cor: cor,
+              peso: FontWeight.w700,
+              altura: 1.1,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

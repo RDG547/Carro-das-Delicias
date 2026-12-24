@@ -13,6 +13,8 @@ abstract final class AppCores {
   static const apoio = Color(0xFF616161);
   static const vermelho = Color(0xFFD32F2F);
   static const verde = Color(0xFF2E7D32);
+  static const laranja = Color(0xFFD84315);
+  static const azul = Color(0xFF1565C0);
 
   static const sombra = [
     BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 3)),

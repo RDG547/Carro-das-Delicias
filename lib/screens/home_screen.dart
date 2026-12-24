@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -1033,7 +1034,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     return [
       const SliverToBoxAdapter(child: TituloSecao('Destaques')),
-      SliverToBoxAdapter(child: _buildDestaques(destaques)),
+      SliverToBoxAdapter(child: _buildFaixa(destaques)),
       if (maisVendidos.isNotEmpty) ...[
         const SliverToBoxAdapter(child: TituloSecao('Mais vendidos')),
         SliverToBoxAdapter(child: _buildFaixa(maisVendidos)),
@@ -1045,7 +1046,7 @@ class _HomeScreenState extends State<HomeScreen>
     ];
   }
 
-  Widget _buildDestaques(List<Map<String, dynamic>> produtos) {
+  Widget _buildFaixa(List<Map<String, dynamic>> produtos) {
     final largura = MediaQuery.sizeOf(context).width;
     return Padding(
       padding: const EdgeInsets.only(bottom: 28),
@@ -1060,29 +1061,6 @@ class _HomeScreenState extends State<HomeScreen>
             width: produtos.length == 1
                 ? largura - 32
                 : (largura * .56).clamp(210.0, 300.0),
-            child: _buildProductCard(
-              produtos[index],
-              formato: FormatoCartao.destaque,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFaixa(List<Map<String, dynamic>> produtos) {
-    const largura = 178.0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 28),
-      child: SizedBox(
-        height: CartaoProduto.alturaGrade(context, largura),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: produtos.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (_, index) => SizedBox(
-            width: largura,
             child: _buildProductCard(produtos[index]),
           ),
         ),
@@ -1242,22 +1220,18 @@ class _HomeScreenState extends State<HomeScreen>
     ),
   );
 
-  Widget _buildGrade() => SliverLayoutBuilder(
+  Widget _buildLista() => SliverLayoutBuilder(
     builder: (context, limites) {
       final produtos = _filteredProducts;
-      final colunas = (limites.crossAxisExtent / 230).round().clamp(2, 5);
-      final largura =
-          (limites.crossAxisExtent - 32 - 12 * (colunas - 1)) / colunas;
       return SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        sliver: SliverGrid(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: colunas,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            mainAxisExtent: CartaoProduto.alturaGrade(context, largura),
-          ),
-          delegate: SliverChildBuilderDelegate((context, index) {
+        // Em tablet a lista fica no meio, sem esticar o cartão.
+        padding: EdgeInsets.symmetric(
+          horizontal: max(16, (limites.crossAxisExtent - 720) / 2),
+        ),
+        sliver: SliverList.separated(
+          itemCount: produtos.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
             final produto = produtos[index];
             return AnimatedProductCard(
               key: ValueKey('produto-${produto['id']}'),
@@ -1266,7 +1240,7 @@ class _HomeScreenState extends State<HomeScreen>
               onProductDeleted: _refreshData,
               isAdmin: _isAdmin,
             );
-          }, childCount: produtos.length),
+          },
         ),
       );
     },
@@ -1396,7 +1370,7 @@ class _HomeScreenState extends State<HomeScreen>
                           ]),
                           builder: (context, _) => _filteredProducts.isEmpty
                               ? SliverToBoxAdapter(child: _buildVazio())
-                              : _buildGrade(),
+                              : _buildLista(),
                         ),
                         SliverToBoxAdapter(
                           child: SizedBox(
@@ -1847,13 +1821,10 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Widget _buildProductCard(
-    Map<String, dynamic> produto, {
-    FormatoCartao formato = FormatoCartao.grade,
-  }) {
+  Widget _buildProductCard(Map<String, dynamic> produto) {
     return CartaoProduto(
       produto: produto,
-      formato: formato,
+      formato: FormatoCartao.destaque,
       aoAbrir: () => _onProductTap(produto),
       aoSegurar: (!widget.isGuestMode && _isAdmin)
           ? () => _showAdminOptions(produto)
