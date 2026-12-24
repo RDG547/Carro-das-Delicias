@@ -405,8 +405,8 @@ class CartNavbarMenuState extends State<CartNavbarMenu>
             constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             padding: EdgeInsets.zero,
             style: IconButton.styleFrom(
-              backgroundColor: Colors.red[50],
-              foregroundColor: Colors.red[700],
+              backgroundColor: AppCores.vermelhoClaro,
+              foregroundColor: AppCores.vermelho,
             ),
             visualDensity: VisualDensity.compact,
           ),

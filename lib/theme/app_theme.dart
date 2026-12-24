@@ -19,6 +19,13 @@ abstract final class AppCores {
   static const laranja = Color(0xFFD84315);
   static const azul = Color(0xFF1565C0);
 
+  /// Sabores, em qualquer tela.
+  static const roxo = Color(0xFF7B1FA2);
+  static const roxoClaro = Color(0xFFF1E1F7);
+
+  /// Fundo dos botões de lixeira; a lixeira é sempre vermelha.
+  static const vermelhoClaro = Color(0xFFFDE7E7);
+
   static const sombra = [
     BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 3)),
   ];
@@ -54,6 +61,12 @@ abstract final class AppTema {
     statusBarBrightness: Brightness.dark,
     systemNavigationBarColor: Colors.transparent,
     systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
+  /// Botão que confirma uma exclusão.
+  static final botaoExcluir = ElevatedButton.styleFrom(
+    backgroundColor: AppCores.vermelhoClaro,
+    foregroundColor: AppCores.vermelho,
   );
 
   /// O conteúdo do botão encolhe com o dedo e volta com um pulinho.

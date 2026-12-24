@@ -875,34 +875,11 @@ class _DescontosScreenState extends State<DescontosScreen>
   Widget _buildDiscountCategory(
     Map<String, dynamic>? categoria,
     int flavorCount,
-  ) {
-    final texto = [
-      if (categoria?['nome'] != null) categoria!['nome'].toString(),
-      if (flavorCount > 1) '$flavorCount sabores',
-    ].join(', ');
-    if (texto.isEmpty) return const SizedBox.shrink();
-
-    return Row(
-      children: [
-        if (categoria != null) ...[
-          CategoryIconWidget(
-            icone: categoria['icone'] ?? '📦',
-            categoryName: categoria['nome']?.toString(),
-            size: 17,
-          ),
-          const SizedBox(width: 5),
-        ],
-        Expanded(
-          child: Text(
-            texto,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTexto.corpo(12, peso: FontWeight.w700),
-          ),
-        ),
-      ],
-    );
-  }
+  ) => CategoriaESabores(
+    categoria: categoria?['nome']?.toString() ?? '',
+    icone: categoria?['icone']?.toString() ?? '📦',
+    sabores: flavorCount,
+  );
 
   Widget _buildDiscountProductImage({
     required Map<String, dynamic> produto,

@@ -8,9 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mapbox;
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../config/supabase_config.dart';
 import '../services/cart_service.dart';
 import '../services/app_settings_service.dart';
 import '../services/delivery_geofence_service.dart';
@@ -26,7 +24,8 @@ import '../widgets/d_plus_one_info_dialog.dart';
 import '../widgets/category_icon_widget.dart';
 import '../widgets/scroll_down_indicator.dart';
 import '../theme/app_theme.dart';
-import '../utils/mapa_3d.dart';
+import '../widgets/cartao_produto.dart';
+import 'selecionar_no_mapa_screen.dart';
 import '../widgets/aviso_vazio.dart';
 import '../widgets/base_screen.dart';
 
@@ -541,10 +540,10 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     if (_isSelectingLocationOnMap || _isCheckingDeliveryArea) return;
 
     final initialCenter = _initialDeliveryMapCenter();
-    final selection = await Navigator.of(context).push<_DeliveryMapSelection>(
+    final selection = await Navigator.of(context).push<LocalNoMapa>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => _DeliveryLocationPickerPage(
+        builder: (_) => SelecionarNoMapaScreen(
           initialLatitude: initialCenter.latitude,
           initialLongitude: initialCenter.longitude,
         ),
@@ -567,15 +566,15 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     }
   }
 
-  _DeliveryMapSelection _initialDeliveryMapCenter() {
+  LocalNoMapa _initialDeliveryMapCenter() {
     final validation = _deliveryAreaValidation;
     final latitude = validation?.latitude;
     final longitude = validation?.longitude;
     if (latitude != null && longitude != null) {
-      return _DeliveryMapSelection(latitude: latitude, longitude: longitude);
+      return LocalNoMapa(latitude: latitude, longitude: longitude);
     }
 
-    return const _DeliveryMapSelection(latitude: -22.8809, longitude: -43.4656);
+    return const LocalNoMapa(latitude: -22.8809, longitude: -43.4656);
   }
 
   Future<void> _applyDeliveryCoordinates({
@@ -1361,14 +1360,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 ],
                 if (item.saborSelecionado != null) ...[
                   const SizedBox(height: 3),
-                  Text(
-                    'Sabor: ${_formatOption(item.saborSelecionado!)}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[600],
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
+                  Etiqueta.sabor(_formatOption(item.saborSelecionado!)),
                 ],
               ],
             ),
@@ -4107,257 +4099,6 @@ class _CheckoutAddItemsSheetState extends State<_CheckoutAddItemsSheet> {
       ),
     );
   }
-}
-
-class _DeliveryMapSelection {
-  const _DeliveryMapSelection({
-    required this.latitude,
-    required this.longitude,
-  });
-
-  final double latitude;
-  final double longitude;
-}
-
-class _DeliveryLocationPickerPage extends StatefulWidget {
-  const _DeliveryLocationPickerPage({
-    required this.initialLatitude,
-    required this.initialLongitude,
-  });
-
-  final double initialLatitude;
-  final double initialLongitude;
-
-  @override
-  State<_DeliveryLocationPickerPage> createState() =>
-      _DeliveryLocationPickerPageState();
-}
-
-class _DeliveryLocationPickerPageState
-    extends State<_DeliveryLocationPickerPage> {
-  late double _selectedLatitude;
-  late double _selectedLongitude;
-  String? _mapError;
-  mapbox.MapboxMap? _mapa;
-  bool _mexendo = false;
-
-  void _segurando(bool mexendo) {
-    if (mounted && _mexendo != mexendo) setState(() => _mexendo = mexendo);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedLatitude = widget.initialLatitude;
-    _selectedLongitude = widget.initialLongitude;
-
-    final mapboxToken = SupabaseConfig.mapboxAccessToken.trim();
-    if (mapboxToken.isNotEmpty) {
-      mapbox.MapboxOptions.setAccessToken(mapboxToken);
-    }
-  }
-
-  void _onCameraChanged(mapbox.CameraChangedEventData data) {
-    final coordinates = data.cameraState.center.coordinates;
-    _selectedLatitude = coordinates.lat.toDouble();
-    _selectedLongitude = coordinates.lng.toDouble();
-  }
-
-  void _confirmSelection() {
-    Navigator.of(context).pop(
-      _DeliveryMapSelection(
-        latitude: _selectedLatitude,
-        longitude: _selectedLongitude,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final initialCenter = mapbox.Point(
-      coordinates: mapbox.Position(
-        widget.initialLongitude,
-        widget.initialLatitude,
-      ),
-    );
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('Selecionar no mapa'),
-        centerTitle: true,
-        actions: [
-          TextButton(
-            onPressed: _confirmSelection,
-            child: const Text(
-              'OK',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: mapbox.MapWidget(
-              key: const ValueKey('delivery-location-picker-map'),
-              styleUri: Mapa3D.estilo,
-              viewport: mapbox.CameraViewportState(
-                center: initialCenter,
-                zoom: 16.5,
-                pitch: 45,
-              ),
-              onMapCreated: (mapa) => _mapa = mapa,
-              onStyleLoadedListener: (_) {
-                final mapa = _mapa;
-                if (mapa != null) unawaited(Mapa3D.preparar(mapa));
-              },
-              onScrollListener: (gesto) =>
-                  _segurando(gesto.gestureState != mapbox.GestureState.ended),
-              onCameraChangeListener: _onCameraChanged,
-              onMapLoadErrorListener: (data) {
-                if (!mounted) return;
-                setState(() {
-                  _mapError =
-                      'Não foi possível carregar o mapa. Confira sua conexão e o token do Mapbox.';
-                });
-              },
-            ),
-          ),
-          IgnorePointer(
-            child: Center(child: PinoDeEntrega(alto: _mexendo)),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            top: 16,
-            child: Material(
-              color: Colors.white,
-              elevation: 8,
-              shadowColor: Colors.black38,
-              borderRadius: BorderRadius.circular(24),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.open_with_rounded),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Mova o mapa até o pino ficar no endereço de entrega.',
-                        style: AppTexto.corpo(14, peso: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_mapError != null)
-            Positioned(
-              left: 16,
-              right: 16,
-              top: 86,
-              child: Material(
-                color: Colors.red[50],
-                elevation: 2,
-                borderRadius: BorderRadius.circular(15),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Icon(Icons.error_outline, color: Colors.red[700]),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _mapError!,
-                          style: TextStyle(
-                            color: Colors.red[800],
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
-            child: SafeArea(
-              top: false,
-              child: ElevatedButton.icon(
-                onPressed: _confirmSelection,
-                icon: const Icon(Icons.check_circle),
-                label: const Text('Confirmar localização'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppCores.verde,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Pino do endereço: sobe enquanto o mapa se move e cai quando ele para.
-class PinoDeEntrega extends StatelessWidget {
-  const PinoDeEntrega({super.key, required this.alto});
-
-  final bool alto;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 60,
-    height: 120,
-    child: Stack(
-      alignment: Alignment.bottomCenter,
-      children: [
-        // A sombra marca o ponto exato, no meio da tela.
-        Positioned(
-          bottom: 56,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: alto ? 20 : 12,
-            height: alto ? 9 : 6,
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: alto ? .22 : .4),
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-        AnimatedPositioned(
-          duration: Duration(milliseconds: alto ? 160 : 420),
-          curve: alto ? Curves.easeOut : Curves.bounceOut,
-          bottom: alto ? 72 : 55,
-          child: const Icon(
-            Icons.location_on_rounded,
-            size: 54,
-            color: AppCores.vermelho,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 // Formatadores de entrada

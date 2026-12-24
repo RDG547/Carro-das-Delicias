@@ -758,7 +758,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _tituloBloco('Escolha o sabor'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(child: _tituloBloco('Escolha o sabor')),
+              if (sabores.length > 1) ...[
+                const SizedBox(width: 10),
+                Etiqueta.sabores(sabores.length),
+              ],
+            ],
+          ),
           if (sabores.length > 8)
             _buildFlavorSelector(sabores: sabores)
           else
@@ -815,7 +824,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 final nome = ProductVariantUtils.optionName(sabor) ?? 'Sabor';
                 final icon = ProductVariantUtils.optionIcon(sabor);
                 return Container(
-                  color: isSelected ? Colors.orange[50] : Colors.white,
+                  color: isSelected ? AppCores.roxoClaro : Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
                     children: [
@@ -829,7 +838,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       if (isSelected)
                         Icon(
                           Icons.check_rounded,
-                          color: Colors.orange[700],
+                          color: AppCores.roxo,
                           size: 20,
                         ),
                     ],
@@ -839,17 +848,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             );
           },
         ),
-        if (sabores.length > 1) ...[
-          const SizedBox(height: 6),
-          Text(
-            '${sabores.length} sabores disponíveis',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.orange[700],
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ],
     );
   }

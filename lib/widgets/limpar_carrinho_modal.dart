@@ -35,10 +35,7 @@ class LimparCarrinhoModal extends StatelessWidget {
         onPressed: aoLimpar,
         icon: const Icon(Icons.delete_outline_rounded, size: 18),
         label: const Text('Limpar'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppCores.vermelho,
-          foregroundColor: Colors.white,
-        ),
+        style: AppTema.botaoExcluir,
       ),
     ],
   );
@@ -58,7 +55,7 @@ class _Lixeira extends StatelessWidget {
         width: 60,
         height: 60,
         decoration: const BoxDecoration(
-          color: Color(0xFFFDECEC),
+          color: AppCores.vermelhoClaro,
           shape: BoxShape.circle,
         ),
         child: const Icon(

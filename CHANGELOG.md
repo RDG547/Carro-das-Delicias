@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 24/12/2026
+
+- Corrigido o mapa de Selecionar no mapa, que voltava para o ponto inicial assim que era arrastado (defeito da 1.2.0).
+- Mapas em 3D agora vistos de cima. Dois dedos ainda inclinam o mapa.
+- Quantidade de sabores em uma etiqueta roxa com ícone no cardápio, nos descontos e na página do produto; o sabor escolhido segue a mesma cor no carrinho e na finalização.
+- Toda lixeira é vermelha, no carrinho, no perfil, nos pedidos, nas notificações e no painel.
+
 ## 1.2.0 — 24/12/2026
 
 ### Animações

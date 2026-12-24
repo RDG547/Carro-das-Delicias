@@ -252,31 +252,13 @@ class CartaoProduto extends StatelessWidget {
     );
   }
 
-  Widget _sabores() {
-    final n = ProductVariantUtils.extractFlavors(produto['sabores']).length;
-    final categoria = produto['categoria_nome']?.toString() ?? '';
-    return Row(
-      children: [
-        CategoryIconWidget(
-          icone: produto['categoria_icone']?.toString() ?? '🍰',
-          categoryName: categoria,
-          size: 14,
-        ),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Text(
-            [
-              if (categoria.isNotEmpty) categoria,
-              if (n > 1) '$n sabores',
-            ].join(', '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTexto.corpo(12, peso: FontWeight.w500, altura: 1.2),
-          ),
-        ),
-      ],
-    );
-  }
+  /// Categoria e quantidade de sabores; o que não couber ao lado vai para a
+  /// linha de baixo.
+  Widget _sabores() => CategoriaESabores(
+    categoria: produto['categoria_nome']?.toString() ?? '',
+    icone: produto['categoria_icone']?.toString() ?? '🍰',
+    sabores: ProductVariantUtils.extractFlavors(produto['sabores']).length,
+  );
 
   Widget _preco(double tamanho) {
     final preco = PrecoProduto.de(produto);
@@ -494,6 +476,18 @@ class Etiqueta extends StatelessWidget {
       fundo = tipo.cor,
       cor = Colors.white;
 
+  const Etiqueta.sabores(int quantos, {super.key})
+    : texto = '$quantos sabores',
+      icone = Icons.local_dining_rounded,
+      fundo = AppCores.roxo,
+      cor = Colors.white;
+
+  const Etiqueta.sabor(String nome, {super.key})
+    : texto = 'Sabor: $nome',
+      icone = Icons.local_dining_rounded,
+      fundo = AppCores.roxoClaro,
+      cor = AppCores.roxo;
+
   final String texto;
   final IconData? icone;
   final Color fundo;
@@ -526,6 +520,46 @@ class Etiqueta extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// Categoria do produto com a etiqueta de sabores, quando há mais de um.
+class CategoriaESabores extends StatelessWidget {
+  const CategoriaESabores({
+    super.key,
+    required this.categoria,
+    required this.icone,
+    required this.sabores,
+  });
+
+  final String categoria;
+  final String icone;
+  final int sabores;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 5,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      if (categoria.isNotEmpty)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CategoryIconWidget(icone: icone, categoryName: categoria, size: 14),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                categoria,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTexto.corpo(12, peso: FontWeight.w500, altura: 1.2),
+              ),
+            ),
+          ],
+        ),
+      if (sabores > 1) Etiqueta.sabores(sabores),
+    ],
   );
 }
 

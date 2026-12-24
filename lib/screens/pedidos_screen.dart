@@ -865,8 +865,8 @@ class _PedidosScreenState extends State<PedidosScreen>
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                icon: const Icon(Icons.delete_forever, color: Colors.white),
+                style: AppTema.botaoExcluir,
+                icon: const Icon(Icons.delete_forever_rounded),
                 label: const Text('Sim, Excluir'),
               ),
             ],

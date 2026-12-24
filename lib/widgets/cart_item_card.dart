@@ -96,9 +96,13 @@ class CartItemCard extends StatelessWidget {
   Widget _buildProductInfo() {
     final opcoes = [
       if (item.tamanhoSelecionado != null)
-        'Tamanho: ${_formatOption(item.tamanhoSelecionado!)}',
+        Etiqueta(
+          'Tamanho: ${_formatOption(item.tamanhoSelecionado!)}',
+          fundo: AppCores.cinza,
+          cor: AppCores.preto,
+        ),
       if (item.saborSelecionado != null)
-        'Sabor: ${_formatOption(item.saborSelecionado!)}',
+        Etiqueta.sabor(_formatOption(item.saborSelecionado!)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,10 +121,7 @@ class CartItemCard extends StatelessWidget {
             style: AppTexto.corpo(12, cor: AppCores.apoio),
           ),
         ],
-        for (final opcao in opcoes) ...[
-          const SizedBox(height: 5),
-          Etiqueta(opcao, fundo: AppCores.cinza, cor: AppCores.preto),
-        ],
+        for (final opcao in opcoes) ...[const SizedBox(height: 5), opcao],
         const SizedBox(height: 5),
         Text.rich(
           TextSpan(
@@ -165,6 +166,7 @@ class CartItemCard extends StatelessWidget {
           tooltip: item.quantidade > 1
               ? 'Diminuir quantidade'
               : 'Tirar do carrinho',
+          cor: item.quantidade > 1 ? AppCores.preto : AppCores.vermelho,
           onPressed: () =>
               cartService.updateQuantity(item.cartKey, item.quantidade - 1),
         ),
@@ -188,12 +190,13 @@ class CartItemCard extends StatelessWidget {
     required IconData icon,
     required String tooltip,
     required VoidCallback onPressed,
+    Color cor = AppCores.preto,
   }) => IconButton(
     tooltip: tooltip,
     onPressed: onPressed,
     style: IconButton.styleFrom(
       backgroundColor: AppCores.fundo,
-      foregroundColor: AppCores.preto,
+      foregroundColor: cor,
       side: const BorderSide(color: AppCores.linha, width: 1.2),
       fixedSize: const Size(34, 34),
       minimumSize: const Size(34, 34),

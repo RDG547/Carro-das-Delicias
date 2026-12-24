@@ -152,9 +152,16 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
           acoes: [
             if (_cartService.items.isNotEmpty)
               IconButton(
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: const Icon(Icons.delete_outline_rounded, size: 20),
                 onPressed: _showClearCartDialog,
                 tooltip: 'Limpar carrinho',
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppCores.vermelho,
+                  fixedSize: const Size(32, 32),
+                  minimumSize: const Size(32, 32),
+                  padding: EdgeInsets.zero,
+                ),
               ),
             AppMenu(isGuestMode: false, isAdmin: _isAdmin),
           ],

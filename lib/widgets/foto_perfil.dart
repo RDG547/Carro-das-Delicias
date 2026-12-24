@@ -79,7 +79,8 @@ class FotoPerfil extends StatelessWidget {
                 icone: escolhida
                     ? Icons.close_rounded
                     : Icons.delete_outline_rounded,
-                cor: AppCores.vermelho,
+                cor: escolhida ? AppCores.vermelho : Colors.white,
+                corIcone: escolhida ? Colors.white : AppCores.vermelho,
                 aoTocar: escolhida ? aoCancelar : aoRemover!,
               ),
             ),
@@ -113,11 +114,13 @@ class _BotaoNoCirculo extends StatelessWidget {
     required this.icone,
     required this.cor,
     required this.aoTocar,
+    this.corIcone = Colors.white,
   });
 
   final String dica;
   final IconData icone;
   final Color cor;
+  final Color corIcone;
   final VoidCallback aoTocar;
 
   @override
@@ -126,8 +129,11 @@ class _BotaoNoCirculo extends StatelessWidget {
     onPressed: aoTocar,
     style: IconButton.styleFrom(
       backgroundColor: cor,
-      foregroundColor: Colors.white,
-      side: const BorderSide(color: Colors.white, width: 2.5),
+      foregroundColor: corIcone,
+      side: BorderSide(
+        color: cor == Colors.white ? AppCores.linha : Colors.white,
+        width: cor == Colors.white ? 1.5 : 2.5,
+      ),
       fixedSize: const Size(38, 38),
       minimumSize: const Size(38, 38),
       padding: EdgeInsets.zero,
