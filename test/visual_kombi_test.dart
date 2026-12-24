@@ -48,43 +48,78 @@ void main() {
     });
   });
 
-  for (final texto in [1.0, 1.6]) {
-    testWidgets('cartão da grade cabe em 360px com texto em $texto', (
-      tester,
-    ) async {
-      var abriu = 0, comprou = 0, favoritou = 0;
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => SizedBox(
-              width: 158,
-              height: CartaoProduto.alturaGrade(context, 158),
-              child: CartaoProduto(
-                produto: const {
-                  'nome': 'Bolo de Chocolate c/ Coco (Meio a Meio)',
-                  'preco': 115.5,
-                  'preco_anterior': 220,
-                  'categoria_nome': 'Bolos',
-                  'sabores': [
-                    {'nome': 'Coco'},
-                    {'nome': 'Chocolate'},
-                  ],
-                },
-                aoAbrir: () => abriu++,
-                aoComprar: () => comprou++,
-                aoFavoritar: () => favoritou++,
+  const bolo = {
+    'nome': 'Bolo de Chocolate c/ Coco (Meio a Meio)',
+    'descricao': 'Bolo meio a meio de chocolate e coco, para quem não escolhe.',
+    'preco': 115.5,
+    'preco_anterior': 220,
+    'categoria_nome': 'Bolos',
+    'mais_vendido': true,
+    'novidade': true,
+    'sabores': [
+      {'nome': 'Coco'},
+      {'nome': 'Chocolate'},
+    ],
+  };
+
+  test('cada etiqueta tem cor e ícone próprios', () {
+    expect(TipoEtiqueta.de(bolo), [
+      TipoEtiqueta.desconto,
+      TipoEtiqueta.maisVendido,
+      TipoEtiqueta.novo,
+    ]);
+    expect(TipoEtiqueta.de({'preco': 18, 'ativo': false}), [
+      TipoEtiqueta.indisponivel,
+    ]);
+    const tipos = TipoEtiqueta.values;
+    expect(tipos.map((t) => t.cor).toSet(), hasLength(tipos.length));
+    expect(tipos.map((t) => t.icone).toSet(), hasLength(tipos.length));
+  });
+
+  for (final formato in FormatoCartao.values) {
+    for (final texto in [1.0, 1.6]) {
+      testWidgets('cartão ${formato.name} cabe em 320px com texto em $texto', (
+        tester,
+      ) async {
+        var abriu = 0, comprou = 0, carrinho = 0, favoritou = 0;
+        final destaque = formato == FormatoCartao.destaque;
+        await tester.pumpWidget(
+          _app(
+            Builder(
+              builder: (context) => Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: destaque ? 210 : 288,
+                  height: destaque
+                      ? CartaoProduto.alturaDestaque(context)
+                      : null,
+                  child: CartaoProduto(
+                    produto: bolo,
+                    formato: formato,
+                    aoAbrir: () => abriu++,
+                    aoComprar: () => comprou++,
+                    aoCarrinho: () => carrinho++,
+                    aoFavoritar: () => favoritou++,
+                  ),
+                ),
               ),
             ),
+            texto: texto,
           ),
-          texto: texto,
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Comprar'));
-      await tester.tap(find.byType(BotaoFavorito));
-      await tester.tap(find.textContaining('Bolo de Chocolate'));
-      expect((abriu, comprou, favoritou), (1, 1, 1));
-    });
+        );
+        expect(tester.takeException(), isNull);
+        for (final rotulo in ['47% OFF', 'Mais vendido', 'Novo']) {
+          expect(find.text(rotulo), findsOneWidget);
+        }
+        expect(find.textContaining('Bolo meio a meio'), findsOneWidget);
+        expect(find.byIcon(Icons.shopping_bag), findsOneWidget);
+        await tester.tap(find.text('Comprar'));
+        await tester.tap(find.byIcon(Icons.add_shopping_cart_rounded));
+        await tester.tap(find.byType(BotaoFavorito));
+        await tester.tap(find.textContaining('Bolo de Chocolate'));
+        expect((abriu, comprou, carrinho, favoritou), (1, 1, 1, 1));
+      });
+    }
   }
 
   for (final texto in [1.0, 1.3, 2.0]) {

@@ -615,8 +615,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 ],
               ),
             if (_produto['mais_vendido'] == true)
-              const Etiqueta('Mais vendido'),
-            if (_produto['novidade'] == true) const Etiqueta('Novo'),
+              Etiqueta.tipo(TipoEtiqueta.maisVendido),
+            if (_produto['novidade'] == true) Etiqueta.tipo(TipoEtiqueta.novo),
           ],
         ),
         const SizedBox(height: 10),
@@ -920,10 +920,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                       ).copyWith(decoration: TextDecoration.lineThrough),
                     ),
                     const SizedBox(width: 8),
-                    Etiqueta(
-                      '${preco.desconto}% OFF',
-                      fundo: AppCores.vermelho,
-                      cor: Colors.white,
+                    Etiqueta.tipo(
+                      TipoEtiqueta.desconto,
+                      texto: '${preco.desconto}% OFF',
                     ),
                   ],
                 ),
@@ -1068,14 +1067,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildSimilarProductsWidget(List<Map<String, dynamic>> produtos) {
     if (produtos.isEmpty) return const SizedBox.shrink();
 
-    const largura = 172.0;
+    const largura = 210.0;
     final tela = MediaQuery.sizeOf(context).width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _tituloBloco('Veja também'),
         SizedBox(
-          height: CartaoProduto.alturaGrade(context, largura),
+          height: CartaoProduto.alturaDestaque(context),
           child: OverflowBox(
             minWidth: tela,
             maxWidth: tela,
@@ -1189,7 +1188,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       produto: completo,
       aoAbrir: () => _openSimilar(completo),
       aoComprar: () => _addSimilarToCart(completo),
+      formato: FormatoCartao.destaque,
       rotuloComprar: 'Adicionar',
+      iconeComprar: Icons.add_shopping_cart_rounded,
       favorito: _isFavorite(produto),
       aoFavoritar: () => _toggleFavorite(produto),
     );
@@ -1245,6 +1246,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   ),
                   child: Row(
                     children: [
+                      const Icon(Icons.shopping_bag, size: 20),
+                      const SizedBox(width: 8),
                       Text(
                         'Comprar',
                         style: AppTexto.corpo(

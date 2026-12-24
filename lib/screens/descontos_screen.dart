@@ -698,6 +698,10 @@ class _DescontosScreenState extends State<DescontosScreen>
     final percentualDesconto = hasDiscount && precoAtual != null
         ? _calcularPercentualDesconto(precoAnterior, precoAtual)
         : 0.0;
+    // A de desconto já fica sobre a foto.
+    final etiquetas = TipoEtiqueta.de(
+      produto,
+    ).where((tipo) => tipo != TipoEtiqueta.desconto);
     final discountLabel = hasDiscount
         ? '${percentualDesconto.toInt()}% OFF'
         : 'OFERTA';
@@ -745,10 +749,9 @@ class _DescontosScreenState extends State<DescontosScreen>
                             Positioned(
                               left: 7,
                               top: 7,
-                              child: Etiqueta(
-                                discountLabel,
-                                fundo: AppCores.vermelho,
-                                cor: Colors.white,
+                              child: Etiqueta.tipo(
+                                TipoEtiqueta.desconto,
+                                texto: discountLabel,
                               ),
                             ),
                           ],
@@ -759,6 +762,18 @@ class _DescontosScreenState extends State<DescontosScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 2),
+                              if (etiquetas.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Wrap(
+                                    spacing: 5,
+                                    runSpacing: 5,
+                                    children: [
+                                      for (final tipo in etiquetas)
+                                        Etiqueta.tipo(tipo),
+                                    ],
+                                  ),
+                                ),
                               Text(
                                 produto['nome'] ?? 'Produto',
                                 style:
@@ -808,13 +823,13 @@ class _DescontosScreenState extends State<DescontosScreen>
                         const SizedBox(width: 8),
                         SizedBox(
                           height: 38,
-                          child: ElevatedButton(
+                          child: ElevatedButton.icon(
                             onPressed: () => _buyNow(produto),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppCores.preto,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
+                                horizontal: 14,
                               ),
                               textStyle: AppTexto.corpo(
                                 12,
@@ -822,7 +837,8 @@ class _DescontosScreenState extends State<DescontosScreen>
                               ),
                               shape: forma,
                             ),
-                            child: const Text('Comprar'),
+                            icon: const Icon(Icons.shopping_bag, size: 16),
+                            label: const Text('Comprar'),
                           ),
                         ),
                         const SizedBox(width: 8),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2 — 24/12/2026
+
+- Cardápio de volta a um produto por linha, com foto, categoria, descrição, preço e os botões Comprar e Carrinho lado a lado.
+- Descrição também nos cartões de Destaques, Mais vendidos, Novidades e Veja também.
+- Botão Comprar com o ícone da sacola em todas as telas.
+- Etiquetas com cor e ícone próprios: Mais vendido em laranja com chama, Novo em azul com brilho, desconto e oferta em vermelho com etiqueta de preço e Indisponível em cinza. O produto mostra todas as que tiver.
+
 ## 1.1.1 — 24/12/2026
 
 - Aplicativo de volta ao preto e branco da logo, com a fonte e os tamanhos de letra e de botões de antes da 1.1.0.
